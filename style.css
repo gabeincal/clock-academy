@@ -134,3 +134,5 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .levels button:not(.active):nth-child(5){background:#e6dfce}
 #levelDialog{border:1px solid #e6ddcc}
 .updateNotice #installUpdate{background:#dce8d7;color:#344d40}
+
+.languagePicker{display:flex;justify-content:flex-end;gap:4px;flex-shrink:0}.languagePicker button{padding:6px 12px;min-height:36px;border-radius:20px;font-size:13px}.languagePicker button.active{background:#456653;color:white}html[lang=es] .modes button{font-size:clamp(10px,2.6vw,15px)}html[lang=es] .game h2{font-size:clamp(16px,3.5vw,26px)}@media(max-height:500px) and (orientation:landscape){.languagePicker button{min-height:30px;padding:4px 10px}}
