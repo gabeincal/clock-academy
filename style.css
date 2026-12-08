@@ -8,8 +8,6 @@ button:disabled{opacity:.55;cursor:default}
 main{max-width:1000px;margin:auto;padding: max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font-size:clamp(24px,5vw,36px);margin:0;letter-spacing:-1.2px}
-.score{background:#f0dfc1;border-radius:18px;padding:10px 15px;text-align:center;white-space:nowrap}
-.score b{display:block;font-size:23px}
 p{margin:8px 0;color:#626e60}
 .modes,.levels{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .modes button{flex:1;min-width:100px}
@@ -50,9 +48,6 @@ main{height:100vh;height:100dvh;max-width:1100px;padding:max(8px,env(safe-area-i
 .identity{display:flex;flex:1;flex-direction:column;min-width:0;line-height:1.2}
 .identity strong{font-size:clamp(15px,3.6vw,22px)}
 #currentLevel{font-size:clamp(11px,2.9vw,15px);color:#626e60}
-.score{padding:8px 10px;border-radius:12px;display:flex;align-items:center;gap:5px;color:#456653}
-.score span{color:#976618}
-.score b{display:inline;font-size:18px}
 #ageChange{min-height:44px;padding:8px 12px}
 .modes{margin:0;gap:6px;flex-wrap:nowrap}
 .modes button{min-width:0;min-height:44px;padding:7px 5px;font-size:clamp(12px,3.2vw,16px);border-radius:12px}
