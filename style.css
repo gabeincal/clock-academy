@@ -260,3 +260,16 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .profileChipName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .profileChoices .profileChip:active{background:#dce8d7}
 @media(prefers-color-scheme:dark){#savedProfileSection{border-color:#405449}.profileChoices .profileChip{background:#25332c;color:#e7ede3;border-color:#668b79}.profileInitial{background:#a4c5a4;color:#17291e}.profileChoices .profileChip:active{background:#344e3e}}
+
+/* Profile management stays separate from the learner selection buttons. */
+#manageProfiles{display:block;margin:5px 0 0;padding:8px 2px;min-height:36px;background:transparent;color:#456653;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#manageProfileList{display:grid;gap:8px;margin:12px 0}
+.manageProfileRow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #bfa47e40}
+.manageProfileLabel{flex:1;min-width:0;font-weight:750;overflow-wrap:anywhere}
+.manageProfileLabel small{display:block;font-weight:400;font-size:12px}
+.manageProfileRow button{padding:8px 10px;min-height:44px;font-size:13px}
+.dangerButton{background:#ead5c9;color:#913e2c}
+#editProfileForm{display:grid;gap:10px}
+#editProfileForm input,#editProfileForm select{font:inherit;min-height:44px;width:100%;padding:10px;border:1px solid #bfa47e;border-radius:10px;background:transparent;color:inherit}
+#deleteProfileMessage{line-height:1.5;margin:12px 0 18px}
+@media(prefers-color-scheme:dark){#manageProfiles{color:#b8e1b3}.dangerButton{background:#583c34;color:#ffc2ae}}
