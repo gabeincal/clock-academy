@@ -273,3 +273,22 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #editProfileForm input,#editProfileForm select{font:inherit;min-height:44px;width:100%;padding:10px;border:1px solid #bfa47e;border-radius:10px;background:transparent;color:inherit}
 #deleteProfileMessage{line-height:1.5;margin:12px 0 18px}
 @media(prefers-color-scheme:dark){#manageProfiles{color:#b8e1b3}.dangerButton{background:#583c34;color:#ffc2ae}}
+
+/* Profile-first welcome screen and exclusive animal characters. */
+#savedProfileSection{border:0;padding:0}
+.profileChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profileChoices .profileChip{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:104px;width:100%;padding:12px 8px;border-radius:20px;font-size:17px}
+.profileInitial{width:55px;height:55px;font-size:36px;background:#e5eddf;color:#344d40}
+.profileChipName{max-width:100%}
+#newProfile{margin-top:12px}
+#manageProfiles{margin:6px auto 0}
+.characterField{margin:0;padding:8px 0;border:0;min-width:0}
+.characterField legend{font-weight:750;margin-bottom:8px}
+.characterGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.characterChoice{font-size:clamp(22px,6vw,33px);padding:6px 0;min-height:48px;border-radius:12px;position:relative;border:2px solid transparent}
+.characterChoice[aria-pressed="true"]{border-color:#456653;background:#dce8d7;box-shadow:0 0 0 1px #456653}
+.characterChoice:disabled{opacity:.35;filter:grayscale(1)}
+.characterChoice:disabled::after{content:"×";position:absolute;right:3px;top:0;font-size:16px;color:#913e2c;font-weight:800}
+#welcome:has(#savedProfileSection:not(.hidden)){justify-content:safe center}
+@media(prefers-color-scheme:dark){.profileInitial{background:#344e3e;color:#e7ede3}.characterChoice[aria-pressed="true"]{background:#344e3e;border-color:#a4c5a4;box-shadow:0 0 0 1px #a4c5a4}.characterChoice:disabled::after{color:#ffc2ae}}
+@media(max-height:500px) and (orientation:landscape){.profileChoices{grid-template-columns:repeat(4,minmax(0,1fr))}.profileChoices .profileChip{min-height:80px;padding:6px}.profileInitial{width:40px;height:40px;font-size:28px}}
