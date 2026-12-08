@@ -1,0 +1,11 @@
+{
+  "appId": "com.kailuna.clockacademy",
+  "appName": "Clock Academy",
+  "webDir": "www",
+  "backgroundColor": "#f9f6ef",
+  "ios": {
+    "backgroundColor": "#f9f6ef",
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  }
+}
