@@ -43,7 +43,7 @@ h2{font-size:clamp(23px,4vw,32px);line-height:1.15;margin:8px 0 12px}
 @media(max-width:680px){.game{grid-template-columns:1fr;gap:14px}.clockwrap{max-width:min(350px,76vw)}.panel{padding:16px}.options{margin:12px 0}.levels{gap:5px}.levels small{font-size:10px}.modes button{padding:11px 6px;font-size:14px}.feedback{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #ageChange{font-size:14px;padding:8px 12px}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 main{height:100vh;height:100dvh;max-width:1100px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden}
 #gameScreen{height:100%;display:grid;grid-template-rows:auto auto auto 5px minmax(0,1fr);gap:8px;min-height:0}
 .gameTop{gap:8px;min-height:44px}
