@@ -8,7 +8,6 @@ button:disabled{opacity:.55;cursor:default}
 main{max-width:1000px;margin:auto;padding: max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font-size:clamp(24px,5vw,36px);margin:0;letter-spacing:-1.2px}
-.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:#7062af}
 .score{background:white;border-radius:18px;padding:10px 15px;text-align:center;white-space:nowrap}
 .score b{display:block;font-size:23px}
 p{margin:8px 0;color:#66617c}
@@ -43,12 +42,6 @@ h2{font-size:clamp(23px,4vw,32px);line-height:1.15;margin:8px 0 12px}
 .settings{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
 @media(max-width:680px){.game{grid-template-columns:1fr;gap:14px}.clockwrap{max-width:min(350px,76vw)}.panel{padding:16px}.options{margin:12px 0}.levels{gap:5px}.levels small{font-size:10px}.modes button{padding:11px 6px;font-size:14px}.feedback{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#welcome{max-width:600px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;text-align:center}
-.ageChoices{display:grid;margin:24px 0}
-.ageChoices button{background:white;border:1px solid #dcd6f2;text-align:left;display:flex;align-items:center;gap:14px}
-.ageChoices button:hover{background:#eae8f8}
-.ageChoices small{display:block;font-weight:500;color:#66617c}
-.welcomeClock{width:100px;margin:0 auto 18px}
 #ageChange{font-size:14px;padding:8px 12px}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 main{height:100vh;height:100dvh;max-width:1100px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden}
@@ -92,12 +85,6 @@ main{height:100vh;height:100dvh;max-width:1100px;padding:max(8px,env(safe-area-i
 .levels small{font-size:14px;margin:0}
 .dialogActions{display:flex;gap:8px}
 .dialogActions button{flex:1;min-height:44px;padding:8px}
-#welcome{height:100%;min-height:0;gap:4px}
-.welcomeClock{width:clamp(40px,10dvh,90px);margin:0 auto 4px}
-.ageChoices{gap:6px;margin:8px 0}
-.ageChoices button{min-height:44px;padding:7px 12px}
-.ageChoices .ageIcon{font-size:22px}
-#welcome h2,#welcome p{margin:0}
 @media(max-width:680px) and (orientation:portrait){.panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:5px}.game>div:last-child{justify-content:flex-end}.clockwrap svg{width:min(100cqw,calc(100cqh - 20px),360px)}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen{gap:4px}.gameTop{min-height:36px}.modes button,#ageChange{min-height:36px}.panel.game{padding:5px;gap:8px}.game>div:last-child{gap:3px}.game h2{font-size:17px}.game p{font-size:11px}.options button,.primary,.adjust button{min-height:36px;padding:4px}.adjust{gap:3px}.target{font-size:22px}#welcome .welcomeClock,#welcome .eyebrow,#welcome p{display:none}.ageChoices{grid-template-columns:1fr 1fr;gap:5px}#levelDialog .levels{grid-template-columns:1fr 1fr}}
 @media(max-height:650px) and (orientation:portrait){#gameScreen{gap:5px}.game p{font-size:11px}.game>div:last-child{gap:3px}.panel.game{padding:7px}.target{font-size:26px}.welcomeClock{display:none}}
@@ -111,3 +98,18 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .updateNotice{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 16px));left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:8px;background:#262344;color:white;border-radius:14px;padding:8px 10px;box-shadow:0 3px 18px #0003;max-width:95vw;white-space:nowrap;font-size:13px}
 .updateNotice button{padding:8px 12px;font-size:13px}
 .updateNotice .dismissUpdate{background:transparent;color:white;padding:5px}
+/* Montessori welcome screen; gameplay palette unchanged. */
+body:has(#welcome:not(.hidden)){background:#f9f6ef}
+#welcome{max-width:440px;height:100%;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1dvh,10px);text-align:center;color:#344d40;padding:4px 8px;overflow:auto}
+.welcomeClock{width:clamp(54px,15dvh,128px);margin:0 auto 4px;flex-shrink:0}
+#welcome h1{font-size:clamp(26px,5vw,38px);letter-spacing:-1px}
+#welcome h2{font-size:clamp(17px,3.8vw,22px);text-align:left;margin:8px 0 0}
+#welcome p{margin:0;color:#626e60;font-size:clamp(12px,3vw,15px)}
+.ageChoices{display:grid;gap:clamp(5px,1dvh,10px);margin:0}
+.ageChoices button{display:flex;align-items:center;gap:12px;text-align:left;background:#dce8d7;color:#344d40;border:1px solid #344d4010;border-radius:12px;min-height:clamp(46px,7.5dvh,66px);padding:7px 12px;font-size:clamp(14px,3.4vw,17px)}
+.ageChoices button:nth-child(2){background:#f0dfc1}.ageChoices button:nth-child(3){background:#d9e5e6}.ageChoices button:nth-child(4){background:#ead5c9}.ageChoices button:nth-child(5){background:#e6dfce}
+.ageChoices button:hover{filter:brightness(.97)}.ageChoices button:active{transform:scale(.985)}.ageChoices button:focus-visible{outline-color:#668b79}
+.ageChoices .ageIcon{font-size:24px;width:30px;text-align:center;flex:none}.ageChoices .ageLabel{flex:1;min-width:0}.ageChoices small{display:block;font-weight:500;color:#505e52;font-size:12px}.ageChoices .ageLevel{font-size:10px;letter-spacing:.5px;font-weight:700;white-space:nowrap;color:#505e52}
+#welcome .welcomeNote{font-size:12px;margin-top:3px}
+@media(max-height:650px) and (orientation:portrait){#welcome{gap:4px}.welcomeClock{display:block;width:clamp(40px,10dvh,64px)}#welcome h2{margin-top:3px}.ageChoices{gap:5px}}
+@media(max-height:500px) and (orientation:landscape){#welcome{max-width:720px;gap:3px}#welcome .welcomeClock{display:none}#welcome h1{font-size:25px}#welcome .welcomeTagline{display:block;font-size:12px}#welcome h2{margin:0;font-size:16px}.ageChoices{grid-template-columns:1fr 1fr;gap:5px}.ageChoices button{min-height:44px}.ageChoices button:last-child{grid-column:1/-1}#welcome .welcomeNote{display:block;font-size:11px}}
