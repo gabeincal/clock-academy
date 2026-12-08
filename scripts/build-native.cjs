@@ -11,5 +11,7 @@ let app=read('app.js');const start=app.indexOf('let checkingUpdate=false'),end=a
 assert.ok(start>=0&&end>start,'Native update stripping anchors changed; review build script.');
 app=app.slice(0,start)+"$('versionCheck').disabled=true;$('versionCheck').setAttribute('aria-label','v'+APP_VERSION);\n"+app.slice(end);
 new Function(app);fs.writeFileSync(path.join(out,'app.js'),app);
-let html=read('index.html').replace(/<link rel="manifest"[^>]*>/,'').replace(/<div id="updateNotice"[\s\S]*?<\/div>/,'');assert.ok(!html.includes('id="updateNotice"'));fs.writeFileSync(path.join(out,'index.html'),html);
+let html=read('index.html').replace(/<link rel="manifest"[^>]*>/,'').replace(/<div id="updateNotice"[\s\S]*?<\/div>/,'');assert.ok(!html.includes('id="updateNotice"'));assert.ok(html.includes('</head>'),'Native touch style insertion anchor missing');
+html=html.replace('</head>','<style>html,body{touch-action:manipulation}</style>\n</head>');
+fs.writeFileSync(path.join(out,'index.html'),html);
 console.log('Native bundle '+version+': 1440 local audio files; website updater and service worker removed.');
