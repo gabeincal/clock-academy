@@ -195,3 +195,41 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
   #gameScreen:has(.modes button:is([data-mode="read"],[data-mode="set"],[data-mode="listen"]).active) .panel.game{grid-template-rows:minmax(0,1fr) clamp(215px,30dvh,250px)}
   #gameScreen:has(.modes button:is([data-mode="read"],[data-mode="set"],[data-mode="listen"]).active) .game>div:last-child{justify-content:flex-start}
 }
+
+/* Follow the device appearance automatically; keep the original light palette. */
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){
+  body,#welcome{background:#19221e;color:#e7ede3}
+  .panel,.panel.game,#levelDialog,#roundOverlay,#successMessage{background:#25332c;color:#e7ede3;border-color:#405449;box-shadow:0 4px 16px #0003}
+  p,#currentLevel,#welcome p,.ageChoices small,.ageChoices .ageLevel{color:#b9c9bb}
+  button{background:#3d4c42;color:#e7ede3}
+  button:focus-visible{outline-color:#b0d7b8}
+  .ageChoices button,.modes button,.levels button:not(.active){color:#f0eee6;border-color:#ffffff12}
+  .ageChoices button:nth-child(1),.modes button[data-mode="set"],.levels button:not(.active):nth-child(2){background:#514735}
+  .ageChoices button:nth-child(2),.modes button[data-mode="digital"],.levels button:not(.active):nth-child(3){background:#304c50}
+  .ageChoices button:nth-child(3),.modes button[data-mode="listen"],.levels button:not(.active):nth-child(4){background:#573e36}
+  .ageChoices button:nth-child(4),.levels button:not(.active):nth-child(5){background:#49483d}
+  .modes button[data-mode="read"],.levels button:not(.active):nth-child(1),#replay{background:#344e3e;color:#dcebd8}
+  button.active,.modes button.active,.languagePicker button.active,.primary{background:#a4c5a4;color:#17291e;box-shadow:none}
+  .options button{background:#39483f;border-color:#506154;color:#f0eee6}
+  .options button.correct{background:#345b40;color:#d2f0c8;border-color:#82b38b}
+  .options button.wrong{background:#583c34;color:#ffc2ae;border-color:#c5836f}
+  .good,.target,#successMessage,#roundTitle,#roundScore{color:#b8e1b3}
+  .bad,.hourColor{color:#f1a48b}
+  .minuteColor{color:#89d0c7}
+  .progress{background:#405046}
+  .progress div{background:#a4c5a4}
+  .digital{background:#141e19;color:#cce7c3}
+  .versionTag{color:#a6b2a4;background:transparent}
+  .updateNotice{background:#344d40;color:#fff}
+  #levelDialog::backdrop,#roundOverlay::backdrop,#successOverlay{background:rgba(0,0,0,.58)}
+  #clock>circle:first-child,.welcomeClock svg>circle:first-child{fill:#47584b}
+  #clock>circle:nth-child(2),.welcomeClock svg>circle:nth-child(2){fill:#202b25;stroke:#81927a}
+  #numbers text,.welcomeClock svg g{fill:#e7ede3}
+  #ticks line{stroke:#829287}
+  #ticks line[stroke-width="3"]{stroke:#c1cfc2}
+  #hour,.welcomeClock svg path:nth-of-type(1){stroke:#f1a48b}
+  #minute,.welcomeClock svg path:nth-of-type(2){stroke:#89d0c7}
+  #hands circle,.welcomeClock svg>circle:last-child{fill:#dce8d7}
+  #feedback.celebrating{color:transparent}
+}
