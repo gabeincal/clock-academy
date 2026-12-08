@@ -135,3 +135,10 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 /* Clock-setting modes: reserve two feedback lines even before an answer. */
 .game:has(#prompt ~ #replay) #feedback:first-child{display:block;flex:none;height:2.4em;min-height:2.4em;line-height:1.2;align-content:center;font-size:clamp(14px,3.5vw,18px);overflow:auto;margin:0}
 .game:has(#prompt ~ #replay) #feedback:first-child:empty{display:block}
+
+/* Portrait 24-hour mode: keep the digital clock and answers together. */
+@media(orientation:portrait){
+  .panel.game:has(#digital:not(.hidden)){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:16px}
+  .panel.game:has(#digital:not(.hidden)) .clockwrap{height:auto;container-type:normal;max-width:440px;justify-self:center}
+  .panel.game:has(#digital:not(.hidden))>div:last-child{justify-content:flex-start;width:100%;max-width:440px;justify-self:center}
+}
