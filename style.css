@@ -175,3 +175,6 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #roundFeedback{font-size:clamp(15px,3.8vw,20px);margin:0 0 18px}
 #roundContinue{min-height:48px;font-size:clamp(18px,4vw,24px)}
 @media(max-height:500px) and (orientation:landscape){#roundOverlay{padding:16px}#roundTitle{margin-bottom:6px}#roundScore{margin-bottom:6px}#roundFeedback{margin-bottom:12px}}
+
+/* Round results belong exclusively to the modal; preserve background geometry. */
+#gameScreen.round-finished .game :is(#prompt,#hint,#feedback,#action){visibility:hidden;pointer-events:none}
