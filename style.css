@@ -166,3 +166,12 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #successOverlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,32,25,.48);padding:24px;touch-action:manipulation}
 #successMessage{max-width:min(90vw,520px);padding:clamp(22px,5vw,40px);border-radius:24px;background:#fffdf6;color:#315b3d;border:2px solid #dce8d7;box-shadow:0 12px 40px #0003;text-align:center;font-size:clamp(30px,7vw,56px);font-weight:850;line-height:1.15}
 #feedback.celebrating{color:transparent}
+
+/* End-of-round overlay: matching celebration style, with explicit continuation. */
+#roundOverlay{width:min(90vw,520px);max-height:90dvh;overflow:auto;padding:clamp(20px,5vw,36px);border-radius:24px;background:#fffdf6;color:#315b3d;border:2px solid #dce8d7;box-shadow:0 12px 40px #0003;text-align:center}
+#roundOverlay::backdrop{background:rgba(20,32,25,.48)}
+#roundTitle{font-size:clamp(26px,6vw,40px);font-weight:850;margin:0 0 12px}
+#roundScore{font-size:clamp(18px,4vw,24px);font-weight:750;margin:0 0 10px}
+#roundFeedback{font-size:clamp(15px,3.8vw,20px);margin:0 0 18px}
+#roundContinue{min-height:48px;font-size:clamp(18px,4vw,24px)}
+@media(max-height:500px) and (orientation:landscape){#roundOverlay{padding:16px}#roundTitle{margin-bottom:6px}#roundScore{margin-bottom:6px}#roundFeedback{margin-bottom:12px}}
