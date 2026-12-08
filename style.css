@@ -250,3 +250,13 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #certificatePaper{text-align:center;border:3px double #bfa47e;padding:22px;margin-bottom:12px}
 @media(prefers-color-scheme:dark){.journeyCard,.journeyDialog{background:#25332c;color:#e7ede3;border-color:#405449}.weekDay strong{background:#39483f;color:#e7ede3}.weekDay .practiced{background:#a4c5a4;color:#17291e}}
 @media print{html,body{height:auto;overflow:visible;background:white;color:#344d40}body>*{display:none!important}#certificateDialog[open]{display:block!important;position:static;width:100%;max-width:none;max-height:none;border:0;background:white;color:#344d40}#certificateDialog .dialogActions{display:none}#certificateDialog::backdrop{display:none}#certificatePaper{margin:0;padding:40px}}
+
+/* Saved learner chips are visually distinct from new learner age cards. */
+#savedProfileSection{flex:none;padding:0 0 9px;border-bottom:1px solid #bfa47e66}
+#savedProfileSection h2{margin:3px 0 8px}
+.profileChoices{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.profileChoices .profileChip{display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:5px 12px 5px 5px;border-radius:999px;background:#fffdf6;color:#344d40;border:1px solid #b6c6b4;font-size:14px;box-shadow:0 2px 5px #344d400b}
+.profileInitial{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:#456653;color:#fffdf6;font-size:15px;font-weight:800}
+.profileChipName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.profileChoices .profileChip:active{background:#dce8d7}
+@media(prefers-color-scheme:dark){#savedProfileSection{border-color:#405449}.profileChoices .profileChip{background:#25332c;color:#e7ede3;border-color:#668b79}.profileInitial{background:#a4c5a4;color:#17291e}.profileChoices .profileChip:active{background:#344e3e}}
