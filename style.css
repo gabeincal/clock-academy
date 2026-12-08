@@ -320,3 +320,17 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .keyboard-open #profileForm p{font-size:12px;margin:0}
 #profileDialog .dialogActions,#editProfileDialog .dialogActions{position:sticky;bottom:0;background:#fffdf6;padding-top:4px}
 @media(prefers-color-scheme:dark){#profileDialog .dialogActions,#editProfileDialog .dialogActions{background:#25332c}}
+
+/* Compact dashboard: preserve every remaining section, with scrolling only on short screens. */
+#journeyScreen{gap:7px;padding:2px 3px 8px}
+#journeyScreen .journeyCard{padding:9px 12px;gap:5px;flex:none}
+#journeyScreen .journeyCard h2{font-size:18px;line-height:1.15}
+#journeyScreen .journeyCard p{font-size:12px;line-height:1.2}
+#journeyScreen .journeyRow{padding:4px 0;font-size:12px;line-height:1.25}
+#journeyScreen .journeyHead h1{font-size:clamp(22px,5vw,30px)}
+#journeyScreen .journeyHead p{font-size:12px;margin:2px 0}
+#journeyScreen .primary,#freePracticeModes button{min-height:38px;padding:7px 5px;font-size:13px;border-radius:10px}
+#practiceWeek .weekDay strong{width:25px;height:25px;margin-top:3px}
+#achievementList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+#achievementList .journeyRow{border:0;padding:2px 0}
+@media(min-width:681px) and (orientation:landscape){#journeyScreen{max-width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}#journeyScreen .journeyHead{grid-column:1/-1}}
