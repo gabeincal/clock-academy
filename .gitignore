@@ -1,4 +1,12 @@
 node_modules/
 www/
-ios/
 .DS_Store
+
+# iOS generated files
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+**/xcuserdata/
+*.xcuserstate
+DerivedData/
+ios/App/CapApp-SPM/.build/
