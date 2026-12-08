@@ -101,12 +101,12 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #welcome p{margin:0;color:#626e60;font-size:clamp(12px,3vw,15px)}
 .ageChoices{display:grid;gap:clamp(5px,1dvh,10px);margin:0}
 .ageChoices button{display:flex;align-items:center;gap:12px;text-align:left;background:#dce8d7;color:#344d40;border:1px solid #344d4010;border-radius:12px;min-height:clamp(46px,7.5dvh,66px);padding:7px 12px;font-size:clamp(14px,3.4vw,17px)}
-.ageChoices button:nth-child(2){background:#f0dfc1}.ageChoices button:nth-child(3){background:#d9e5e6}.ageChoices button:nth-child(4){background:#ead5c9}.ageChoices button:nth-child(5){background:#e6dfce}
+.ageChoices button:nth-child(1){background:#f0dfc1}.ageChoices button:nth-child(2){background:#d9e5e6}.ageChoices button:nth-child(3){background:#ead5c9}.ageChoices button:nth-child(4){background:#e6dfce}
 .ageChoices button:hover{filter:brightness(.97)}.ageChoices button:active{transform:scale(.985)}.ageChoices button:focus-visible{outline-color:#668b79}
 .ageChoices .ageIcon{font-size:24px;width:30px;text-align:center;flex:none}.ageChoices .ageLabel{flex:1;min-width:0}.ageChoices small{display:block;font-weight:500;color:#505e52;font-size:12px}.ageChoices .ageLevel{font-size:10px;letter-spacing:.5px;font-weight:700;white-space:nowrap;color:#505e52}
 #welcome .welcomeNote{font-size:12px;margin-top:3px}
 @media(max-height:650px) and (orientation:portrait){#welcome{gap:4px}.welcomeClock{display:block;width:clamp(40px,10dvh,64px)}#welcome h2{margin-top:3px}.ageChoices{gap:5px}}
-@media(max-height:500px) and (orientation:landscape){#welcome{max-width:720px;gap:3px}#welcome .welcomeClock{display:none}#welcome h1{font-size:25px}#welcome .welcomeTagline{display:block;font-size:12px}#welcome h2{margin:0;font-size:16px}.ageChoices{grid-template-columns:1fr 1fr;gap:5px}.ageChoices button{min-height:44px}.ageChoices button:last-child{grid-column:1/-1}#welcome .welcomeNote{display:block;font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){#welcome{max-width:720px;gap:3px}#welcome .welcomeClock{display:none}#welcome h1{font-size:25px}#welcome .welcomeTagline{display:block;font-size:12px}#welcome h2{margin:0;font-size:16px}.ageChoices{grid-template-columns:1fr 1fr;gap:5px}.ageChoices button{min-height:44px}#welcome .welcomeNote{display:block;font-size:11px}}
 
 /* Natural materials, distinct mode colors and clear active states. */
 .panel.game{border:1px solid #e6ddcc;box-shadow:0 4px 16px #594d330a}
