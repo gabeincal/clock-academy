@@ -178,3 +178,6 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 
 /* Round results belong exclusively to the modal; preserve background geometry. */
 #gameScreen.round-finished .game :is(#prompt,#hint,#feedback,#action){visibility:hidden;pointer-events:none}
+
+/* Tell the Time needs no instructional hint; keep round results in their overlay. */
+#hint:empty{display:none}
