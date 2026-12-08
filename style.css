@@ -233,3 +233,20 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
   #hands circle,.welcomeClock svg>circle:last-child{fill:#dce8d7}
   #feedback.celebrating{color:transparent}
 }
+
+/* Local learning journey */
+#journeyScreen{height:100%;overflow:auto;overscroll-behavior:contain;max-width:660px;margin:auto;padding:4px 3px 20px;display:flex;flex-direction:column;gap:10px}
+.journeyHead{gap:10px}.journeyHead p{margin:3px 0}
+.journeyCard{background:#fffdf6;border:1px solid #e6ddcc;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.journeyCard h2,.journeyCard p{margin:0}.journeyCard h2{font-size:21px}
+.journeyCard .progress{height:8px}.journeyRow{padding:8px 0;border-bottom:1px solid #bfa47e40;font-size:14px;font-weight:650}
+.journeyRow small{display:block;font-weight:400;margin-top:5px;line-height:1.5}
+#practiceWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.weekDay{text-align:center;font-size:12px}.weekDay strong{display:grid;place-items:center;margin:5px auto 0;border-radius:50%;background:#e6dfce;width:30px;height:30px;color:#344d40}.weekDay .practiced{background:#668b79;color:white}
+#freePracticeModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#journeyHome{font-size:12px;padding:8px;min-height:36px}
+#savedProfiles:empty{display:none}.journeyDialog{width:min(92vw,520px);max-height:90dvh;overflow:auto;border:1px solid #e6ddcc;border-radius:20px;padding:20px;background:#fffdf6;color:#344d40}.journeyDialog::backdrop{background:#14201994}
+#profileForm{display:grid;gap:10px}#profileName{font:inherit;width:100%;padding:12px;border:1px solid #bfa47e;border-radius:10px;background:transparent;color:inherit}
+#certificatePaper{text-align:center;border:3px double #bfa47e;padding:22px;margin-bottom:12px}
+@media(prefers-color-scheme:dark){.journeyCard,.journeyDialog{background:#25332c;color:#e7ede3;border-color:#405449}.weekDay strong{background:#39483f;color:#e7ede3}.weekDay .practiced{background:#a4c5a4;color:#17291e}}
+@media print{html,body{height:auto;overflow:visible;background:white;color:#344d40}body>*{display:none!important}#certificateDialog[open]{display:block!important;position:static;width:100%;max-width:none;max-height:none;border:0;background:white;color:#344d40}#certificateDialog .dialogActions{display:none}#certificateDialog::backdrop{display:none}#certificatePaper{margin:0;padding:40px}}
