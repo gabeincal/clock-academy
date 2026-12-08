@@ -152,3 +152,8 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #gameScreen:has(.modes button[data-mode="digital"].active) .game #action.hidden{display:block!important;visibility:hidden;pointer-events:none}
 #gameScreen:has(.modes button[data-mode="digital"].active) .game #action{flex:none;height:44px;min-height:44px}
 @media(max-height:500px) and (orientation:landscape){#gameScreen:has(.modes button[data-mode="digital"].active) .game #action{height:36px;min-height:36px}}
+
+/* Keep the check-answer slot stable during automatic advancement. */
+#gameScreen:has(.modes button:is([data-mode="set"],[data-mode="listen"]).active) .game #action.hidden{display:block!important;visibility:hidden;pointer-events:none}
+#gameScreen:has(.modes button:is([data-mode="set"],[data-mode="listen"]).active) .game #action{flex:none;height:44px;min-height:44px}
+@media(max-height:500px) and (orientation:landscape){#gameScreen:has(.modes button:is([data-mode="set"],[data-mode="listen"]).active) .game #action{height:36px;min-height:36px}}
