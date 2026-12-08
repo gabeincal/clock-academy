@@ -306,3 +306,17 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .manageAvatar .avatarFallback{font-weight:750}
 @media(max-height:500px) and (orientation:landscape){.profileInitial{width:48px;height:48px}.profileChoices .profileChip{min-height:88px}.characterChoice .animalBadge{max-width:50px}}
 @media(prefers-color-scheme:dark){.profileInitial{background:transparent}.characterChoice:not([aria-pressed="true"]){background:transparent}}
+
+/* Keep profile forms inside the actual visible viewport, including iOS keyboard. */
+#profileDialog,#editProfileDialog{position:fixed;inset:auto;left:50%;top:calc(var(--visible-top,0px) + var(--visible-height,100dvh)/2);transform:translate(-50%,-50%);margin:0;max-height:calc(var(--visible-height,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain}
+#profileDialog h2:focus,#editProfileDialog h2:focus{outline:none}
+#profileDialog.keyboard-open,#editProfileDialog.keyboard-open{padding:12px;max-height:calc(var(--visible-height) - 12px)}
+.keyboard-open #profileForm,.keyboard-open #editProfileForm{gap:6px}
+.keyboard-open h2{font-size:20px;margin:0 0 4px}
+.keyboard-open .characterField{padding:2px 0}
+.keyboard-open .characterField legend{margin-bottom:3px}
+.keyboard-open .characterChoice{min-height:40px;aspect-ratio:auto;padding:2px}
+.keyboard-open .animalBadge{max-width:42px}
+.keyboard-open #profileForm p{font-size:12px;margin:0}
+#profileDialog .dialogActions,#editProfileDialog .dialogActions{position:sticky;bottom:0;background:#fffdf6;padding-top:4px}
+@media(prefers-color-scheme:dark){#profileDialog .dialogActions,#editProfileDialog .dialogActions{background:#25332c}}
