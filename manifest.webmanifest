@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f4ff",
-  "theme_color": "#5542bb",
+  "background_color": "#f9f6ef",
+  "theme_color": "#456653",
   "icons": [
     {
       "src": "clock-icon-192.png",
