@@ -308,9 +308,9 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 @media(prefers-color-scheme:dark){.profileInitial{background:transparent}.characterChoice:not([aria-pressed="true"]){background:transparent}}
 
 /* Keep profile forms inside the actual visible viewport, including iOS keyboard. */
-#profileDialog,#editProfileDialog{position:fixed;inset:auto;left:50%;top:calc(var(--visible-top,0px) + var(--visible-height,100dvh)/2);transform:translate(-50%,-50%);margin:0;max-height:calc(var(--visible-height,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain}
+#profileDialog,#editProfileDialog{position:fixed;inset:auto;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;max-height:calc(var(--visible-height,100dvh) - max(12px,env(safe-area-inset-top)) - 12px);overflow-y:auto;overscroll-behavior:contain}
 #profileDialog h2:focus,#editProfileDialog h2:focus{outline:none}
-#profileDialog.keyboard-open,#editProfileDialog.keyboard-open{padding:12px;max-height:calc(var(--visible-height) - 12px)}
+#profileDialog.keyboard-open,#editProfileDialog.keyboard-open{padding:12px;max-height:calc(var(--visible-height) - max(12px,env(safe-area-inset-top)) - 6px)}
 .keyboard-open #profileForm,.keyboard-open #editProfileForm{gap:6px}
 .keyboard-open h2{font-size:20px;margin:0 0 4px}
 .keyboard-open .characterField{padding:2px 0}
