@@ -147,3 +147,8 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #gameScreen:has(.modes button[data-mode="read"].active) .game #action.hidden{display:block!important;visibility:hidden;pointer-events:none}
 #gameScreen:has(.modes button[data-mode="read"].active) .game #action{flex:none;height:44px;min-height:44px}
 @media(max-height:500px) and (orientation:landscape){#gameScreen:has(.modes button[data-mode="read"].active) .game #action{height:36px;min-height:36px}}
+
+/* 24-hour mode: keep feedback and the next-question slot at a constant height. */
+#gameScreen:has(.modes button[data-mode="digital"].active) .game #action.hidden{display:block!important;visibility:hidden;pointer-events:none}
+#gameScreen:has(.modes button[data-mode="digital"].active) .game #action{flex:none;height:44px;min-height:44px}
+@media(max-height:500px) and (orientation:landscape){#gameScreen:has(.modes button[data-mode="digital"].active) .game #action{height:36px;min-height:36px}}
