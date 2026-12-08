@@ -189,3 +189,9 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #levelConfetti span:nth-child(3n){border-radius:50%;width:9px;height:9px}
 @keyframes levelFanfare{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.85}75%{opacity:.75}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--spin)) scale(.8)}}
 @media(prefers-reduced-motion:reduce){#levelConfetti{display:none}}
+
+/* Both analog exercises share the same clock track in phone portrait mode. */
+@media(max-width:680px) and (orientation:portrait){
+  #gameScreen:has(.modes button:is([data-mode="read"],[data-mode="set"]).active) .panel.game{grid-template-rows:minmax(0,1fr) clamp(215px,30dvh,250px)}
+  #gameScreen:has(.modes button:is([data-mode="read"],[data-mode="set"]).active) .game>div:last-child{justify-content:flex-start}
+}
