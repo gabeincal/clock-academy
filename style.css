@@ -292,3 +292,17 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #welcome:has(#savedProfileSection:not(.hidden)){justify-content:safe center}
 @media(prefers-color-scheme:dark){.profileInitial{background:#344e3e;color:#e7ede3}.characterChoice[aria-pressed="true"]{background:#344e3e;border-color:#a4c5a4;box-shadow:0 0 0 1px #a4c5a4}.characterChoice:disabled::after{color:#ffc2ae}}
 @media(max-height:500px) and (orientation:landscape){.profileChoices{grid-template-columns:repeat(4,minmax(0,1fr))}.profileChoices .profileChip{min-height:80px;padding:6px}.profileInitial{width:40px;height:40px;font-size:28px}}
+
+/* Original flat illustrated Montessori animal badges, independent of system emoji. */
+.animalBadge{display:block;width:100%;aspect-ratio:1;pointer-events:none}
+.animalBadge svg{width:100%;height:100%;display:block;overflow:hidden}
+.profileInitial{width:76px;height:76px;background:transparent}
+.profileChoices .profileChip{min-height:130px}
+.characterChoice{display:grid;place-items:center;padding:3px;min-height:48px;background:transparent;aspect-ratio:1}
+.characterChoice .animalBadge{max-width:74px;transition:transform .18s ease}
+.characterChoice[aria-pressed="true"] .animalBadge{transform:scale(1.06)}
+.characterChoice:disabled{opacity:.38}
+.manageAvatar{width:42px;height:42px;flex:none}
+.manageAvatar .avatarFallback{font-weight:750}
+@media(max-height:500px) and (orientation:landscape){.profileInitial{width:48px;height:48px}.profileChoices .profileChip{min-height:88px}.characterChoice .animalBadge{max-width:50px}}
+@media(prefers-color-scheme:dark){.profileInitial{background:transparent}.characterChoice:not([aria-pressed="true"]){background:transparent}}
