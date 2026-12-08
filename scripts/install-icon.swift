@@ -1,14 +1,37 @@
 import AppKit
-import Foundation
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
+
 let args = CommandLine.arguments
-guard args.count == 3, let source = NSImage(contentsOfFile: args[1]),
-      let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-      let context = NSGraphicsContext(bitmapImageRep: bitmap) else { fatalError("Cannot load app icon") }
-NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = context
-NSColor(calibratedRed: 0.976, green: 0.965, blue: 0.937, alpha: 1).setFill()
-NSBezierPath(rect: NSRect(x: 0, y: 0, width: 1024, height: 1024)).fill()
-source.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024), from: .zero, operation: .sourceOver, fraction: 1)
-NSGraphicsContext.restoreGraphicsState()
-guard let data = bitmap.representation(using: .png, properties: [:]) else { fatalError("Cannot encode app icon") }
-try data.write(to: URL(fileURLWithPath: args[2]), options: .atomic)
+let source = URL(fileURLWithPath: args[1])
+let target = URL(fileURLWithPath: args[2])
+
+guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, nil),
+      let image = CGImageSourceCreateImageAtIndex(imageSource, 0, nil),
+      let context = CGContext(
+          data: nil,
+          width: 1024,
+          height: 1024,
+          bitsPerComponent: 8,
+          bytesPerRow: 4096,
+          space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+      ) else {
+    fatalError("Cannot create app icon")
+}
+
+context.setFillColor(CGColor(gray: 1, alpha: 1))
+context.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+context.draw(image, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+
+let output = context.makeImage()!
+let destination = CGImageDestinationCreateWithURL(
+    target as CFURL, UTType.png.identifier as CFString, 1, nil
+)!
+CGImageDestinationAddImage(destination, output, nil)
+guard CGImageDestinationFinalize(destination) else {
+    fatalError("Cannot save app icon")
+}
+
+print("App icon installed successfully.")
