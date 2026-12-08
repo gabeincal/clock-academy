@@ -142,3 +142,8 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
   .panel.game:has(#digital:not(.hidden)) .clockwrap{height:auto;container-type:normal;max-width:440px;justify-self:center}
   .panel.game:has(#digital:not(.hidden))>div:last-child{justify-content:flex-start;width:100%;max-width:440px;justify-self:center}
 }
+
+/* Tell the time: keep the next-question slot present without exposing the hidden button. */
+#gameScreen:has(.modes button[data-mode="read"].active) .game #action.hidden{display:block!important;visibility:hidden;pointer-events:none}
+#gameScreen:has(.modes button[data-mode="read"].active) .game #action{flex:none;height:44px;min-height:44px}
+@media(max-height:500px) and (orientation:landscape){#gameScreen:has(.modes button[data-mode="read"].active) .game #action{height:36px;min-height:36px}}
