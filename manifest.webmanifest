@@ -1,0 +1,26 @@
+{
+  "name": "Clock Academy",
+  "short_name": "Clock Academy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ff",
+  "theme_color": "#5542bb",
+  "icons": [
+    {
+      "src": "clock-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "clock-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "clock-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
