@@ -453,3 +453,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .game>div:last-child{justify-content:flex-end}
 @media(orientation:landscape) and (max-height:500px){#gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .panel.game{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);grid-template-rows:minmax(0,1fr)}#miniBoard .miniMatchCol svg{max-height:13dvh}#miniBoard .miniRoutine svg{max-height:15dvh}}
 @media(prefers-color-scheme:dark){#miniBoard button{background:#394a40;color:#e7ede3;border-color:#78917b}#miniBoard button.matched,#miniBoard button.correct{background:#cfe3c8;color:#344d40}#miniBoard button.selected{background:#e0ebdc;color:#344d40}}
+
+#roundNextLevel,#dailyNextLevel{background:#e8d29a;color:#463a22;min-height:44px}
+#roundNextLevel{font-size:clamp(16px,3.8vw,22px)}
