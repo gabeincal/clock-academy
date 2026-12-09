@@ -334,3 +334,9 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 #achievementList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
 #achievementList .journeyRow{border:0;padding:2px 0}
 @media(min-width:681px) and (orientation:landscape){#journeyScreen{max-width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}#journeyScreen .journeyHead{grid-column:1/-1}}
+
+/* No accidental zoom or text selection during clock exercises. */
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+#gameScreen,#gameScreen *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gameScreen #clock{touch-action:none}
+#profileName,#editProfileName,#editProfileGroup{font-size:max(16px,1em);-webkit-user-select:text;user-select:text}
