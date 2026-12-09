@@ -600,3 +600,18 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground[data-quest-id="books"] .panel.game{background-color:#d1ad7a;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
 #gameScreen.storybookGame.questBackground[data-quest-id="books"][data-active-mode="read"] .panel.game{background-size:100% 91%;background-position:center top}
 }
+
+/* Speed challenge: reserve real layout space for the painting above the answers. */
+#gameScreen[data-active-mode="speed"] .panel.game::before{content:none}
+#gameScreen.storybookGame[data-active-mode="speed"] .panel.game{background:linear-gradient(#d1e5e8,#e8edd6 55%,#e5d7ad);gap:5px}
+#gameScreen.storybookGame[data-active-mode="speed"] .clockwrap{padding:0}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,.82fr);justify-items:center;align-items:center;gap:4px;height:100%;max-width:520px}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{display:flex;align-items:center;justify-content:center;width:min(64cqw,260px);height:100%;max-height:100%;min-height:0}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock svg{width:100%;height:100%;max-height:100%;aspect-ratio:1}
+#miniBoard .speedMainClock svg>circle:first-child{fill:#d6a45f;stroke:#a87943;stroke-width:1.3}
+#miniBoard .speedMainClock svg>circle:nth-child(2){fill:#fff8e7;stroke:#f1d5a4;stroke-width:1}
+#gameScreen[data-active-mode="speed"] .speedScene{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;border-radius:12px;display:block;pointer-events:none}
+#gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:5px 8px}
+#gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{background:none;margin:0;padding:2px 0}
+#gameScreen[data-active-mode="speed"] #miniTimerText{font-size:clamp(16px,4vw,22px)}
+@media(orientation:landscape){#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:100%}#gameScreen[data-active-mode="speed"] .speedScene{object-position:center}}
