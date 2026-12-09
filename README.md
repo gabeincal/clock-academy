@@ -25,3 +25,6 @@ On a Mac with Node 22+ and Xcode installed, run `npm install` then `npm run ios`
 - [ ] Test migration from existing local profiles, offline recovery and cross-device sync on physical devices. Keep the web version local for now.
 
 These are planned native-release features, not implemented yet.
+
+## Immersive quest artwork (v1.80)
+The four story modes use one full-scene stage and the existing live SVG clock or digital display. `QUEST_NOTICE_LAYOUTS` in `quests.js` defines the asset, bilingual label, theme and normalized board position. Ten new/reworked painted scenes have dedicated noticeboards; twenty existing paintings use themed composited noticeboards pending replacement with purpose-painted artwork. The magnifier enlarges the live time display without changing the question. `scene-bus.webp` is the new station painting; the older `bus.webp` remains in use for routine tiles. All assets are cached offline and included in native builds. Review every scene in portrait and landscape on real iPhone/iPad before claiming full visual signoff.

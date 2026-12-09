@@ -4,5 +4,63 @@ const TIME_QUESTS=[["train","All aboard!","¡Todos a bordo!","Max's train leaves
 let questBag=[],lastQuest=null;
 function nextQuest(){if(!questBag.length){questBag=TIME_QUESTS.slice();for(let i=questBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questBag[i],questBag[j]]=[questBag[j],questBag[i]]}if(questBag.at(-1)[0]===lastQuest)[questBag[0],questBag[questBag.length-1]]=[questBag.at(-1),questBag[0]]}const q=questBag.pop();lastQuest=q[0];return q}
 function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2:1];const statement=q[es?4:3];const question=q[es?6:5];return {title,text:gameMode==='set'?statement+(es?' a las ':' at ')+time+'.':gameMode==='listen'?statement+(es?'. Escucha y ajusta el reloj.':'. Listen and set the clock.'):question}}
-function applyQuestBackground(id,gameMode){const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting');const use=['read','set','listen','digital'].includes(gameMode);screen.classList.toggle('questBackground',use);screen.classList.add('storybookGame');scene.classList.toggle('hidden',!use);if(use)img.src='quest-art/'+id+'.webp';else img.removeAttribute('src');screen.dataset.questId=id}
-function renderQuest(q,lang,gameMode,time){const t=questText(q,lang,gameMode,time);document.getElementById('questTitle').textContent=t.title;document.getElementById('questStory').textContent=t.text;applyQuestBackground(q[0],gameMode)}
+// A scene owns its clock placement. The ten painted noticeboards use their actual
+// source-image aspect ratios; the remaining paintings use a themed composited board.
+const QUEST_NOTICE_LAYOUTS={
+ train:['Train departs','Sale el tren','paper',[439/587,.64,.20,.32,.33]],
+ plane:['Takeoff','Despegue','metal',[440/587,.53,.19,.43,.36]],
+ rocket:['Launch time','Hora del despegue','metal',[439/587,.55,.13,.42,.39]],
+ bus:['Bus arrives','Llega el autobús','paper',[439/587,.60,.20,.36,.33],'scene-bus'],
+ sail:['Set sail','Hora de zarpar','paper',[440/587,.53,.145,.44,.40]],
+ balloon:['Balloon ride','Paseo en globo','paper',[439/587,.53,.19,.44,.36]],
+ cookies:['Cookies ready','Galletas listas','chalk',[283/318,.54,.10,.39,.51]],
+ pizza:['Pizza ready','Pizza lista','chalk','right'],
+ pancakes:['Breakfast','Desayuno','paper','left'],
+ icecream:['Ice cream arrives','Llega el helado','gold','left'],
+ cake:['Cake time','Hora del pastel','gold','right'],
+ picnic:['Picnic begins','Empieza el pícnic','paper','right'],
+ penguins:['Penguin feeding','Alimentación','ice',[281/318,.50,.085,.45,.54]],
+ dog:['Walk time','Hora del paseo','paper','right'],
+ bunny:['Bunny feeding','Hora de comer','paper','right'],
+ giraffe:['Giraffe feeding','Hora de comer','paper','left'],
+ flowers:['Water flowers','Regar las flores','garden','left'],
+ chickens:['Chicken feeding','Dar de comer','paper','right'],
+ pirate:['Treasure hunt','Busca el tesoro','gold','right'],
+ dino:['Expedition starts','Empieza la expedición','paper',[680/918,.60,.27,.35,.35]],
+ potion:['Potion ready','Poción lista','night','right'],
+ robot:['Recharge time','Hora de recarga','metal','right'],
+ dragon:['Flying lesson','Clase de vuelo','gold','left'],
+ fairy:['Festival starts','Empieza el festival','night','left'],
+ soccer:['Kickoff','Inicio del partido','garden','right'],
+ movie:['Showtime','Hora de la película','gold',[280/318,.52,.26,.43,.58]],
+ carnival:['Ride opens','Abre la rueda','gold','right'],
+ books:['Story time','Hora del cuento','paper','left'],
+ stars:['Stargazing','Observar estrellas','night','left'],
+ bubbles:['Bubble contest','Concurso de burbujas','garden','right']
+};
+function questSceneLayout(id){
+ const row=QUEST_NOTICE_LAYOUTS[id];
+ if(!row)throw new Error('Missing story scene: '+id);
+ const [en,es,theme,placement,asset=id]=row;
+ const embedded=Array.isArray(placement);
+ const [ratio,x,y,w,h]=embedded?placement:[.80,placement==='left'?.045:.515,.035,.44,.37];
+ return {asset,en,es,theme,embedded,ratio,x,y,w,h};
+}
+function applyQuestBackground(id,gameMode,lang='en'){
+ const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting'),stage=document.getElementById('questStage'),zoom=document.getElementById('clockZoom'),noticeTitle=document.getElementById('questNoticeTitle');
+ const use=['read','set','listen','digital'].includes(gameMode);
+ screen.classList.toggle('questBackground',use);screen.classList.add('storybookGame');scene.classList.toggle('hidden',!use);scene.classList.remove('clockZoomed');screen.dataset.questId=id;
+ zoom.setAttribute('aria-pressed','false');zoom.classList.toggle('hidden',!use);
+ const zoomIn=lang==='es'?'Ampliar reloj':'Enlarge clock',zoomOut=lang==='es'?'Reducir reloj':'Reduce clock';
+ zoom.setAttribute('aria-label',zoomIn);zoom.title=zoomIn;
+ zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn};
+ if(!use){img.removeAttribute('src');scene.style.removeProperty('--scene-image');return;}
+ const layout=questSceneLayout(id),src='quest-art/'+layout.asset+'.webp';
+ scene.dataset.composed=String(!layout.embedded);scene.dataset.theme=layout.theme;
+ stage.style.setProperty('--scene-ratio',String(layout.ratio));
+ for(const [key,value] of Object.entries({x:layout.x,y:layout.y,w:layout.w,h:layout.h}))stage.style.setProperty('--notice-'+key,(value*100)+'%');
+ noticeTitle.textContent=lang==='es'?layout.es:layout.en;
+ scene.style.setProperty('--scene-image','url("'+src+'")');
+ if(img.getAttribute('src')!==src)img.src=src;
+}
+function renderQuest(q,lang,gameMode,time){const t=questText(q,lang,gameMode,time);document.getElementById('questTitle').textContent=t.title;document.getElementById('questStory').textContent=t.text;applyQuestBackground(q[0],gameMode,lang)}
