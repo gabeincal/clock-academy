@@ -410,8 +410,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 /* Compact static Time Quest scene. Clock remains the primary interaction. */
 #gameScreen{grid-template-rows:auto auto auto 5px auto minmax(0,1fr);gap:6px}
 #questStrip{display:grid;grid-template-columns:minmax(100px,36%) minmax(0,1fr);gap:9px;align-items:center;border:1px solid #e6ddcc;border-radius:13px;padding:5px;background:#fffdf6;min-width:0}
-#questArt{overflow:hidden;border-radius:8px;min-width:0}
-#questArt svg{width:100%;height:auto;display:block;aspect-ratio:320/110}
 .questCopy{min-width:0;padding:1px 3px}
 #questTitle{font-size:clamp(13px,3.7vw,18px);line-height:1.15;margin:0 0 3px;color:inherit}
 #questStory{font-size:clamp(12px,3.1vw,15px);line-height:1.2;margin:0}
@@ -430,7 +428,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #dailyTasks{margin:6px 0}
 
 /* Mini-games reuse the clock area instead of adding another panel. */
-#questStrip.miniQuest #questArt{display:none}#questStrip.miniQuest{grid-template-columns:1fr;text-align:center;padding:8px}
+#questStrip.miniQuest{grid-template-columns:1fr;text-align:center;padding:8px}
 #miniBoard{width:100%;max-width:480px;min-height:0;display:flex;align-items:center;justify-content:center;flex:1}
 #miniBoard.hidden,#miniTimer.hidden{display:none!important}
 #miniBoard svg{width:100%;height:auto;max-height:none;aspect-ratio:auto;pointer-events:none;display:block}
@@ -494,24 +492,22 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 
 /* Full-scene quest artwork is behind the live, separately rendered clock. */
 #gameScreen.questBackground #questStrip{grid-template-columns:minmax(0,1fr);text-align:center;padding:8px 12px}
-#gameScreen.questBackground #questArt{display:none}
-#gameScreen.questBackground .clockwrap{border-radius:14px;background-position:center;background-size:cover;background-repeat:no-repeat;overflow:hidden;justify-content:flex-start;padding-top:clamp(8px,3dvh,24px)}
-#gameScreen.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 44px),330px);max-height:calc(100% - 30px);flex-shrink:1;filter:drop-shadow(0 4px 5px #342b2340)}
+
+
 #gameScreen.questBackground .legend{background:#fffdf6ed;border-radius:12px;padding:5px 10px;color:#344d40;gap:10px}
 #gameScreen.questBackground .game{padding:5px}
-@media(max-width:680px) and (orientation:portrait){#gameScreen.questBackground .panel.game{grid-template-rows:minmax(0,1fr) auto}#gameScreen.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 44px),300px)}}
-@media(max-height:650px) and (orientation:portrait){#gameScreen.questBackground .clockwrap{padding-top:4px}#gameScreen.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 28px),300px)}}
-@media(max-height:500px) and (orientation:landscape){#gameScreen.questBackground .clockwrap{padding-top:3px}#gameScreen.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 24px),300px)}}
+@media(max-width:680px) and (orientation:portrait){#gameScreen.questBackground .panel.game{grid-template-rows:minmax(0,1fr) auto}}
+
+
 
 /* Storybook redesign inspired by the approved illustrated screen sheet. */
 #gameScreen.storybookGame{gap:6px}
 #gameScreen.storybookGame #questStrip{grid-template-columns:1fr;text-align:center;border:2px solid #fffdf6;border-radius:22px;background:#fff8e8;box-shadow:0 3px 8px #5d4a3226;padding:9px 12px;color:#344d40}
-#gameScreen.storybookGame #questArt{display:none}
 #gameScreen.storybookGame #questTitle{font-weight:850;font-size:clamp(15px,4vw,21px);color:#344d40}
 #gameScreen.storybookGame #questStory{font-size:clamp(14px,3.7vw,19px);font-weight:650;line-height:1.22}
-#gameScreen.storybookGame .panel.game{position:relative;background-color:#f8eed9;background-image:var(--story-bg);background-position:center bottom;background-size:cover;background-repeat:no-repeat;border:2px solid #fffdf6;border-radius:20px;padding:8px;box-shadow:0 4px 10px #594d3326}
+#gameScreen.storybookGame .panel.game{position:relative;background-color:#f8eed9;border:2px solid #fffdf6;border-radius:20px;padding:8px;box-shadow:0 4px 10px #594d3326}
 #gameScreen.storybookGame .clockwrap{background:none!important;padding:4px 0;justify-content:center}
-#gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 32px),330px);filter:drop-shadow(0 4px 6px #624a3455);max-height:calc(100% - 24px)}
+
 #gameScreen.storybookGame.questBackground #clock>circle:first-child{fill:#d6a45f;stroke:#a87943;stroke-width:3}
 #gameScreen.storybookGame.questBackground #clock>circle:nth-child(2){fill:#fff8e7;stroke:#f1d5a4;stroke-width:3}
 #gameScreen.storybookGame .legend{background:#fff8e9ed;padding:4px 10px;border-radius:14px;color:#344d40}
@@ -523,11 +519,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame .options button.wrong,#miniBoard button.wrong{background:#f2d9c8;border-color:#bb7357;color:#633a2d;opacity:1}
 #gameScreen.storybookGame .gameFooter #action{background:linear-gradient(#668f5f,#416b4d);box-shadow:0 4px 7px #344d4033,inset 0 1px 2px #d4e1ca;border-color:#fffdf6}
 #gameScreen[data-active-mode="memory"] .panel.game{background-image:linear-gradient(#fff8e9,#f4e9d1)}
-#gameScreen[data-active-mode="quick"] .panel.game{background-image:linear-gradient(#e6eddb 0%,#f8f0ddaa 55%,transparent 75%),url('quest-art/rabbit.webp');background-position:center,bottom center;background-size:cover,100% auto}
-#gameScreen[data-active-mode="routine"] .panel.game{background-image:linear-gradient(#fff8e9 0%,#fff8e9ee 72%,transparent 92%),url('quest-art/study.webp');background-position:center,bottom center;background-size:cover,100% auto}
-#gameScreen[data-active-mode="elapsed"] .panel.game{background-image:linear-gradient(#eef0dc,#fff8e9bb 66%,transparent),url('quest-art/meadow.webp');background-position:center,bottom center;background-size:cover,100% auto}
 #gameScreen[data-active-mode="speed"] .panel.game{background-image:linear-gradient(#d9e7df,#f9eed4 70%,#e0e7c5)}
-#gameScreen[data-active-mode="speed"] .panel.game::before{content:'';position:absolute;inset:auto auto 0 0;width:min(27%,120px);height:35%;background:url('quest-art/speed-child.webp') left bottom/contain no-repeat;pointer-events:none;mask-image:linear-gradient(#000 70%,transparent);opacity:.85}
 #gameScreen.storybookGame .miniMatch{gap:9px;padding:4px}
 #miniBoard .miniMatchCol{gap:9px}
 #miniBoard .miniMatchCol button{min-height:clamp(48px,12dvh,100px);font-size:clamp(22px,6vw,32px);border:2px solid #e6ddc7}
@@ -536,7 +528,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #miniBoard .miniRoutine button{padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px}
 #miniBoard .miniRoutine .routineArt{display:block;width:100%;height:clamp(42px,10dvh,90px);object-fit:contain;border-radius:7px;mix-blend-mode:multiply}
 #miniBoard .miniRoutine button.matched{background:#cfe3c8;border-color:#668b79;color:#344d40;opacity:1}
-#gameScreen.storybookGame #miniBoard{max-width:520px}
+
 #gameScreen.storybookGame .miniClocks button{padding:4px}
 #gameScreen.storybookGame .miniClocks svg{max-height:none}
 #miniTimer:not(.hidden){background:#fff8e9f0;border:1px solid #e6ddc7;border-radius:16px;padding:7px 10px}
@@ -552,8 +544,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .elapsedArrow{font-size:28px;font-weight:800;color:#456653}
 #options:has(.miniElapsed){display:block}
 .miniElapsed{gap:7px}
-#miniBoard .speedMainClock{width:min(70%,270px);max-height:100%}
-#miniBoard .speedMainClock svg{max-height:min(36dvh,270px);filter:drop-shadow(0 4px 6px #624a3455)}
+
+
 #journeyScreen>.journeyCard{background:#fff8e9;border:2px solid #fffdf6;box-shadow:0 4px 12px #594d3320;border-radius:22px;text-align:center;color:#344d40}
 #journeyScreen>.journeyCard h2{font-size:clamp(23px,6vw,34px);color:#315b3d}
 .missionArtwork img{display:block;width:100%;height:auto;max-height:clamp(72px,18dvh,164px);object-fit:contain;mix-blend-mode:multiply}
@@ -569,8 +561,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #roundTitle{color:#315b3d;font-size:clamp(25px,6vw,38px)}
 #roundScore{background:#f4dfa3;color:#344d40;border-radius:24px;padding:8px;font-weight:800}
 #roundFeedback{color:#344d40}
-@media(max-width:680px) and (orientation:portrait){#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 28px),310px)}#gameScreen.storybookGame.questBackground[data-active-mode="set"] .clockwrap,#gameScreen.storybookGame.questBackground[data-active-mode="listen"] .clockwrap{justify-content:flex-start;padding-top:clamp(10px,4dvh,35px)}#gameScreen.storybookGame[data-active-mode="quick"] .clockwrap{justify-content:flex-start;padding-top:clamp(8px,10dvh,80px)}}
-@media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame #questStrip{padding:5px 8px}#gameScreen.storybookGame #questTitle{font-size:14px}#gameScreen.storybookGame #questStory{font-size:13px}#gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 24px),290px)}#gameScreen.storybookGame .panel.game{padding:4px}#miniBoard .miniMatchCol button{min-height:42px}#miniBoard .miniRoutine button{min-height:66px}.missionArtwork img{max-height:85px}}
+@media(max-width:680px) and (orientation:portrait){#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}}
+@media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame #questStrip{padding:5px 8px}#gameScreen.storybookGame #questTitle{font-size:14px}#gameScreen.storybookGame #questStory{font-size:13px}#gameScreen.storybookGame .panel.game{padding:4px}#miniBoard .miniMatchCol button{min-height:42px}#miniBoard .miniRoutine button{min-height:66px}.missionArtwork img{max-height:85px}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame #questStrip{padding:4px 8px}#gameScreen.storybookGame #questTitle{font-size:13px}#gameScreen.storybookGame #questStory{font-size:12px}#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);grid-template-rows:minmax(0,1fr);padding:4px}#gameScreen.storybookGame .clockwrap{padding:0}#miniBoard .miniMatchCol button{min-height:36px}#miniBoard .miniRoutine button{min-height:54px}.roundTrophy{max-height:40px}.roundCelebrate{max-height:65px}.missionArtwork img{max-height:60px}}
 @media(prefers-color-scheme:dark){#gameScreen.storybookGame #questStrip{background:#fff8e9;color:#344d40}#gameScreen.storybookGame #questTitle,#gameScreen.storybookGame #questStory,#gameScreen.storybookGame .feedback,#miniTimerText,#miniBest{color:#344d40}#gameScreen.storybookGame .bad{color:#913e2c}#miniBoard .miniMatch button:is(.selected,.matched)[data-pair]{background:var(--pair-bg);color:#263c35}#journeyScreen>.journeyCard p,#journeyScreen>.journeyCard .journeyRow,#roundOverlay p{color:#344d40}}
 
@@ -584,19 +576,13 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground .legend .hourColor{color:#a95038}
 #gameScreen.storybookGame.questBackground .legend .minuteColor{color:#39736e}
 /* Speed challenge: reserve real layout space for the painting above the answers. */
-#gameScreen[data-active-mode="speed"] .panel.game::before{content:none}
 #gameScreen.storybookGame[data-active-mode="speed"] .panel.game{background:linear-gradient(#d1e5e8,#e8edd6 55%,#e5d7ad);gap:5px}
 #gameScreen.storybookGame[data-active-mode="speed"] .clockwrap{padding:0}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,.82fr);justify-items:center;align-items:center;gap:4px;height:100%;max-width:520px}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{display:flex;align-items:center;justify-content:center;width:min(64cqw,260px);height:100%;max-height:100%;min-height:0}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock svg{width:100%;height:100%;max-height:100%;aspect-ratio:1}
 #miniBoard .speedMainClock svg>circle:first-child{fill:#d6a45f;stroke:#a87943;stroke-width:1.3}
 #miniBoard .speedMainClock svg>circle:nth-child(2){fill:#fff8e7;stroke:#f1d5a4;stroke-width:1}
-#gameScreen[data-active-mode="speed"] .speedScene{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;border-radius:12px;display:block;pointer-events:none}
 #gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:5px 8px}
 #gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{background:none;margin:0;padding:2px 0}
 #gameScreen[data-active-mode="speed"] #miniTimerText{font-size:clamp(16px,4vw,22px)}
-@media(orientation:landscape){#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:100%}#gameScreen[data-active-mode="speed"] .speedScene{object-position:center}}
 
 /* Four pairs on Levels 4–5, with a distinct lavender fourth match. */
 #miniBoard .miniMatch button[data-pair="4"]{--pair-bg:#e3d7f0;--pair-border:#8866a4}
@@ -610,39 +596,57 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen .feedback.good{display:none!important}
 
 
-/* Shared illustration layout: clock, artwork and answer controls never compete for the same pixels. */
-#gameScreen.storybookGame.questBackground .panel.game,
-#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"],[data-active-mode="routine"]) .panel.game{background:linear-gradient(180deg,#e1e9da,#f9efd9 58%,#e5e6c8);overflow:hidden;min-height:0;min-width:0;gap:5px}
-#gameScreen.storybookGame.questBackground .clockwrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:3px 0;overflow:hidden;min-height:0;min-width:0;container-type:size}
-#gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(72cqw,calc(57cqh - 18px),285px);height:auto;aspect-ratio:1;max-height:none;flex:0 0 auto;filter:drop-shadow(0 3px 5px #624a3440)}
-#gameScreen.storybookGame.questBackground .clockwrap #legend{flex:0 0 auto;max-width:100%;font-size:clamp(10px,2.9vw,13px);padding:4px 8px}
+
+/* v1.79: real grid tracks for illustrations, not percentage-height flex children.
+   The entire painting is contained in its own track; SVG clocks stay circular. */
+#gameScreen.storybookGame .panel.game{min-width:0;min-height:0;overflow:hidden;gap:6px}
+#gameScreen.storybookGame:is(.questBackground,[data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"],[data-active-mode="routine"]) .panel.game{background:linear-gradient(180deg,#e1e9da,#f9efd9 58%,#e5e6c8)}
+#gameScreen.storybookGame .clockwrap{min-width:0;min-height:0;width:100%;height:100%;max-width:none;container-type:size;padding:3px;overflow:hidden;box-sizing:border-box}
+#gameScreen.storybookGame.questBackground .clockwrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.85fr) auto minmax(0,1.15fr);gap:5px;align-items:center;justify-items:center}
+#gameScreen.storybookGame.questBackground .clockwrap #clock{grid-area:1/1;width:100%;height:100%;max-width:300px;max-height:100%;min-height:0;min-width:0;aspect-ratio:1;filter:drop-shadow(0 3px 5px #624a3440)}
+#gameScreen.storybookGame.questBackground .clockwrap #legend{grid-area:2/1;min-width:0;max-width:100%;white-space:normal;flex-wrap:wrap;gap:3px 9px;font-size:clamp(10px,2.9vw,13px);padding:2px 7px;line-height:1.2;margin:0}
 #questScene{display:none;min-width:0;min-height:0}
-#gameScreen.storybookGame.questBackground #questScene:not(.hidden){display:flex;flex:1 1 0;width:100%;min-height:0;min-width:0;align-items:center;justify-content:center;overflow:hidden}
+#gameScreen.storybookGame.questBackground #questScene:not(.hidden){display:grid;grid-area:3/1;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
 #questScene img,.miniScene{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:10px;pointer-events:none;user-select:none}
-#gameScreen.storybookGame.questBackground .clockwrap #digital{flex:none;margin:5px 0;max-width:100%}
+#gameScreen.storybookGame.questBackground[data-active-mode="digital"] .clockwrap{grid-template-rows:auto minmax(0,1fr)}
+#gameScreen.storybookGame.questBackground[data-active-mode="digital"] #questScene:not(.hidden){grid-area:2/1}
+#gameScreen.storybookGame.questBackground .clockwrap #digital{grid-area:1/1;width:auto;max-width:100%;font-size:clamp(22px,6cqw,64px);padding:7px 10px;margin:0}
 #gameScreen.storybookGame .game>div:last-child{min-width:0;min-height:0}
 #gameScreen.storybookGame:is([data-active-mode="read"],[data-active-mode="digital"]) .gameFooter:has(#action.hidden){display:none}
-#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) .clockwrap{padding:0;background:none!important;overflow:hidden;justify-content:flex-start}
-#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) #miniBoard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0;height:100%;width:100%;max-width:none;gap:6px;padding:3px;overflow:hidden}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{position:relative;flex:0 0 auto;width:min(72cqw,52cqh,270px);height:auto;aspect-ratio:1;max-height:none;margin:0}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock svg{display:block;width:100%;height:auto;max-height:none}
-#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks{flex:0 0 auto;margin:0;width:min(100%,116cqh,520px);gap:6px}
-#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks button{min-height:0;aspect-ratio:1;display:grid;place-items:center;padding:4px}
-#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks svg{max-height:none;aspect-ratio:1}
-#gameScreen.storybookGame[data-active-mode="elapsed"] .elapsedClocks{flex:0 0 auto;width:min(100%,90cqh,380px)}
-#gameScreen.storybookGame #miniBoard .miniScene{position:static;inset:auto;flex:1 1 0;height:0;width:100%;max-height:100%;object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none;z-index:auto}
-#gameScreen.storybookGame[data-active-mode="speed"] .panel.game::before{content:none}
+#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) #miniBoard{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;justify-items:center;min-height:0;min-width:0;height:100%;width:100%;max-width:none;padding:2px;gap:5px;overflow:hidden}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:100%;height:100%;min-height:0;max-width:285px;display:grid;place-items:center}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock svg{width:100%;height:100%;max-height:100%;min-height:0;aspect-ratio:1}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard .miniClocks{width:100%;height:100%;min-height:0;max-width:520px;grid-template-rows:minmax(0,1fr);gap:5px;align-content:stretch}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard .miniClocks button{display:grid;place-items:center;min-height:0;height:100%;padding:3px;aspect-ratio:auto}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard .miniClocks svg{width:100%;height:100%;max-height:100%;min-height:0;aspect-ratio:1}
+#gameScreen.storybookGame[data-active-mode="elapsed"] #miniBoard .elapsedClocks{width:100%;height:100%;min-height:0;max-width:430px;grid-template-rows:minmax(0,1fr)}
+#gameScreen.storybookGame[data-active-mode="elapsed"] #miniBoard .elapsedClockCard{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:2px}
+#gameScreen.storybookGame[data-active-mode="elapsed"] #miniBoard .elapsedClockCard svg{width:100%;height:100%;min-height:0;max-height:100%}
+#gameScreen.storybookGame[data-active-mode="elapsed"] #miniBoard .elapsedClockCard span{font-size:clamp(10px,3cqw,16px);padding:2px 5px}
+#gameScreen.storybookGame #miniBoard .miniScene{position:static;inset:auto;grid-area:2/1;height:100%;width:100%;min-height:0;min-width:0;max-height:100%;object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none;z-index:auto}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard{height:100%;max-width:540px;overflow:hidden}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard .miniRoutine{height:100%;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:5px}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard .miniRoutine button{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:3px;padding:4px;overflow:hidden}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard .routineArt{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;mix-blend-mode:normal}
 #gameScreen.storybookGame #miniTimer:not(.hidden){margin:0}
-@media(orientation:portrait){#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}}
+@media(orientation:portrait){
+#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+}
 @media(orientation:landscape){
-#gameScreen.storybookGame.questBackground .clockwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px;align-items:center;justify-items:center}
-#gameScreen.storybookGame.questBackground .clockwrap #clock{grid-column:1;grid-row:1;width:min(46cqw,calc(100cqh - 34px),285px)}
-#gameScreen.storybookGame.questBackground .clockwrap #legend{grid-column:1;grid-row:2;white-space:normal;flex-wrap:wrap;gap:3px;font-size:10px}
-#gameScreen.storybookGame.questBackground .clockwrap #digital{grid-column:1;grid-row:1}
-#gameScreen.storybookGame.questBackground #questScene:not(.hidden){grid-column:2;grid-row:1 / 3;height:100%}
-#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) #miniBoard{flex-direction:row;align-items:center;justify-content:space-between}
-#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:min(48cqw,92cqh,240px)}
-#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks{width:min(62%,220cqh);max-width:none}
-#gameScreen.storybookGame[data-active-mode="elapsed"] .elapsedClocks{width:min(62%,170cqh)}
-#gameScreen.storybookGame #miniBoard .miniScene{height:100%;width:0;min-width:0}
+#gameScreen.storybookGame:is(.questBackground,[data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) .panel.game{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch}
+#gameScreen.storybookGame.questBackground .clockwrap{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;gap:5px}
+#gameScreen.storybookGame.questBackground #questScene:not(.hidden){grid-area:1/2/3/3}
+#gameScreen.storybookGame.questBackground[data-active-mode="digital"] .clockwrap{grid-template-rows:minmax(0,1fr)}
+#gameScreen.storybookGame.questBackground[data-active-mode="digital"] #questScene:not(.hidden){grid-area:1/2}
+#gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"]) #miniBoard{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr)}
+#gameScreen.storybookGame #miniBoard .miniScene{grid-area:1/2}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard .miniClocks{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard .miniClocks button:last-child{grid-column:1/-1;width:50%;justify-self:center}
+}
+@media(orientation:landscape) and (max-height:500px){
+#gameScreen.storybookGame.questBackground .clockwrap #legend{font-size:9px}
+#gameScreen.storybookGame[data-active-mode="routine"] .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#gameScreen.storybookGame[data-active-mode="routine"] .game>div:last-child:empty{display:none}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard{max-width:none}
+#gameScreen.storybookGame[data-active-mode="routine"] #miniBoard .miniRoutine{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
