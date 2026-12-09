@@ -34,3 +34,6 @@ Pirate Treasure now has a full portrait painting with a real wooden noticeboard 
 
 ### v1.84
 All 30 story quests now use scene artwork with painted noticeboards, measured per-scene coordinates, live clocks and bilingual labels. The legacy composited boards and blurred image backdrops have been removed. Portrait and compact paintings are fitted at their native aspect ratio rather than stretched or cropped. Six of the 19 replacements are full portrait illustrations; thirteen are compact crops from a generated overview sheet (183–196 px wide), pending higher-resolution individual replacements. Separate original art remains available for routine and elapsed-time mini-games. Physical device review remains outstanding.
+
+### v1.87
+Illustrated academy entrance with a live localized sign, responsive profile cards, and up to six new learner profiles. Existing profiles above six are retained and can still be managed; creation is blocked until fewer than six remain. Ten animal characters remain available for selection. The two welcome WebPs are included in the offline cache and native bundle.
