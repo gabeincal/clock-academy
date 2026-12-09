@@ -381,3 +381,20 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 
 #profileLevelDescription{font-size:.88em;font-weight:600;color:#668b79}
 @media(prefers-color-scheme:dark){#profileLevelDescription{color:#b8d5b2}}
+
+/* Compact first-run profile form; retain finger-friendly controls. */
+#profileDialog{padding:14px;width:min(92vw,440px)}
+#profileDialog #profileForm{gap:5px}
+.profileFocusAnchor{position:absolute;width:1px;height:1px;overflow:hidden;outline:none;pointer-events:none}
+#profileDialog label,#profileDialog legend{font-size:14px;line-height:1.25}
+#profileDialog #profileName{padding:8px 10px;min-height:44px}
+#profileDialog .characterField{padding:2px 0;margin:0}
+#profileDialog .characterField legend{margin-bottom:4px}
+#profileDialog .characterGrid{gap:3px}
+#profileDialog .characterChoice{aspect-ratio:auto;min-height:44px;padding:2px}
+#profileDialog .characterChoice .animalBadge{max-width:48px}
+#profileDialog .gradeChoice,#profileDialog .startLevelChoice{min-height:44px;padding:5px 3px}
+#profileDialog .dialogActions{margin:0;padding-top:4px;gap:6px}
+#profileDialog .dialogActions button{min-height:44px;padding:6px 10px}
+#profileDialog.keyboard-open{padding:10px}
+#profileDialog.keyboard-open .characterChoice .animalBadge{max-width:34px}
