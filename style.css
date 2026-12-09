@@ -133,8 +133,8 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 .languagePicker{display:flex;justify-content:flex-end;gap:4px;flex-shrink:0}.languagePicker button{padding:6px 12px;min-height:36px;border-radius:20px;font-size:13px}.languagePicker button.active{background:#456653;color:white}html[lang=es] .modes button{font-size:clamp(10px,2.6vw,15px)}html[lang=es] .game h2{font-size:clamp(16px,3.5vw,26px)}@media(max-height:500px) and (orientation:landscape){.languagePicker button{min-height:30px;padding:4px 10px}}
 
 /* Clock-setting modes: reserve two feedback lines even before an answer. */
-.game:has(#prompt ~ #replay) #feedback:first-child{display:block;flex:none;height:clamp(33.6px,8.4vw,43.2px);min-height:clamp(33.6px,8.4vw,43.2px);line-height:1.08;align-content:center;font-size:clamp(15px,3.8vw,20px);overflow:auto;margin:0}
-.game:has(#prompt ~ #replay) #feedback:first-child:empty{display:block}
+.game #feedback:first-child{display:block;flex:none;height:clamp(33.6px,8.4vw,43.2px);min-height:clamp(33.6px,8.4vw,43.2px);line-height:1.08;align-content:center;font-size:clamp(15px,3.8vw,20px);overflow:auto;margin:0}
+.game #feedback:first-child:empty{display:block}
 
 /* Portrait 24-hour mode: keep the digital clock and answers together. */
 @media(orientation:portrait){
@@ -398,3 +398,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #profileDialog .dialogActions button{min-height:44px;padding:6px 10px}
 #profileDialog.keyboard-open{padding:10px}
 #profileDialog.keyboard-open .characterChoice .animalBadge{max-width:34px}
+
+/* Overlay the replay control without changing the clock's layout or reserved exercise rows. */
+.clockwrap{position:relative}
+#gameScreen #replay{position:absolute;top:2px;right:2px;z-index:2;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:#54431f;box-shadow:none}
+#gameScreen #replay.hidden{display:none!important}
+#gameScreen #replay svg{width:32px;height:32px;max-height:none;aspect-ratio:1;padding:6px;background:#f2d47d;border-radius:50%;box-sizing:border-box;pointer-events:none}
+#gameScreen #replay:active svg{background:#e4bd52}
+@media(prefers-color-scheme:dark){#gameScreen #replay{color:#54431f}}
