@@ -340,3 +340,29 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen,#gameScreen *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #gameScreen #clock{touch-action:none}
 #profileName,#editProfileName,#editProfileGroup{font-size:max(16px,1em);-webkit-user-select:text;user-select:text}
+
+/* Guided mission, simplified dashboard and visual onboarding. */
+#profileGrades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#profileLevels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gradeChoice,.startLevelChoice{min-height:40px;padding:7px 4px;border:2px solid transparent;font-size:13px}
+.gradeChoice[aria-pressed="true"],.startLevelChoice[aria-pressed="true"]{background:#dce8d7;color:#344d40;border-color:#456653}
+#profileDialog .characterChoice .animalBadge{max-width:62px}
+#profileDialog .characterField{padding:3px 0}
+#profileDialog #profileForm{gap:7px}
+#profileDialog.keyboard-open #profileForm{gap:4px}
+#profileDialog.keyboard-open .characterChoice .animalBadge{max-width:36px}
+#journeyScreen{display:flex;max-width:560px;justify-content:center}
+#journeyScreen .journeyCard{padding:18px;gap:12px}
+#journeyScreen .journeyCard h2{font-size:24px}
+#journeyScreen #missionBrief{font-size:16px;line-height:1.45}
+#journeyScreen .journeyRow{font-size:14px;padding:8px 0}
+#journeyScreen .primary{min-height:46px;font-size:16px}
+.journeyProgress{flex:none;max-height:45dvh;overflow:auto}
+.journeyProgress summary{padding:10px;cursor:pointer;font-weight:650}
+.journeyProgress .journeyCard{margin:6px 0}
+#gameScreen .modes{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+#gameScreen .modes button:disabled:not(.active){background:#dddcd5;color:#686c66;opacity:.62;box-shadow:none;border-color:transparent}
+#gameScreen #replay{background:#f2d47d;color:#54431f;margin-top:9px}
+#roundNextLevel{margin-top:10px;width:100%;background:#e8d29a;color:#463a22}
+@media(prefers-color-scheme:dark){.gradeChoice[aria-pressed="true"],.startLevelChoice[aria-pressed="true"]{background:#a4c5a4;color:#17291e}.modes button:disabled:not(.active){background:#414842!important;color:#bec4ba!important}}
+@media(max-height:650px){#journeyScreen{justify-content:safe start}#journeyScreen .journeyCard{padding:12px;gap:8px}#journeyScreen .journeyRow{padding:5px 0}}
