@@ -54,21 +54,53 @@ function questSceneSize(width,height,ratio){
  const w=Math.min(width,height*ratio);
  return {width:w,height:w/ratio};
 }
+// Position the touch target outside the painted board, aligned with the clock.
+const SMALL_SET_CLOCK=180, ZOOM_TOUCH_SIZE=44, ZOOM_GAP=6;
+function questZoomPosition(width,height,board,clock,mode,zoomed=false){
+ if(!['set','listen'].includes(mode)||!(clock.width>0&&clock.height>0)||(!zoomed&&Math.min(clock.width,clock.height)>=SMALL_SET_CLOCK))return null;
+ const s=ZOOM_TOUCH_SIZE,g=ZOOM_GAP;
+ const clamp=(v,max)=>Math.max(g,Math.min(v,max-s-g));
+ const cy=clamp(clock.y+clock.height/2-s/2,height),cx=clamp(clock.x+clock.width/2-s/2,width);
+ const left={x:board.x-s-g,y:cy},right={x:board.x+board.width+g,y:cy};
+ const candidates=board.x+board.width/2>=width/2?[left,right]:[right,left];
+ candidates.push({x:cx,y:board.y+board.height+g},{x:cx,y:board.y-s-g});
+ return candidates.find(p=>p.x>=g&&p.y>=g&&p.x+s<=width-g&&p.y+s<=height-g&&
+ // Leave the lower-right replay button unobstructed in Listen mode.
+ !(mode==='listen'&&p.x+s>width-54&&p.y+s>height-54))||null;
+}
+function positionQuestZoom(scene,stage){
+ const zoom=document.getElementById('clockZoom'),notice=document.getElementById('questNotice'),clock=document.getElementById('clock');
+ if(!scene.getBoundingClientRect||!notice.getBoundingClientRect||!clock.getBoundingClientRect)return;
+ const bounds=scene.getBoundingClientRect();
+ if(!bounds.width||!bounds.height)return;
+ const local=r=>({x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height});
+ const pos=questZoomPosition(bounds.width,bounds.height,local(notice.getBoundingClientRect()),local(clock.getBoundingClientRect()),scene.dataset.zoomMode,scene.classList.contains('clockZoomed'));
+ zoom.classList.toggle('nearClock',!!pos);
+ if(pos){zoom.style.setProperty('--zoom-x',pos.x+'px');zoom.style.setProperty('--zoom-y',pos.y+'px');}
+ else{zoom.style.removeProperty('--zoom-x');zoom.style.removeProperty('--zoom-y');}
+}
+function refreshQuestZoom(scene,stage){
+ positionQuestZoom(scene,stage);
+ // Visibility and option rows can change later in the same question render.
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>positionQuestZoom(scene,stage));
+}
 let questSceneObserver=null;
 function fitQuestStage(scene,stage){
  const size=questSceneSize(scene.clientWidth,scene.clientHeight,Number(stage.style.getPropertyValue('--scene-ratio')));
  if(!size)return;
  stage.style.setProperty('width',size.width+'px');
  stage.style.setProperty('height',size.height+'px');
+ if(typeof document!=='undefined')refreshQuestZoom(scene,stage);
 }
 function applyQuestBackground(id,gameMode,lang='en'){
  const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting'),stage=document.getElementById('questStage'),zoom=document.getElementById('clockZoom'),noticeTitle=document.getElementById('questNoticeTitle');
  const use=['read','set','listen','digital'].includes(gameMode);
  screen.classList.toggle('questBackground',use);screen.classList.add('storybookGame');scene.classList.toggle('hidden',!use);scene.classList.remove('clockZoomed');screen.dataset.questId=id;
+ scene.dataset.zoomMode=gameMode;zoom.classList.remove('nearClock');
  zoom.setAttribute('aria-pressed','false');zoom.classList.toggle('hidden',!use);
  const zoomIn=lang==='es'?'Ampliar reloj':'Enlarge clock',zoomOut=lang==='es'?'Reducir reloj':'Reduce clock';
  zoom.setAttribute('aria-label',zoomIn);zoom.title=zoomIn;
- zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn};
+ zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn;refreshQuestZoom(scene,stage)};
  if(!use){img.removeAttribute('src');return;}
  const layout=questSceneLayout(id),src='quest-art/'+layout.asset+'.webp';
  scene.dataset.theme=layout.theme;

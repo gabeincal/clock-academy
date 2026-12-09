@@ -656,6 +656,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground #questClockSlot #digital{display:block;width:100%;max-width:100%;min-width:0;font-size:clamp(6px,16cqw,32px);line-height:1.2;white-space:nowrap;padding:5px 2px;margin:0;border-radius:6px;box-sizing:border-box;letter-spacing:-.04em;background:#29443b;color:#fff8e7}
 #questScene[data-theme="chalk"] #questNotice{color:#fff6db}
 #clockZoom{position:absolute;bottom:7px;left:7px;z-index:5;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #fff8e7;border-radius:50%;background:#fff8e7e8;color:#344d40;box-shadow:0 2px 6px #251d1c55;touch-action:manipulation}
+#clockZoom.nearClock{left:var(--zoom-x);top:var(--zoom-y);bottom:auto;right:auto;width:44px;height:44px;min-width:44px;min-height:44px;box-sizing:border-box}
 #gameScreen #clockZoom svg{display:block;width:19px;height:19px;max-height:none;aspect-ratio:1;pointer-events:none}
 #gameScreen.storybookGame.questBackground #replay{top:auto;bottom:4px;right:4px;z-index:6}
 #questScene.clockZoomed #questStage::after{content:'';position:absolute;inset:-100vw;background:#18251d80;z-index:2;pointer-events:none}
