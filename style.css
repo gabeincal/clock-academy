@@ -659,3 +659,12 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground[data-quest-id="robot"] .panel.game{background-color:#a88960;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
 #gameScreen.storybookGame.questBackground[data-quest-id="robot"][data-active-mode="read"] .panel.game{background-size:100% 86%;background-position:center top}
 }
+
+/* Complete storybook collection: all 19 new illustrations have clear clock space and a painted foreground. */
+@media(orientation:portrait){
+#gameScreen.storybookGame.questBackground:is([data-quest-id="pizza"],[data-quest-id="pancakes"],[data-quest-id="icecream"],[data-quest-id="cake"],[data-quest-id="picnic"],[data-quest-id="penguins"],[data-quest-id="dog"],[data-quest-id="bunny"],[data-quest-id="giraffe"],[data-quest-id="flowers"],[data-quest-id="chickens"],[data-quest-id="pirate"],[data-quest-id="potion"],[data-quest-id="dragon"],[data-quest-id="fairy"],[data-quest-id="soccer"],[data-quest-id="carnival"],[data-quest-id="stars"],[data-quest-id="bubbles"]) .panel.game{background-color:#b5c5a3;background-image:var(--story-bg);background-size:100% 100%;background-position:center top;background-repeat:no-repeat}
+#gameScreen.storybookGame.questBackground:is([data-quest-id="pizza"],[data-quest-id="pancakes"],[data-quest-id="icecream"],[data-quest-id="cake"],[data-quest-id="picnic"],[data-quest-id="penguins"],[data-quest-id="dog"],[data-quest-id="bunny"],[data-quest-id="giraffe"],[data-quest-id="flowers"],[data-quest-id="chickens"],[data-quest-id="pirate"],[data-quest-id="potion"],[data-quest-id="dragon"],[data-quest-id="fairy"],[data-quest-id="soccer"],[data-quest-id="carnival"],[data-quest-id="stars"],[data-quest-id="bubbles"])[data-active-mode="read"] .panel.game{background-size:100% 87%;background-position:center top}
+#gameScreen.storybookGame.questBackground:is([data-quest-id="pizza"],[data-quest-id="pancakes"],[data-quest-id="cake"],[data-quest-id="icecream"],[data-quest-id="carnival"]) .panel.game{background-color:#c9a978}
+#gameScreen.storybookGame.questBackground:is([data-quest-id="stars"],[data-quest-id="fairy"],[data-quest-id="potion"]) .panel.game{background-color:#405273}
+#gameScreen.storybookGame.questBackground[data-quest-id="penguins"] .panel.game{background-color:#c8dee4}
+}
