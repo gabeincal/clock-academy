@@ -464,3 +464,30 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #miniBoard .miniMatch button[data-pair="3"]{--pair-bg:#f2d9bd;--pair-border:#ac784a}
 #miniBoard .miniMatch .matchPairNumber{position:absolute;top:3px;right:3px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pair-border);color:#fff;font-size:12px;line-height:1;pointer-events:none}
 #miniBoard .miniMatch button:is(.selected,.matched)[data-pair] svg circle:first-child{fill:var(--pair-border)}
+
+/* Portrait mockup controls, without changing quest artwork or game behavior. */
+#gameScreen{grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+#gameScreen .gameTop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px 7px;border-radius:18px;background:#fffdf6;border:1px solid #e6ddcc;min-height:58px;box-shadow:0 2px 8px #594d330d}
+#journeyHome{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:9px;border-radius:50%;background:#456653;color:#fffdf6;border:2px solid #e9ddc6;box-shadow:0 2px 5px #344d4020}
+#journeyHome svg{width:23px;height:23px}
+.gameBrand{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;color:#344d40;line-height:1.06}
+.gameBrand svg{flex:none;width:23px;height:23px;color:#668b79}
+.gameBrand strong{font-size:clamp(15px,4.2vw,24px);font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.questionPill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 8px;background:#f5eedf;border:1px solid #e6ddcc;border-radius:20px;color:#344d40;white-space:nowrap}
+#round{font-size:clamp(10px,2.8vw,14px);font-weight:700;line-height:1.1}
+.questionDots{display:flex;align-items:center;gap:3px}
+.questionDot{width:clamp(6px,1.8vw,11px);height:clamp(6px,1.8vw,11px);border-radius:50%;background:#dfd3bd;flex:none}
+.questionDot.done{background:#668b79}
+.questionDot.current{background:#fffdf6;box-shadow:inset 0 0 0 2px #668b79}
+.gameMeta{display:none}
+.gameFooter{display:flex;align-items:center;justify-content:center;min-height:0}
+#gameScreen .gameFooter #action{width:100%;max-width:540px;min-height:56px;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 14px;border-radius:32px;border:3px solid #fffdf6;background:#456653;color:#fffdf6;box-shadow:0 3px 8px #344d4026;font-size:clamp(20px,5.2vw,28px);font-weight:800;line-height:1.1;flex:none}
+#action .actionCheck{width:29px;height:29px;flex:none;display:none}
+#action.checking .actionCheck{display:block}
+#gameScreen .gameFooter #action.hidden{display:flex!important;visibility:hidden;pointer-events:none}
+#gameScreen.round-finished .gameFooter{visibility:hidden;pointer-events:none}
+#gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .gameFooter:has(#action.hidden){display:none}
+@media(max-width:360px){.gameBrand svg{display:none}.gameBrand strong{font-size:15px}.questionPill{padding:6px}.questionDots{gap:2px}}
+@media(max-height:650px) and (orientation:portrait){#gameScreen{gap:4px}#gameScreen .gameTop{min-height:50px;padding:2px 5px}#gameScreen .gameFooter #action{min-height:48px;height:48px;font-size:20px}}
+@media(max-height:500px) and (orientation:landscape){#gameScreen{gap:3px}#gameScreen .gameTop{min-height:40px;padding:2px 5px;grid-template-columns:36px 1fr auto}#journeyHome{width:36px;height:36px;min-height:36px;padding:5px}#gameScreen .gameFooter #action{min-height:40px;height:40px;font-size:20px}#action .actionCheck{width:23px;height:23px}}
+@media(prefers-color-scheme:dark){#gameScreen .gameTop{background:#25332c;border-color:#405449}.gameBrand,.questionPill{color:#e7ede3}.gameBrand svg{color:#a4c5a4}.questionPill{background:#34453b;border-color:#405449}.questionDot{background:#556458}.questionDot.done{background:#a4c5a4}.questionDot.current{background:#34453b;box-shadow:inset 0 0 0 2px #a4c5a4}#journeyHome,#gameScreen .gameFooter #action{background:#456653;color:#fffdf6;border-color:#a4c5a4}}
