@@ -9,6 +9,7 @@ for(const lang of ['en','es'])for(let i=1;i<=20;i++)assert.ok(fs.statSync(path.j
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 for(const p of assets)fs.copyFileSync(path.join(root,p),path.join(out,p));
 fs.cpSync(path.join(root,'audio'),path.join(out,'audio'),{recursive:true});
+fs.cpSync(path.join(root,'quest-art'),path.join(out,'quest-art'),{recursive:true});
 let app=read('app.js');const start=app.indexOf('let checkingUpdate=false'),end=app.indexOf("document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAdvance()});",start);
 assert.ok(start>=0&&end>start,'Native update stripping anchors changed; review build script.');
 app=app.slice(0,start)+"$('versionCheck').disabled=true;$('versionCheck').setAttribute('aria-label','v'+APP_VERSION);\n"+app.slice(end);

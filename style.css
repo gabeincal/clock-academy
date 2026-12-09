@@ -491,3 +491,14 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 @media(max-height:650px) and (orientation:portrait){#gameScreen{gap:4px}#gameScreen .gameTop{min-height:50px;padding:2px 5px}#gameScreen .gameFooter #action{min-height:48px;height:48px;font-size:20px}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen{gap:3px}#gameScreen .gameTop{min-height:40px;padding:2px 5px;grid-template-columns:36px 1fr auto}#journeyHome{width:36px;height:36px;min-height:36px;padding:5px}#gameScreen .gameFooter #action{min-height:40px;height:40px;font-size:20px}#action .actionCheck{width:23px;height:23px}}
 @media(prefers-color-scheme:dark){#gameScreen .gameTop{background:#25332c;border-color:#405449}.gameBrand,.questionPill{color:#e7ede3}.gameBrand svg{color:#a4c5a4}.questionPill{background:#34453b;border-color:#405449}.questionDot{background:#556458}.questionDot.done{background:#a4c5a4}.questionDot.current{background:#34453b;box-shadow:inset 0 0 0 2px #a4c5a4}#journeyHome,#gameScreen .gameFooter #action{background:#456653;color:#fffdf6;border-color:#a4c5a4}}
+
+/* Full-scene quest artwork is behind the live, separately rendered clock. */
+#gameScreen.questBackground #questStrip{grid-template-columns:minmax(0,1fr);text-align:center;padding:8px 12px}
+#gameScreen.questBackground #questArt{display:none}
+#gameScreen.questBackground .clockwrap{border-radius:14px;background-position:center;background-size:cover;background-repeat:no-repeat;overflow:hidden;justify-content:flex-start;padding-top:clamp(8px,3dvh,24px)}
+#gameScreen.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 44px),330px);max-height:calc(100% - 30px);flex-shrink:1;filter:drop-shadow(0 4px 5px #342b2340)}
+#gameScreen.questBackground .legend{background:#fffdf6ed;border-radius:12px;padding:5px 10px;color:#344d40;gap:10px}
+#gameScreen.questBackground .game{padding:5px}
+@media(max-width:680px) and (orientation:portrait){#gameScreen.questBackground .panel.game{grid-template-rows:minmax(0,1fr) auto}#gameScreen.questBackground .clockwrap #clock{width:min(76cqw,calc(100cqh - 44px),300px)}}
+@media(max-height:650px) and (orientation:portrait){#gameScreen.questBackground .clockwrap{padding-top:4px}#gameScreen.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 28px),300px)}}
+@media(max-height:500px) and (orientation:landscape){#gameScreen.questBackground .clockwrap{padding-top:3px}#gameScreen.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 24px),300px)}}
