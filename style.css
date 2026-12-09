@@ -573,3 +573,24 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 @media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame #questStrip{padding:5px 8px}#gameScreen.storybookGame #questTitle{font-size:14px}#gameScreen.storybookGame #questStory{font-size:13px}#gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(82cqw,calc(100cqh - 24px),290px)}#gameScreen.storybookGame .panel.game{padding:4px}#miniBoard .miniMatchCol button{min-height:42px}#miniBoard .miniRoutine button{min-height:66px}.missionArtwork img{max-height:85px}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame #questStrip{padding:4px 8px}#gameScreen.storybookGame #questTitle{font-size:13px}#gameScreen.storybookGame #questStory{font-size:12px}#gameScreen.storybookGame .panel.game{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);grid-template-rows:minmax(0,1fr);padding:4px}#gameScreen.storybookGame .clockwrap{padding:0}#miniBoard .miniMatchCol button{min-height:36px}#miniBoard .miniRoutine button{min-height:54px}.roundTrophy{max-height:40px}.roundCelebrate{max-height:65px}.missionArtwork img{max-height:60px}}
 @media(prefers-color-scheme:dark){#gameScreen.storybookGame #questStrip{background:#fff8e9;color:#344d40}#gameScreen.storybookGame #questTitle,#gameScreen.storybookGame #questStory,#gameScreen.storybookGame .feedback,#miniTimerText,#miniBest{color:#344d40}#gameScreen.storybookGame .bad{color:#913e2c}#miniBoard .miniMatch button:is(.selected,.matched)[data-pair]{background:var(--pair-bg);color:#263c35}#journeyScreen>.journeyCard p,#journeyScreen>.journeyCard .journeyRow,#roundOverlay p{color:#344d40}}
+
+/* Illustrated clocks always have a light face, even in system dark mode. */
+#gameScreen.storybookGame.questBackground #clock #numbers text{fill:#344d40}
+#gameScreen.storybookGame.questBackground #clock #ticks line{stroke:#788575}
+#gameScreen.storybookGame.questBackground #clock #ticks line[stroke-width="3"]{stroke:#344d40}
+#gameScreen.storybookGame.questBackground #clock #hour{stroke:#a95038}
+#gameScreen.storybookGame.questBackground #clock #minute{stroke:#39736e}
+#gameScreen.storybookGame.questBackground #clock #hands circle{fill:#344d40}
+#gameScreen.storybookGame.questBackground .legend .hourColor{color:#a95038}
+#gameScreen.storybookGame.questBackground .legend .minuteColor{color:#39736e}
+/* Show more of the original painting rather than zoom-cropping the characters. */
+@media(orientation:portrait){
+  #gameScreen.storybookGame.questBackground[data-painted-scene="true"] .panel.game{background-color:#dce9e4;background-image:linear-gradient(to bottom,#dce9e4 0%,#dce9e4 12%,#dce9e400 48%),var(--story-bg);background-size:100% 100%,100% auto;background-position:center,center bottom;background-repeat:no-repeat}
+  #gameScreen.storybookGame.questBackground[data-quest-id="cookies"] .panel.game{background-color:#f0dfc4;background-image:linear-gradient(to bottom,#f0dfc4 0%,#f0dfc4 12%,#f0dfc400 48%),var(--story-bg)}
+  #gameScreen.storybookGame.questBackground:is([data-active-mode="read"],[data-active-mode="set"],[data-active-mode="listen"]) .clockwrap{justify-content:flex-start;padding-top:clamp(5px,1.2dvh,12px)}
+  #gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(64cqw,calc(100cqh - 30px),285px);max-height:calc(100% - 24px)}
+}
+@media(orientation:portrait) and (max-height:650px){
+  #gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(70cqw,calc(100cqh - 25px),260px)}
+  #gameScreen.storybookGame.questBackground:is([data-active-mode="read"],[data-active-mode="set"],[data-active-mode="listen"]) .clockwrap{padding-top:3px}
+}
