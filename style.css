@@ -727,3 +727,47 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
  #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{margin-top:8px;min-height:44px;font-size:16px}
  #welcome.storybookWelcome .welcomeNote{font-size:12px}
 }
+
+/* v1.89: preserve profile names even in the compact six-card grid. */
+#welcome.storybookWelcome .profileChoices .profileChipName{display:block;flex:0 0 auto;min-height:1.2em;line-height:1.2;color:inherit}
+#welcome.storybookWelcome .profileChoices.compactProfiles .profileInitial{width:clamp(36px,12vw,60px);height:clamp(36px,12vw,60px)}
+/* Keep the illustrated world intact; only the interface adopts the device theme. */
+@media screen and (prefers-color-scheme: dark){
+ #welcome.storybookWelcome{background:#182721;color:#edf3e9;color-scheme:dark}
+ #welcome.storybookWelcome .welcomeHero{aspect-ratio:941/508}
+ #welcome.storybookWelcome .welcomeSign{left:19%;top:39%;width:36%;height:44%}
+ #welcome.storybookWelcome .welcomeSign h1{color:#294435;text-shadow:0 1px #ffedc1}
+ #welcome.storybookWelcome .welcomeSign .welcomeTagline{color:#594328}
+ #welcome .welcomeHero .languagePicker{background:#22362e;border-color:#668373}
+ #welcome .welcomeHero .languagePicker button{color:#e4ecdf}
+ #welcome .welcomeHero .languagePicker button.active{background:#456d57;color:#fffdf3}
+ #welcome.storybookWelcome .welcomeProfilePanel{background:#22302b url('quest-art/welcome-frame-dark.webp') center / 100% 100% no-repeat}
+ #welcome.storybookWelcome #savedProfileHeading{color:#e8f1e4}
+ #welcome.storybookWelcome #savedProfileHeading::before,#welcome.storybookWelcome #savedProfileHeading::after{filter:brightness(1.9)}
+ #welcome.storybookWelcome .profileChoices .profileChip{background:linear-gradient(#364a40,#293a32);border-color:#708c76;color:#eef5e9;box-shadow:0 3px 0 #17251e}
+ #welcome.storybookWelcome .profileChoices .profileChip:active{background:#456653;box-shadow:0 1px 0 #17251e}
+ #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{background:linear-gradient(#3d785d,#28573f);border-color:#71907b;color:#fffdf3;box-shadow:0 3px 0 #17251e}
+ #welcome.storybookWelcome #manageProfiles{color:#cce5c3}
+ #welcome.storybookWelcome #profileLimit,#welcome.storybookWelcome .welcomeNote{color:#c0d0c0}
+ /* Late rules intentionally override the storybook light surfaces. */
+ dialog,#levelDialog,#roundOverlay,#successMessage{color-scheme:dark;background:#25332c;color:#edf3e9;border-color:#657b69;box-shadow:0 12px 36px #0006}
+ dialog::backdrop,#levelDialog::backdrop,#roundOverlay::backdrop,#successOverlay{background:rgba(0,0,0,.68)}
+ dialog h2,dialog p,dialog label,dialog legend,dialog small,#roundTitle,#roundFeedback,#roundOverlay p{color:#e4eee1}
+ #roundScore{background:#3c5142;color:#e8f2df}
+ #successMessage{color:#ccebc5}
+ #profileDialog .dialogActions,#editProfileDialog .dialogActions{background:#25332c}
+ dialog input:not([type=hidden]),dialog select{background:#1b2822;color:#edf3e9;border-color:#718777}
+ dialog input::placeholder{color:#aabdad}
+ dialog button:not(.primary):not(.dangerButton):not(.active):not([aria-pressed="true"]){background:#36483e;color:#e7eee4;border-color:#617968}
+ dialog .primary{background:#456653;color:#fffdf6}
+ dialog .dangerButton{background:#583c34;color:#ffc2ae}
+ dialog .gradeChoice[aria-pressed="true"],dialog .startLevelChoice[aria-pressed="true"],dialog .characterChoice[aria-pressed="true"]{background:#a4c5a4;color:#17291e;border-color:#a4c5a4}
+ #gameScreen.storybookGame #questStrip,#journeyScreen>.journeyCard{background:#25332c;color:#e7ede3;border-color:#536f5c}
+ #gameScreen.storybookGame #questTitle,#gameScreen.storybookGame #questStory,#journeyScreen>.journeyCard h2,#journeyScreen>.journeyCard p,#journeyScreen>.journeyCard .journeyRow{color:#e7ede3}
+ #gameScreen.storybookGame .panel.game{background:#25332c;border-color:#536f5c}
+ #gameScreen.storybookGame .options button,#miniBoard button{background:#36483e;color:#eef3e8;border-color:#6b856f}
+ #gameScreen.storybookGame .game h2,#gameScreen.storybookGame .game p,#gameScreen.storybookGame .feedback,#miniTimerText,#miniBest{color:#e4eee1}
+ #gameScreen.storybookGame .feedback.bad{color:#ffbda9}
+ #miniBoard .miniMatch button:is(.selected,.matched)[data-pair]{background:var(--pair-bg);color:#263c35}
+ .missionArtwork img{mix-blend-mode:normal}
+}
