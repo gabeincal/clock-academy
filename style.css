@@ -623,3 +623,21 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #miniBoard .miniMatch[data-pairs="4"] .miniMatchCol button{min-height:0;height:100%;padding:3px;display:grid;place-items:center;font-size:clamp(18px,5vw,29px)}
 #miniBoard .miniMatch[data-pairs="4"] .miniMatchCol svg{width:100%;height:100%;max-height:min(10dvh,88px);min-height:0}
 @media(orientation:landscape) and (max-height:500px){#miniBoard .miniMatch[data-pairs="4"] .miniMatchCol svg{max-height:11dvh}#miniBoard .miniMatch[data-pairs="4"] .matchPairNumber{width:16px;height:16px;font-size:10px}}
+
+/* Speed challenge: one continuous illustrated scene, not an inset picture card. */
+#gameScreen.storybookGame[data-active-mode="speed"] .panel.game{background:linear-gradient(180deg,#99c5df 0%,#c3dce4 30%,#d7e3c3 58%,#a6b675 80%,#8da259 100%);overflow:hidden}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{position:relative;isolation:isolate;display:flex;align-items:flex-start;justify-content:center;gap:0;overflow:visible;max-width:none}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{position:relative;z-index:1;width:min(62cqw,52cqh,255px);height:auto;aspect-ratio:1;margin-top:clamp(4px,1.2dvh,12px);flex:none}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock svg{width:100%;height:auto;max-height:none}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedScene{position:absolute;z-index:0;inset:auto -8px 0;width:calc(100% + 16px);height:56%;max-height:none;object-fit:cover;object-position:center 45%;border-radius:0;mask-image:linear-gradient(to bottom,transparent,#000 19%,#000 94%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 19%,#000 94%,transparent)}
+@media(orientation:portrait) and (max-height:650px){
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:min(62cqw,49cqh,230px);margin-top:3px}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedScene{inset:auto -4px 0;width:calc(100% + 8px);height:56%;object-fit:contain;object-position:center bottom}
+}
+@media(orientation:landscape){
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{align-items:center;justify-content:flex-start}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:min(48cqw,90cqh,250px);margin:0}
+#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedScene{inset:0 0 0 auto;width:53%;height:100%;object-fit:contain;object-position:center;mask-image:linear-gradient(to right,transparent,#000 16%);-webkit-mask-image:linear-gradient(to right,transparent,#000 16%)}
+}
+/* Praise appears only in the celebration overlay; error corrections stay inline. */
+#gameScreen .feedback.good{display:none!important}
