@@ -5,7 +5,7 @@ let questBag=[],lastQuest=null;
 function nextQuest(){if(!questBag.length){questBag=TIME_QUESTS.slice();for(let i=questBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questBag[i],questBag[j]]=[questBag[j],questBag[i]]}if(questBag.at(-1)[0]===lastQuest)[questBag[0],questBag[questBag.length-1]]=[questBag.at(-1),questBag[0]]}const q=questBag.pop();lastQuest=q[0];return q}
 function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2:1];const statement=q[es?4:3];const question=q[es?6:5];return {title,text:gameMode==='set'?statement+(es?' a las ':' at ')+time+'.':gameMode==='listen'?statement+(es?'. Escucha y ajusta el reloj.':'. Listen and set the clock.'):question}}
 // A scene owns its clock placement. The painted noticeboards use their actual
-// source-image aspect ratios; the remaining paintings use a themed composited board.
+// source-image aspect ratios. Every quest has a painted board.
 // Painted board rectangles are measured in source pixels and normalized here. The
 // inset leaves room for the live clock's rim/shadow, avoiding the painted frame and bolts.
 const QUEST_NOTICE_LAYOUTS={
@@ -16,37 +16,37 @@ const QUEST_NOTICE_LAYOUTS={
  sail:['Set sail','Hora de zarpar','paper',[440/587,256/440,100/587,156/440,195/587]],
  balloon:['Balloon ride','Paseo en globo','paper',[439/587,255/439,132/587,160/439,178/587]],
  cookies:['Cookies ready','Galletas listas','chalk',[283/318,154/283,37/318,106/283,155/318]],
- pizza:['Pizza ready','Pizza lista','chalk','right'],
- pancakes:['Breakfast','Desayuno','paper','left'],
- icecream:['Ice cream arrives','Llega el helado','gold','left'],
- cake:['Cake time','Hora del pastel','gold','right'],
- picnic:['Picnic begins','Empieza el pícnic','paper','right'],
+ pizza:['Pizza ready','Pizza lista','paper',[441/589,258/441,127/589,151/441,172/589],'scene-pizza'],
+ pancakes:['Breakfast','Desayuno','paper',[442/589,254/442,119/589,152/442,158/589],'scene-pancakes'],
+ icecream:['Ice cream arrives','Llega el helado','gold',[441/589,259/441,110/589,143/441,188/589]],
+ cake:['Cake time','Hora del pastel','gold',[441/589,258/441,96/589,148/441,166/589]],
+ picnic:['Picnic begins','Empieza el pícnic','paper',[442/589,230/442,94/589,170/442,145/589],'scene-picnic'],
  penguins:['Penguin feeding','Alimentación','ice',[281/318,145/281,33/318,116/281,157/318]],
- dog:['Walk time','Hora del paseo','paper','right'],
- bunny:['Bunny feeding','Hora de comer','paper','right'],
- giraffe:['Giraffe feeding','Hora de comer','paper','left'],
- flowers:['Water flowers','Regar las flores','garden','left'],
- chickens:['Chicken feeding','Dar de comer','paper','right'],
+ dog:['Walk time','Hora del paseo','paper',[441/589,231/441,100/589,144/441,150/589]],
+ bunny:['Bunny feeding','Hora de comer','paper',[187/202,106/187,26/202,66/187,110/202]],
+ giraffe:['Giraffe feeding','Hora de comer','paper',[192/201,115/192,29/201,63/192,109/201]],
+ flowers:['Water flowers','Regar las flores','garden',[183/202,110/183,35/202,58/183,99/202],'scene-flowers'],
+ chickens:['Chicken feeding','Dar de comer','paper',[196/202,115/196,23/202,66/196,109/202]],
  pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,162/897,248/680,339/897]],
  dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
- potion:['Potion ready','Poción lista','night','right'],
- robot:['Recharge time','Hora de recarga','metal','right'],
- dragon:['Flying lesson','Clase de vuelo','gold','left'],
- fairy:['Festival starts','Empieza el festival','night','left'],
- soccer:['Kickoff','Inicio del partido','garden','right'],
+ potion:['Potion ready','Poción lista','night',[188/208,108/188,27/208,67/188,108/208]],
+ robot:['Recharge time','Hora de recarga','metal',[192/208,112/192,22/208,66/192,108/208]],
+ dragon:['Flying lesson','Clase de vuelo','gold',[189/208,113/189,28/208,63/189,97/208]],
+ fairy:['Festival starts','Empieza el festival','night',[191/208,115/191,28/208,63/191,97/208]],
+ soccer:['Kickoff','Inicio del partido','garden',[186/211,102/186,41/211,70/186,103/211],'scene-soccer'],
  movie:['Showtime','Hora de la película','gold',[280/318,145/280,96/318,117/280,163/318]],
- carnival:['Ride opens','Abre la rueda','gold','right'],
- books:['Story time','Hora del cuento','paper','left'],
- stars:['Stargazing','Observar estrellas','night','left'],
- bubbles:['Bubble contest','Concurso de burbujas','garden','right']
+ carnival:['Ride opens','Abre la rueda','gold',[185/211,107/185,46/211,64/185,101/211]],
+ books:['Story time','Hora del cuento','paper',[187/211,103/187,46/211,69/187,110/211],'scene-books'],
+ stars:['Stargazing','Observar estrellas','night',[187/211,111/187,46/211,61/187,102/211],'scene-stars'],
+ bubbles:['Bubble contest','Concurso de burbujas','garden',[196/211,119/196,35/211,62/196,115/211]]
 };
 function questSceneLayout(id){
  const row=QUEST_NOTICE_LAYOUTS[id];
  if(!row)throw new Error('Missing story scene: '+id);
  const [en,es,theme,placement,asset=id]=row;
- const embedded=Array.isArray(placement);
- const [ratio,x,y,w,h]=embedded?placement:[.80,placement==='left'?.045:.515,.035,.44,.37];
- return {asset,en,es,theme,embedded,ratio,x,y,w,h};
+ if(!Array.isArray(placement))throw new Error('Missing painted board coordinates: '+id);
+ const [ratio,x,y,w,h]=placement;
+ return {asset,en,es,theme,embedded:true,ratio,x,y,w,h};
 }
 function applyQuestBackground(id,gameMode,lang='en'){
  const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting'),stage=document.getElementById('questStage'),zoom=document.getElementById('clockZoom'),noticeTitle=document.getElementById('questNoticeTitle');
@@ -56,13 +56,13 @@ function applyQuestBackground(id,gameMode,lang='en'){
  const zoomIn=lang==='es'?'Ampliar reloj':'Enlarge clock',zoomOut=lang==='es'?'Reducir reloj':'Reduce clock';
  zoom.setAttribute('aria-label',zoomIn);zoom.title=zoomIn;
  zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn};
- if(!use){img.removeAttribute('src');scene.style.removeProperty('--scene-image');return;}
+ if(!use){img.removeAttribute('src');return;}
  const layout=questSceneLayout(id),src='quest-art/'+layout.asset+'.webp';
- scene.dataset.composed=String(!layout.embedded);scene.dataset.theme=layout.theme;
+ scene.dataset.theme=layout.theme;
+ scene.style.setProperty('--scene-ratio',String(layout.ratio));
  stage.style.setProperty('--scene-ratio',String(layout.ratio));
  for(const [key,value] of Object.entries({x:layout.x,y:layout.y,w:layout.w,h:layout.h}))stage.style.setProperty('--notice-'+key,(value*100)+'%');
  noticeTitle.textContent=lang==='es'?layout.es:layout.en;
- scene.style.setProperty('--scene-image','url("'+src+'")');
  if(img.getAttribute('src')!==src)img.src=src;
 }
 function renderQuest(q,lang,gameMode,time){const t=questText(q,lang,gameMode,time);document.getElementById('questTitle').textContent=t.title;document.getElementById('questStory').textContent=t.text;applyQuestBackground(q[0],gameMode,lang)}
