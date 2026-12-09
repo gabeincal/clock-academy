@@ -48,6 +48,19 @@ function questSceneLayout(id){
  const [ratio,x,y,w,h]=placement;
  return {asset,en,es,theme,embedded:true,ratio,x,y,w,h};
 }
+// Explicit pixel sizing also avoids WebKit's contained auto-height collapse.
+function questSceneSize(width,height,ratio){
+ if(!(width>0&&height>0&&Number.isFinite(ratio)&&ratio>0))return null;
+ const w=Math.min(width,height*ratio);
+ return {width:w,height:w/ratio};
+}
+let questSceneObserver=null;
+function fitQuestStage(scene,stage){
+ const size=questSceneSize(scene.clientWidth,scene.clientHeight,Number(stage.style.getPropertyValue('--scene-ratio')));
+ if(!size)return;
+ stage.style.setProperty('width',size.width+'px');
+ stage.style.setProperty('height',size.height+'px');
+}
 function applyQuestBackground(id,gameMode,lang='en'){
  const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting'),stage=document.getElementById('questStage'),zoom=document.getElementById('clockZoom'),noticeTitle=document.getElementById('questNoticeTitle');
  const use=['read','set','listen','digital'].includes(gameMode);
@@ -64,5 +77,7 @@ function applyQuestBackground(id,gameMode,lang='en'){
  for(const [key,value] of Object.entries({x:layout.x,y:layout.y,w:layout.w,h:layout.h}))stage.style.setProperty('--notice-'+key,(value*100)+'%');
  noticeTitle.textContent=lang==='es'?layout.es:layout.en;
  if(img.getAttribute('src')!==src)img.src=src;
+ fitQuestStage(scene,stage);
+ if(typeof ResizeObserver==='function'&&!questSceneObserver){questSceneObserver=new ResizeObserver(()=>fitQuestStage(scene,stage));questSceneObserver.observe(scene)}
 }
 function renderQuest(q,lang,gameMode,time){const t=questText(q,lang,gameMode,time);document.getElementById('questTitle').textContent=t.title;document.getElementById('questStory').textContent=t.text;applyQuestBackground(q[0],gameMode,lang)}
