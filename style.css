@@ -428,3 +428,28 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen{grid-template-rows:auto auto 5px auto minmax(0,1fr)}
 #gameScreen[data-active-mode="digital"] .game #hint{font-size:12px}
 #dailyTasks{margin:6px 0}
+
+/* Mini-games reuse the clock area instead of adding another panel. */
+#questStrip.miniQuest #questArt{display:none}#questStrip.miniQuest{grid-template-columns:1fr;text-align:center;padding:8px}
+#miniBoard{width:100%;max-width:480px;min-height:0;display:flex;align-items:center;justify-content:center;flex:1}
+#miniBoard.hidden,#miniTimer.hidden{display:none!important}
+#miniBoard svg{width:100%;height:auto;max-height:none;aspect-ratio:auto;pointer-events:none;display:block}
+.miniClocks,.miniRoutine,.miniElapsed,.miniMatch{width:100%;display:grid;gap:8px;align-content:center}
+.miniClocks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.miniRoutine,.miniElapsed,.miniMatch{grid-template-columns:repeat(2,minmax(0,1fr))}
+.miniMatchCol{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+#miniBoard button{position:relative;min-width:0;min-height:44px;border:2px solid #bfa47e;border-radius:12px;padding:5px;font-size:clamp(14px,4vw,22px);font-weight:700;background:#f4eddf;color:#344d40}
+#miniBoard .miniMatchCol svg{max-height:min(12dvh,94px);margin:auto}
+#miniBoard .miniRoutine svg{max-height:80px}
+#miniBoard .miniRoutine span{font-size:clamp(12px,3vw,16px);display:block}
+#miniBoard button.selected{border-color:#39736e;background:#e0ebdc}
+#miniBoard button.matched,#miniBoard button.correct{border-color:#668b79;background:#cfe3c8;opacity:1}
+#miniBoard button.wrong{border-color:#b86951;background:#f1d7c9}
+.routineNumber{position:absolute;top:4px;left:4px;border-radius:50%;background:#456653;color:white;width:24px;height:24px;line-height:24px}
+.miniTimeTrack{height:7px;border-radius:8px;background:#e6ddcc;overflow:hidden}
+#miniTimerBar{height:100%;background:#8bad83;border-radius:8px;width:100%}
+#miniTimerText,#miniBest{font-size:13px;margin:4px 0;text-align:center}
+#gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px}
+#gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .game>div:last-child{justify-content:flex-end}
+@media(orientation:landscape) and (max-height:500px){#gameScreen:is([data-active-mode="memory"],[data-active-mode="quick"],[data-active-mode="routine"],[data-active-mode="elapsed"],[data-active-mode="speed"]) .panel.game{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);grid-template-rows:minmax(0,1fr)}#miniBoard .miniMatchCol svg{max-height:13dvh}#miniBoard .miniRoutine svg{max-height:15dvh}}
+@media(prefers-color-scheme:dark){#miniBoard button{background:#394a40;color:#e7ede3;border-color:#78917b}#miniBoard button.matched,#miniBoard button.correct{background:#cfe3c8;color:#344d40}#miniBoard button.selected{background:#e0ebdc;color:#344d40}}
