@@ -40,3 +40,6 @@ Illustrated academy entrance with a live localized sign, responsive profile card
 
 ### v1.88
 Restore the original illustrated side borders and flower-lined garden path from the approved welcome mockup. The live profile panel uses the full frame asset, the former separate footer is removed, and single profiles are centered. The six-profile cap is unchanged.
+
+### v1.89
+Automatically switch the welcome illustration and profile frame using prefers-color-scheme, including live changes to the device setting. The dark palette applies to profile cards, all dialogs, round feedback and gameplay controls. Both nighttime WebP assets are included in the offline/native manifest. The compact profile name row is explicitly reserved. Physical device visual confirmation remains outstanding.
