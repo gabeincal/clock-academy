@@ -615,3 +615,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{background:none;margin:0;padding:2px 0}
 #gameScreen[data-active-mode="speed"] #miniTimerText{font-size:clamp(16px,4vw,22px)}
 @media(orientation:landscape){#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gameScreen.storybookGame[data-active-mode="speed"] #miniBoard .speedMainClock{width:100%}#gameScreen[data-active-mode="speed"] .speedScene{object-position:center}}
+
+/* Four pairs on Levels 4–5, with a distinct lavender fourth match. */
+#miniBoard .miniMatch button[data-pair="4"]{--pair-bg:#e3d7f0;--pair-border:#8866a4}
+#gameScreen.storybookGame #miniBoard .miniMatch[data-pairs="4"]{height:100%;max-height:490px;min-height:0;align-content:stretch;grid-template-rows:minmax(0,1fr);gap:6px;padding:3px}
+#miniBoard .miniMatch[data-pairs="4"] .miniMatchCol{grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;min-height:0}
+#miniBoard .miniMatch[data-pairs="4"] .miniMatchCol button{min-height:0;height:100%;padding:3px;display:grid;place-items:center;font-size:clamp(18px,5vw,29px)}
+#miniBoard .miniMatch[data-pairs="4"] .miniMatchCol svg{width:100%;height:100%;max-height:min(10dvh,88px);min-height:0}
+@media(orientation:landscape) and (max-height:500px){#miniBoard .miniMatch[data-pairs="4"] .miniMatchCol svg{max-height:11dvh}#miniBoard .miniMatch[data-pairs="4"] .matchPairNumber{width:16px;height:16px;font-size:10px}}
