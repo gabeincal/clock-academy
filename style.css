@@ -378,3 +378,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #journeyScreen #achievementList .journeyRow{padding:2px 0;font-size:12px}
 #journeyScreen:has(.journeyProgress[open]){justify-content:safe start}
 @media(min-width:681px) and (orientation:landscape){#journeyScreen:has(.journeyProgress[open]){max-width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start}}
+
+#profileLevelDescription{font-size:.88em;font-weight:600;color:#668b79}
+@media(prefers-color-scheme:dark){#profileLevelDescription{color:#b8d5b2}}
