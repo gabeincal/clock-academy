@@ -14,3 +14,14 @@ Offline: the app shell is cached after a successful online installation. Audio r
 
 ## Native iOS build (Capacitor 8)
 On a Mac with Node 22+ and Xcode installed, run `npm install` then `npm run ios`. The script verifies all 1,440 English and Spanish MP3s, builds a local web bundle, generates the iOS project if needed, syncs it and opens Xcode. No server URL is configured. Native builds remove the website update mechanism and service worker; updates are distributed via the App Store. Select your signing team in Xcode, verify the bundle ID `com.kailuna.clockacademy`, set an incrementing build number, and configure the AppIcon asset before archiving. Generated ios/ and www/ are local, so retain the ios/ folder for signing and native customizations. Run the build again after pulling changes. Test in airplane mode, on iPhone and iPad, in both languages. The website remains unchanged.
+
+
+## App Store release backlog
+
+- [ ] Family device sync for the native iOS app: use private CloudKit storage to synchronize learner profiles, unique character choices, unlocked/current levels, daily missions, achievements, practice history and certificate eligibility across iPhone and iPad signed in to the same Apple Account.
+- [ ] Investigate optional parent-controlled CloudKit sharing for family members using different Apple Accounts. Apple Family Sharing alone does not sync app data.
+- [ ] Preserve offline practice and merge concurrent progress safely; prevent older data from overwriting achievements or resurrecting deleted profiles, and resolve duplicate character assignments.
+- [ ] Review children's privacy, parental controls, data deletion, iCloud entitlements and App Store privacy disclosures before enabling sync.
+- [ ] Test migration from existing local profiles, offline recovery and cross-device sync on physical devices. Keep the web version local for now.
+
+These are planned native-release features, not implemented yet.
