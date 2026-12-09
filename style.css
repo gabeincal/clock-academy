@@ -594,3 +594,9 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
   #gameScreen.storybookGame.questBackground .clockwrap #clock{width:min(70cqw,calc(100cqh - 25px),260px)}
   #gameScreen.storybookGame.questBackground:is([data-active-mode="read"],[data-active-mode="set"],[data-active-mode="listen"]) .clockwrap{padding-top:3px}
 }
+
+/* Library portrait: the artwork has a clear wall for the live clock, with all faces below. */
+@media(orientation:portrait){
+#gameScreen.storybookGame.questBackground[data-quest-id="books"] .panel.game{background-color:#d1ad7a;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
+#gameScreen.storybookGame.questBackground[data-quest-id="books"][data-active-mode="read"] .panel.game{background-size:100% 91%;background-position:center top}
+}
