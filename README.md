@@ -37,3 +37,6 @@ All 30 story quests now use scene artwork with painted noticeboards, measured pe
 
 ### v1.87
 Illustrated academy entrance with a live localized sign, responsive profile cards, and up to six new learner profiles. Existing profiles above six are retained and can still be managed; creation is blocked until fewer than six remain. Ten animal characters remain available for selection. The two welcome WebPs are included in the offline cache and native bundle.
+
+### v1.88
+Restore the original illustrated side borders and flower-lined garden path from the approved welcome mockup. The live profile panel uses the full frame asset, the former separate footer is removed, and single profiles are centered. The six-profile cap is unchanged.
