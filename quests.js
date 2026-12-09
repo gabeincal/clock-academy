@@ -4,7 +4,7 @@ const TIME_QUESTS=[["train","All aboard!","¡Todos a bordo!","Max's train leaves
 let questBag=[],lastQuest=null;
 function nextQuest(){if(!questBag.length){questBag=TIME_QUESTS.slice();for(let i=questBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questBag[i],questBag[j]]=[questBag[j],questBag[i]]}if(questBag.at(-1)[0]===lastQuest)[questBag[0],questBag[questBag.length-1]]=[questBag.at(-1),questBag[0]]}const q=questBag.pop();lastQuest=q[0];return q}
 function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2:1];const statement=q[es?4:3];const question=q[es?6:5];return {title,text:gameMode==='set'?statement+(es?' a las ':' at ')+time+'.':gameMode==='listen'?statement+(es?'. Escucha y ajusta el reloj.':'. Listen and set the clock.'):question}}
-// A scene owns its clock placement. The ten painted noticeboards use their actual
+// A scene owns its clock placement. The painted noticeboards use their actual
 // source-image aspect ratios; the remaining paintings use a themed composited board.
 // Painted board rectangles are measured in source pixels and normalized here. The
 // inset leaves room for the live clock's rim/shadow, avoiding the painted frame and bolts.
@@ -27,7 +27,7 @@ const QUEST_NOTICE_LAYOUTS={
  giraffe:['Giraffe feeding','Hora de comer','paper','left'],
  flowers:['Water flowers','Regar las flores','garden','left'],
  chickens:['Chicken feeding','Dar de comer','paper','right'],
- pirate:['Treasure hunt','Busca el tesoro','gold','right'],
+ pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,162/897,248/680,339/897]],
  dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
  potion:['Potion ready','Poción lista','night','right'],
  robot:['Recharge time','Hora de recarga','metal','right'],
