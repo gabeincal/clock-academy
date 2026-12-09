@@ -653,3 +653,9 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground[data-quest-id="movie"] .panel.game{background-color:#8c4731;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
 #gameScreen.storybookGame.questBackground[data-quest-id="movie"][data-active-mode="read"] .panel.game{background-size:100% 86%;background-position:center top}
 }
+
+/* Robot recharge: workshop scene leaves the upper wall clear for the live clock. */
+@media(orientation:portrait){
+#gameScreen.storybookGame.questBackground[data-quest-id="robot"] .panel.game{background-color:#a88960;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
+#gameScreen.storybookGame.questBackground[data-quest-id="robot"][data-active-mode="read"] .panel.game{background-size:100% 86%;background-position:center top}
+}
