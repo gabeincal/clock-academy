@@ -641,3 +641,9 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 }
 /* Praise appears only in the celebration overlay; error corrections stay inline. */
 #gameScreen .feedback.good{display:none!important}
+
+/* Dinosaur discovery: keep the painted explorer and dinosaur below the live clock. */
+@media(orientation:portrait){
+#gameScreen.storybookGame.questBackground[data-quest-id="dino"] .panel.game{background-color:#8fbfde;background-image:var(--story-bg);background-size:100% 100%;background-position:center top}
+#gameScreen.storybookGame.questBackground[data-quest-id="dino"][data-active-mode="read"] .panel.game{background-color:#a69a65;background-size:100% 86%;background-position:center top}
+}
