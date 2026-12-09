@@ -668,3 +668,17 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground:is([data-quest-id="stars"],[data-quest-id="fairy"],[data-quest-id="potion"]) .panel.game{background-color:#405273}
 #gameScreen.storybookGame.questBackground[data-quest-id="penguins"] .panel.game{background-color:#c8dee4}
 }
+
+/* Quick Clock: keep the complete rabbit scene above, never underneath, the timer. */
+#gameScreen.storybookGame[data-active-mode="quick"] .panel.game{background:#a9bd81;overflow:hidden;gap:5px}
+#gameScreen.storybookGame[data-active-mode="quick"] .clockwrap{padding:0;justify-content:flex-start;overflow:hidden;border-radius:12px;background:#a9cfe7 url('quest-art/quick-meadow.webp') center/100% 100% no-repeat!important}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniBoard{width:100%;height:100%;max-width:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 7px}
+#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks{margin-top:clamp(0px,calc(43cqh - 16cqw),260px);width:100%;max-width:520px;gap:6px;align-content:start}
+#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks button{min-height:0;aspect-ratio:1;display:grid;place-items:center;padding:4px}
+#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks svg{max-height:36cqh;aspect-ratio:1}
+#gameScreen.storybookGame[data-active-mode="quick"] #miniTimer:not(.hidden){margin:0;background:#fff8e9f5;padding:7px 10px}
+@media(orientation:landscape){
+#gameScreen.storybookGame[data-active-mode="quick"] .clockwrap{background-size:cover!important;background-position:center 75%!important}
+#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks{margin-top:3px;max-width:min(100%,105cqh)}
+#gameScreen.storybookGame[data-active-mode="quick"] .miniClocks svg{max-height:32cqh}
+}
