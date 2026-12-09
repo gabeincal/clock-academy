@@ -31,3 +31,6 @@ The four story modes use one full-scene stage and the existing live SVG clock or
 
 ### v1.83
 Pirate Treasure now has a full portrait painting with a real wooden noticeboard and a blank parchment area for the live clock and bilingual title. Eleven scenes have purpose-painted boards; nineteen still use the temporary composited treatment.
+
+### v1.84
+All 30 story quests now use scene artwork with painted noticeboards, measured per-scene coordinates, live clocks and bilingual labels. The legacy composited boards and blurred image backdrops have been removed. Portrait and compact paintings are fitted at their native aspect ratio rather than stretched or cropped. Six of the 19 replacements are full portrait illustrations; thirteen are compact crops from a generated overview sheet (183–196 px wide), pending higher-resolution individual replacements. Separate original art remains available for routine and elapsed-time mini-games. Physical device review remains outstanding.

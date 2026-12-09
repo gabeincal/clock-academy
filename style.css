@@ -641,13 +641,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 /* v1.80 immersive story quests. The picture and live SVG use the same fitted
    coordinate space, so the clock remains attached to its noticeboard. */
 #gameScreen.storybookGame.questBackground .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;padding:4px;gap:5px}
-#gameScreen.storybookGame.questBackground .clockwrap{position:relative;display:block;width:100%;height:100%;max-width:none;min-width:0;min-height:0;padding:0;container-type:normal;overflow:hidden}
+#gameScreen.storybookGame.questBackground .clockwrap{position:relative;display:grid;place-items:center;width:100%;height:100%;max-width:none;min-width:0;min-height:0;padding:0;container-type:size;overflow:hidden}
 #gameScreen.storybookGame.questBackground #legend{display:none!important}
-#gameScreen.storybookGame.questBackground #questScene:not(.hidden){position:relative;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;border-radius:14px;container-type:size;isolation:isolate;background:#e4dfca}
-#questScene::before{content:'';position:absolute;inset:-16px;background-image:var(--scene-image);background-position:center;background-size:cover;filter:blur(14px);opacity:.85;pointer-events:none;z-index:0}
-#questStage{position:relative;width:min(100%,calc(100cqh * var(--scene-ratio)));height:auto;max-height:100%;aspect-ratio:var(--scene-ratio);z-index:1;min-width:0;min-height:0}
+#gameScreen.storybookGame.questBackground #questScene:not(.hidden){position:relative;display:grid;place-items:center;width:min(100%,calc(100cqh * var(--scene-ratio)));height:auto;aspect-ratio:var(--scene-ratio);min-width:0;min-height:0;overflow:hidden;border-radius:14px;container-type:size;isolation:isolate;background:transparent}
+#questStage{position:relative;width:100%;height:100%;max-height:100%;aspect-ratio:var(--scene-ratio);z-index:1;min-width:0;min-height:0}
 #questPainting{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block;object-fit:contain;object-position:center;pointer-events:none;user-select:none;-webkit-user-drag:none}
-#questScene[data-composed="true"] #questPainting{inset:auto 0 0;width:100%;height:83%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(transparent,black 12%);-webkit-mask-image:linear-gradient(transparent,black 12%)}
 #questNotice{position:absolute;left:var(--notice-x);top:var(--notice-y);width:var(--notice-w);height:var(--notice-h);box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,24%) minmax(0,1fr);justify-items:center;align-items:center;gap:clamp(1px,.5cqw,4px);padding:clamp(2px,1.1cqw,7px);color:#433524;z-index:3;container-type:size}
 /* v1.81: reserve a centered title band below the painted frame on every noticeboard. */
 #questNoticeTitle{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding-inline:5%;text-align:center;align-self:center;font-size:clamp(6.5px,min(8.8cqw,10.5cqh),22px);font-weight:750;line-height:1.12;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:0}
@@ -655,11 +653,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground #questClockSlot #clock{display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;min-width:0;min-height:0;aspect-ratio:1;overflow:visible;filter:drop-shadow(0 2px 3px #3a281f50);touch-action:none;flex:none}
 #gameScreen.storybookGame.questBackground #questClockSlot #digital{display:block;width:100%;max-width:100%;min-width:0;font-size:clamp(6px,16cqw,32px);line-height:1.2;white-space:nowrap;padding:5px 2px;margin:0;border-radius:6px;box-sizing:border-box;letter-spacing:-.04em;background:#29443b;color:#fff8e7}
 #questScene[data-theme="chalk"] #questNotice{color:#fff6db}
-#questScene[data-composed="true"] #questNotice{border:clamp(3px,1.3cqw,8px) solid #89603b;border-radius:5px;background:linear-gradient(145deg,#fff2d2,#dfbf87);box-shadow:0 3px 8px #28170c55,inset 0 0 0 1px #ffebbc;color:#433524}
-#questScene[data-composed="true"][data-theme="gold"] #questNotice{border-color:#a87738;background:linear-gradient(135deg,#ffedbb,#dcb36b)}
-#questScene[data-composed="true"][data-theme="garden"] #questNotice{border-color:#53704a;background:linear-gradient(135deg,#f4efcf,#d4dbab);color:#334a33}
-#questScene[data-composed="true"][data-theme="metal"] #questNotice{border-color:#6b797b;background:linear-gradient(135deg,#d7e1e0,#9fb5b5);color:#263f44}
-#questScene[data-composed="true"]:is([data-theme="chalk"],[data-theme="night"]) #questNotice{border-color:#a67c48;background:linear-gradient(135deg,#36433c,#24332d);color:#fff6db}
 #clockZoom{position:absolute;bottom:7px;left:7px;z-index:5;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #fff8e7;border-radius:50%;background:#fff8e7e8;color:#344d40;box-shadow:0 2px 6px #251d1c55;touch-action:manipulation}
 #gameScreen #clockZoom svg{display:block;width:19px;height:19px;max-height:none;aspect-ratio:1;pointer-events:none}
 #gameScreen.storybookGame.questBackground #replay{top:auto;bottom:4px;right:4px;z-index:6}
