@@ -24,7 +24,7 @@ const QUEST_NOTICE_LAYOUTS={
  penguins:['Penguin feeding','Alimentación','ice',[281/318,145/281,33/318,116/281,157/318]],
  dog:['Walk time','Hora del paseo','paper',[441/589,231/441,100/589,144/441,150/589]],
  bunny:['Bunny feeding','Hora de comer','paper',[187/202,106/187,26/202,66/187,110/202]],
- giraffe:['Giraffe feeding','Hora de comer','paper',[192/201,115/192,29/201,63/192,109/201]],
+ giraffe:['Giraffe feeding','Hora de comer','paper',[1312/1199,0.55,0.115,0.38,0.575]],
  flowers:['Water flowers','Regar las flores','garden',[183/202,110/183,35/202,58/183,99/202],'scene-flowers'],
  chickens:['Chicken feeding','Dar de comer','paper',[196/202,115/196,23/202,66/196,109/202]],
  pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,162/897,248/680,339/897]],
