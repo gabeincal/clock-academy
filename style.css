@@ -782,3 +782,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #gameScreen.storybookGame.questBackground #questControls #replay:active{background:#e4bd52}
 #gameScreen.storybookGame.questBackground #questControls #clockZoom:active{background:#e4e8d8}
 #questScene.clockZoomed.controlsReserved[data-theme] #questNotice{max-height:calc(100cqh - 58px)}
+
+/* Level 5: analog faces only; do not reserve a digital-label row. */
+#gameScreen.storybookGame[data-active-mode="elapsed"] #miniBoard .elapsedClocks.noTimeLabels .elapsedClockCard{grid-template-rows:minmax(0,1fr);gap:0}
+#gameScreen .miniElapsed button{white-space:normal;overflow-wrap:normal}
