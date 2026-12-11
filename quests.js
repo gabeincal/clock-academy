@@ -54,53 +54,66 @@ function questSceneSize(width,height,ratio){
  const w=Math.min(width,height*ratio);
  return {width:w,height:w/ratio};
 }
-// Position the touch target outside the painted board, aligned with the clock.
-const SMALL_SET_CLOCK=180, ZOOM_TOUCH_SIZE=44, ZOOM_GAP=6;
-function questZoomPosition(width,height,board,clock,mode,zoomed=false){
- if(!['set','listen'].includes(mode)||!(clock.width>0&&clock.height>0)||(!zoomed&&Math.min(clock.width,clock.height)>=SMALL_SET_CLOCK))return null;
- const s=ZOOM_TOUCH_SIZE,g=ZOOM_GAP;
- const clamp=(v,max)=>Math.max(g,Math.min(v,max-s-g));
- const cy=clamp(clock.y+clock.height/2-s/2,height),cx=clamp(clock.x+clock.width/2-s/2,width);
- const left={x:board.x-s-g,y:cy},right={x:board.x+board.width+g,y:cy};
- const candidates=board.x+board.width/2>=width/2?[left,right]:[right,left];
- candidates.push({x:cx,y:board.y+board.height+g},{x:cx,y:board.y-s-g});
- return candidates.find(p=>p.x>=g&&p.y>=g&&p.x+s<=width-g&&p.y+s<=height-g&&
- // Leave the lower-right replay button unobstructed in Listen mode.
- !(mode==='listen'&&p.x+s>width-54&&p.y+s>height-54))||null;
-}
-function positionQuestZoom(scene,stage){
- const zoom=document.getElementById('clockZoom'),notice=document.getElementById('questNotice'),clock=document.getElementById('clock');
- if(!scene.getBoundingClientRect||!notice.getBoundingClientRect||!clock.getBoundingClientRect)return;
- const bounds=scene.getBoundingClientRect();
- if(!bounds.width||!bounds.height)return;
- const local=r=>({x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height});
- const pos=questZoomPosition(bounds.width,bounds.height,local(notice.getBoundingClientRect()),local(clock.getBoundingClientRect()),scene.dataset.zoomMode,scene.classList.contains('clockZoomed'));
- zoom.classList.toggle('nearClock',!!pos);
- if(pos){zoom.style.setProperty('--zoom-x',pos.x+'px');zoom.style.setProperty('--zoom-y',pos.y+'px');}
- else{zoom.style.removeProperty('--zoom-x');zoom.style.removeProperty('--zoom-y');}
-}
-function refreshQuestZoom(scene,stage){
- positionQuestZoom(scene,stage);
- // Visibility and option rows can change later in the same question render.
- if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>positionQuestZoom(scene,stage));
+// Keep the paired touch targets below the clock, even on narrow painted boards.
+const QUEST_CONTROL_SIZE=44, QUEST_CONTROL_GAP=8, QUEST_CONTROL_STRIP=54;
+function questControlLayout(width,height,layout,mode,zoomed=false){
+ const normal=questSceneSize(width,height,layout.ratio);
+ if(!normal)return null;
+ const rowWidth=mode==='listen'?2*QUEST_CONTROL_SIZE+QUEST_CONTROL_GAP:QUEST_CONTROL_SIZE;
+ const getBoard=(size,centerY)=>zoomed?{
+  x:(width-Math.min(.8*width,.78*height,500))/2,
+  y:centerY-Math.min(.88*width,.92*height,560)/2,
+  width:Math.min(.8*width,.78*height,500),height:Math.min(.88*width,.92*height,560)
+ }:{x:(width-size.width)/2+layout.x*size.width,y:centerY-size.height/2+layout.y*size.height,width:layout.w*size.width,height:layout.h*size.height};
+ let stage=normal,centerY=height/2,board=getBoard(stage,centerY);
+ const onBoard=board.width>=rowWidth+12&&board.height>=158;
+ if(onBoard)return {stage,centerY,placement:'board'};
+ let y=board.y+board.height+4;
+ if(y+QUEST_CONTROL_SIZE+4>height){
+  centerY=(height-QUEST_CONTROL_STRIP)/2;
+  stage=questSceneSize(width,Math.max(1,height-QUEST_CONTROL_STRIP),layout.ratio);
+  board=getBoard(stage,centerY);
+  y=height-QUEST_CONTROL_SIZE-4;
+ }
+ const x=Math.max(rowWidth/2+4,Math.min(width-rowWidth/2-4,board.x+board.width/2));
+ return {stage,centerY,placement:'below',x,y,reserved:centerY!==height/2};
 }
 let questSceneObserver=null;
 function fitQuestStage(scene,stage){
- const size=questSceneSize(scene.clientWidth,scene.clientHeight,Number(stage.style.getPropertyValue('--scene-ratio')));
+ const ratio=Number(stage.style.getPropertyValue('--scene-ratio'));
+ const size=questSceneSize(scene.clientWidth,scene.clientHeight,ratio);
  if(!size)return;
  stage.style.setProperty('width',size.width+'px');
  stage.style.setProperty('height',size.height+'px');
- if(typeof document!=='undefined')refreshQuestZoom(scene,stage);
+ if(typeof document==='undefined')return;
+ const notice=document.getElementById('questNotice'),controls=document.getElementById('questControls');
+ const layout={ratio};for(const k of ['x','y','w','h'])layout[k]=parseFloat(stage.style.getPropertyValue('--notice-'+k))/100;
+ const p=questControlLayout(scene.clientWidth,scene.clientHeight,layout,scene.dataset.zoomMode,scene.classList.contains('clockZoomed'));
+ if(!p)return;
+ stage.style.setProperty('width',p.stage.width+'px');
+ stage.style.setProperty('height',p.stage.height+'px');
+ stage.style.setProperty('top',p.centerY+'px');
+ notice.classList.toggle('withControls',p.placement==='board');
+ scene.classList.toggle('controlsReserved',!!p.reserved);
+ if(p.placement==='board'){
+  if(controls.parentNode!==notice)notice.appendChild(controls);
+  controls.classList.remove('belowBoard');
+ }else{
+  if(controls.parentNode!==scene)scene.appendChild(controls);
+  controls.classList.add('belowBoard');
+  controls.style.setProperty('--controls-x',p.x+'px');
+  controls.style.setProperty('--controls-y',p.y+'px');
+ }
 }
 function applyQuestBackground(id,gameMode,lang='en'){
  const screen=document.getElementById('gameScreen'),scene=document.getElementById('questScene'),img=document.getElementById('questPainting'),stage=document.getElementById('questStage'),zoom=document.getElementById('clockZoom'),noticeTitle=document.getElementById('questNoticeTitle');
  const use=['read','set','listen','digital'].includes(gameMode);
  screen.classList.toggle('questBackground',use);screen.classList.add('storybookGame');scene.classList.toggle('hidden',!use);scene.classList.remove('clockZoomed');screen.dataset.questId=id;
- scene.dataset.zoomMode=gameMode;zoom.classList.remove('nearClock');
+ scene.dataset.zoomMode=gameMode;
  zoom.setAttribute('aria-pressed','false');zoom.classList.toggle('hidden',!use);
  const zoomIn=lang==='es'?'Ampliar reloj':'Enlarge clock',zoomOut=lang==='es'?'Reducir reloj':'Reduce clock';
  zoom.setAttribute('aria-label',zoomIn);zoom.title=zoomIn;
- zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn;refreshQuestZoom(scene,stage)};
+ zoom.onclick=()=>{const active=scene.classList.toggle('clockZoomed');zoom.setAttribute('aria-pressed',String(active));zoom.setAttribute('aria-label',active?zoomOut:zoomIn);zoom.title=active?zoomOut:zoomIn;fitQuestStage(scene,stage)};
  if(!use){img.removeAttribute('src');return;}
  const layout=questSceneLayout(id),src='quest-art/'+layout.asset+'.webp';
  scene.dataset.theme=layout.theme;
