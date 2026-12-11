@@ -849,3 +849,12 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){height:var(--welcome-viewport
  #welcome.storybookWelcome{height:100%;min-height:0;max-height:none}
  #welcome.storybookWelcome .welcomeProfilePanel{flex:1 0 auto;align-self:stretch;width:100%;min-height:min-content}
 }
+
+@media (orientation:landscape){
+ #gameScreen.storybookGame[data-active-mode="memory"] .panel.game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:8px}
+ #gameScreen.storybookGame[data-active-mode="memory"] .panel.game .clockwrap{grid-column:1/-1;width:100%;max-width:none;min-width:0;height:100%;min-height:0;justify-self:stretch}
+ #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard{width:100%;max-width:none;min-width:0}
+ #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch{grid-template-rows:minmax(0,1fr) clamp(44px,14dvh,72px);width:100%;max-width:none;gap:8px}
+ #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol button[data-side="digital"]{font-size:clamp(16px,3.5dvh,30px);white-space:nowrap;overflow:hidden;padding:4px}
+ #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol svg{width:100%;height:100%;max-height:100%;max-width:100%}
+}
