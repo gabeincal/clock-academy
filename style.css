@@ -892,3 +892,10 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
  #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol svg{width:100%;height:100%;max-height:100%;max-width:100%;min-height:0;aspect-ratio:1}
  #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol button[data-side="digital"]{height:70%;align-self:center;font-size:clamp(18px,6vw,32px);white-space:nowrap}
 }
+
+/* Food stand: equal square clock faces, with a reserved zoom row. */
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodPair{width:100%;max-width:460px;min-width:0;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch;gap:4px}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodPair .elapsedClockCard:not(.foodZoomed){width:100%;min-width:0;grid-template-rows:minmax(0,1fr) 44px;align-items:center;justify-items:center}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodPair .foodFixed>svg,#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodPair .foodRight:not(.foodZoomed) .foodFace{width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;aspect-ratio:auto;grid-row:1}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodFace svg{width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;aspect-ratio:auto}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodPair .elapsedArrow{align-self:center;transform:translateY(-24px)}
