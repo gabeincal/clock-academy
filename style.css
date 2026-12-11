@@ -914,8 +914,11 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 }
 #gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls #questNoticeTitle{align-self:start;padding-top:2px}
 
-/* v1.108: full-bleed scene surround, preserve the measured board geometry. */
+/* v1.109: full-bleed scene surround, preserve the measured board geometry. */
 #gameScreen.storybookGame.questBackground .panel.game{padding:0;overflow:hidden;gap:5px}
 #gameScreen.storybookGame.questBackground #questScene:not(.hidden){border-radius:inherit;background:transparent}
 #gameScreen.storybookGame.questBackground #questScene::before{content:'';position:absolute;inset:-24px;background-image:var(--scene-art);background-size:cover;background-position:center;filter:blur(16px);opacity:1;pointer-events:none}
 #gameScreen.storybookGame.questBackground .game>div:last-child:not(.clockwrap){padding:0 5px 5px;box-sizing:border-box}
+
+/* Dragon school: use the safe interior of the larger painted board. */
+#gameScreen.storybookGame.questBackground[data-quest-id="dragon"]:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls{grid-template-rows:minmax(0,10%) minmax(0,1fr) 44px;gap:1px;padding:1px}
