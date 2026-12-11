@@ -236,3 +236,11 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAdvance()});
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&locked&&!finished&&$('feedback').classList.contains('good')&&!$('gameScreen').classList.contains('hidden')&&!advanceTimer)advance()});
+
+ // iOS standalone WebKit can retain a stale dynamic viewport after rotation.
+(function initWelcomeViewport(){
+ const root=document.documentElement;let frame=0,timers=[];
+ function measure(){const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const h=v?.height||window.innerHeight;if(h>0)root.style.setProperty('--welcome-viewport-height',Math.round(h)+'px')}
+ function refresh(){cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);timers.forEach(clearTimeout);timers=[120,350,700].map(ms=>setTimeout(measure,ms))}
+ window.addEventListener('resize',refresh);window.addEventListener('orientationchange',refresh);window.addEventListener('pageshow',refresh);window.visualViewport?.addEventListener('resize',refresh);refresh();
+})();

@@ -841,3 +841,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
  #welcome.storybookWelcome{display:flex;flex-direction:column;align-items:stretch}
  #welcome.storybookWelcome .welcomeProfilePanel{padding-top:18px;padding-bottom:clamp(44px,12vw,80px)}
 }
+
+/* Size the welcome shell from the settled visual viewport, not stale dvh. */
+main:has(> #welcome.storybookWelcome:not(.hidden)){height:var(--welcome-viewport-height,100dvh);box-sizing:border-box}
+#welcome.storybookWelcome{box-sizing:border-box;margin-block:0}
+@media (orientation:portrait){
+ #welcome.storybookWelcome{height:100%;min-height:0;max-height:none}
+ #welcome.storybookWelcome .welcomeProfilePanel{flex:1 0 auto;align-self:stretch;width:100%;min-height:min-content}
+}
