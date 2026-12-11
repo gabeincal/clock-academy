@@ -867,3 +867,14 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:fixed;inset:0;height
  #welcome.storybookWelcome .welcomeHero{flex:0 0 auto}
  #welcome.storybookWelcome .welcomeProfilePanel{flex:1 0 auto;min-height:min-content}
 }
+
+/* Keep gameplay anchored and reserve feedback/action space before answering. */
+main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-height:none;width:100%;box-sizing:border-box;overflow:hidden;overflow-anchor:none}
+#gameScreen:not(.hidden){position:absolute;top:max(8px,env(safe-area-inset-top));bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));height:auto;min-height:0;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;overflow-anchor:none}
+#gameScreen:not(.hidden) .gameFooter:has(#action.hidden){display:flex!important}
+#gameScreen:not(.hidden) .gameFooter{flex:none;min-height:56px}
+#gameScreen:not(.hidden) .game #feedback{display:block!important;flex:0 0 30px;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;overflow:auto;align-content:center;margin:0;padding:3px 6px;font-size:clamp(12px,3vw,16px);line-height:1.15}
+#gameScreen:not(.hidden) .game #feedback:empty,#gameScreen:not(.hidden) .game #feedback.good{visibility:hidden;pointer-events:none}
+#gameScreen:not(.hidden) .game #feedback.bad{color:#913e2c}
+@media(max-height:650px) and (orientation:portrait){#gameScreen:not(.hidden) .gameFooter{min-height:48px}}
+@media(max-height:500px) and (orientation:landscape){#gameScreen:not(.hidden) .gameFooter{min-height:40px}#gameScreen:not(.hidden) .game #feedback{flex-basis:24px;height:24px;min-height:24px;max-height:24px}}
