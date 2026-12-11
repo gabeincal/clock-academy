@@ -914,7 +914,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 }
 #gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls #questNoticeTitle{align-self:start;padding-top:2px}
 
-/* v1.111: full-bleed scene surround, preserve the measured board geometry. */
+/* v1.112: full-bleed scene surround, preserve the measured board geometry. */
 #gameScreen.storybookGame.questBackground .panel.game{padding:0;overflow:hidden;gap:5px}
 #gameScreen.storybookGame.questBackground #questScene:not(.hidden){border-radius:inherit;background:transparent}
 #gameScreen.storybookGame.questBackground #questScene::before{content:'';position:absolute;inset:-24px;background-image:var(--scene-art);background-size:cover;background-position:center;filter:blur(16px);opacity:1;pointer-events:none}
@@ -929,7 +929,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
  #gameScreen.storybookGame .feedback.bad:not(:empty){color:#ffbda9}
 }
 
-/* v1.111: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
+/* v1.112: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
 #gameScreen.storybookGame:not(.hidden){--action-row:56px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));grid-template-rows:auto clamp(70px,9dvh,96px) minmax(0,1fr) var(--action-row);align-content:stretch}
 #gameScreen.storybookGame:not(.hidden) #questStrip{box-sizing:border-box;min-height:0;overflow:auto;align-content:center}
 #gameScreen.storybookGame:not(.hidden) .gameFooter{display:flex!important;height:var(--action-row);min-height:var(--action-row);max-height:var(--action-row);box-sizing:border-box}
