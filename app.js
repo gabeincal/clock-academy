@@ -237,12 +237,32 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAdvan
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&locked&&!finished&&$('feedback').classList.contains('good')&&!$('gameScreen').classList.contains('hidden')&&!advanceTimer)advance()});
 
- // Reset the welcome scroll position when the viewport changes orientation.
-(function initWelcomeRotation(){
- const welcome=document.getElementById('welcome'),mq=matchMedia('(orientation: portrait)');
- let timers=[];
- function reset(){if(!welcome.classList.contains('hidden')){welcome.scrollTop=0;welcome.scrollLeft=0}}
- function rotate(){timers.forEach(clearTimeout);reset();requestAnimationFrame(reset);timers=[150,400,800].map(ms=>setTimeout(reset,ms))}
+ // Synchronize the layout viewport and scene geometry after device rotation.
+(function initAppRotation(){
+ const welcome=$('welcome'),game=$('gameScreen'),main=document.querySelector('main'),mq=matchMedia('(orientation: portrait)');
+ let timers=[],frame=0,settling=false;
+ const active=()=>!game.classList.contains('hidden')||!welcome.classList.contains('hidden');
+ function sync(){
+  if(!active()||document.querySelector('dialog[open]'))return;
+  if(window.visualViewport&&Math.abs(window.visualViewport.scale-1)>.01)return;
+  if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+  for(const el of [document.scrollingElement,document.body,main,game])if(el){if(el.scrollTop)el.scrollTop=0;if(el.scrollLeft)el.scrollLeft=0}
+  if(!welcome.classList.contains('hidden')){welcome.scrollTop=0;welcome.scrollLeft=0}
+  if(!game.classList.contains('hidden')){
+   const scene=$('questScene'),stage=$('questStage');
+   if(!scene.classList.contains('hidden'))fitQuestStage(scene,stage);
+  }
+ }
+ function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)}
+ function rotate(){
+  if(drag){const id=drag.pointerId;finishClockDrag({pointerId:id,type:'pointercancel'});if($('clock').hasPointerCapture(id))$('clock').releasePointerCapture(id)}
+  timers.forEach(clearTimeout);settling=true;queue();
+  timers=[80,200,400,750,1200].map(ms=>setTimeout(()=>{queue();if(ms===1200)settling=false},ms));
+ }
  if(mq.addEventListener)mq.addEventListener('change',rotate);else mq.addListener(rotate);
  window.addEventListener('orientationchange',rotate);
+ window.addEventListener('resize',()=>{if(settling)queue()});
+ window.visualViewport?.addEventListener('resize',()=>{if(settling)queue()});
+ window.visualViewport?.addEventListener('scroll',()=>{if(settling)queue()});
+ window.addEventListener('pageshow',queue);
 })();

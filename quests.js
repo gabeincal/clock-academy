@@ -94,7 +94,8 @@ function fitQuestStage(scene,stage){
  if(!p)return;
  stage.style.setProperty('width',p.stage.width+'px');
  stage.style.setProperty('height',p.stage.height+'px');
- stage.style.setProperty('top',p.centerY+'px');
+ stage.style.setProperty('left',((scene.clientWidth-p.stage.width)/2)+'px');
+ stage.style.setProperty('top',(p.centerY-p.stage.height/2)+'px');
  notice.classList.toggle('withControls',p.placement==='board');
  scene.classList.toggle('controlsReserved',!!p.reserved);
  if(p.placement==='board'){
