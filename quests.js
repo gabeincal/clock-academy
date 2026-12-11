@@ -36,7 +36,7 @@ const QUEST_NOTICE_LAYOUTS={
  soccer:['Kickoff','Inicio del partido','garden',[186/211,102/186,41/211,70/186,103/211],'scene-soccer'],
  movie:['Showtime','Hora de la película','gold',[280/318,145/280,96/318,117/280,163/318]],
  carnival:['Ride opens','Abre la rueda','gold',[185/211,107/185,46/211,64/185,101/211]],
- books:['Story time','Hora del cuento','paper',[187/211,103/187,46/211,69/187,110/211],'scene-books'],
+ books:['Story time','Hora del cuento','paper',[1184/1297,0.525,0.17,0.40,0.55],'scene-books'],
  stars:['Stargazing','Observar estrellas','night',[187/211,111/187,46/211,61/187,102/211],'scene-stars'],
  bubbles:['Bubble contest','Concurso de burbujas','garden',[196/211,119/196,35/211,62/196,115/211]]
 };
