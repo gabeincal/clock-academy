@@ -906,3 +906,10 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 #gameScreen.storybookGame[data-active-mode="memory"] .gameFooter #action.hidden{display:flex!important;visibility:hidden;pointer-events:none}
 @media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame[data-active-mode="memory"] .gameFooter{height:48px;min-height:48px;max-height:48px}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame[data-active-mode="memory"] .gameFooter{height:40px;min-height:40px;max-height:40px}}
+
+/* Use more of the illustrated notice for the interactive analog face. */
+#gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls{
+ grid-template-rows:minmax(0,12%) minmax(0,1fr) 44px;
+ padding:2px;gap:2px;
+}
+#gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls #questNoticeTitle{align-self:start;padding-top:2px}
