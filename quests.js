@@ -32,7 +32,7 @@ const QUEST_NOTICE_LAYOUTS={
  potion:['Potion ready','Poción lista','night',[188/208,108/188,27/208,67/188,108/208]],
  robot:['Recharge time','Hora de recarga','metal',[192/208,112/192,22/208,66/192,108/208]],
  dragon:['Flying lesson','Clase de vuelo','gold',[1199/1312,635/1199,165/1312,470/1199,635/1312]],
- fairy:['Festival starts','Empieza el festival','night',[191/208,115/191,28/208,63/191,97/208]],
+ fairy:['Festival starts','Empieza el festival','night',[1200/1311,635/1200,165/1311,475/1200,650/1311]],
  soccer:['Kickoff','Inicio del partido','garden',[186/211,102/186,41/211,70/186,103/211],'scene-soccer'],
  movie:['Showtime','Hora de la película','gold',[280/318,145/280,96/318,117/280,163/318]],
  carnival:['Ride opens','Abre la rueda','gold',[185/211,107/185,46/211,64/185,101/211]],
