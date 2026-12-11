@@ -237,10 +237,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAdvan
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&locked&&!finished&&$('feedback').classList.contains('good')&&!$('gameScreen').classList.contains('hidden')&&!advanceTimer)advance()});
 
- // iOS standalone WebKit can retain a stale dynamic viewport after rotation.
-(function initWelcomeViewport(){
- const root=document.documentElement;let frame=0,timers=[];
- function measure(){const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>.01)return;const h=v?.height||window.innerHeight;if(h>0)root.style.setProperty('--welcome-viewport-height',Math.round(h)+'px')}
- function refresh(){cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);timers.forEach(clearTimeout);timers=[120,350,700].map(ms=>setTimeout(measure,ms))}
- window.addEventListener('resize',refresh);window.addEventListener('orientationchange',refresh);window.addEventListener('pageshow',refresh);window.visualViewport?.addEventListener('resize',refresh);refresh();
+ // Reset the welcome scroll position when the viewport changes orientation.
+(function initWelcomeRotation(){
+ const welcome=document.getElementById('welcome'),mq=matchMedia('(orientation: portrait)');
+ let timers=[];
+ function reset(){if(!welcome.classList.contains('hidden')){welcome.scrollTop=0;welcome.scrollLeft=0}}
+ function rotate(){timers.forEach(clearTimeout);reset();requestAnimationFrame(reset);timers=[150,400,800].map(ms=>setTimeout(reset,ms))}
+ if(mq.addEventListener)mq.addEventListener('change',rotate);else mq.addListener(rotate);
+ window.addEventListener('orientationchange',rotate);
 })();

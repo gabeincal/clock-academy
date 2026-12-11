@@ -843,7 +843,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 }
 
 /* Size the welcome shell from the settled visual viewport, not stale dvh. */
-main:has(> #welcome.storybookWelcome:not(.hidden)){height:var(--welcome-viewport-height,100dvh);box-sizing:border-box}
+
 #welcome.storybookWelcome{box-sizing:border-box;margin-block:0}
 @media (orientation:portrait){
  #welcome.storybookWelcome{height:100%;min-height:0;max-height:none}
@@ -857,4 +857,13 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){height:var(--welcome-viewport
  #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch{grid-template-rows:minmax(0,1fr) clamp(44px,14dvh,72px);width:100%;max-width:none;gap:8px}
  #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol button[data-side="digital"]{font-size:clamp(16px,3.5dvh,30px);white-space:nowrap;overflow:hidden;padding:4px}
  #gameScreen.storybookGame[data-active-mode="memory"] #miniBoard .miniMatch .miniMatchCol svg{width:100%;height:100%;max-height:100%;max-width:100%}
+}
+
+/* Anchor welcome to both safe-area edges instead of a cached viewport height. */
+main:has(> #welcome.storybookWelcome:not(.hidden)){position:fixed;inset:0;height:auto;max-height:none;width:100%;box-sizing:border-box}
+#welcome.storybookWelcome:not(.hidden){position:absolute;top:max(8px,env(safe-area-inset-top));bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));height:auto;width:auto;margin:0 auto;max-height:none;overflow-anchor:none}
+@media (orientation:portrait){
+ #welcome.storybookWelcome:not(.hidden){display:flex;flex-direction:column;justify-content:flex-start;gap:0}
+ #welcome.storybookWelcome .welcomeHero{flex:0 0 auto}
+ #welcome.storybookWelcome .welcomeProfilePanel{flex:1 0 auto;min-height:min-content}
 }
