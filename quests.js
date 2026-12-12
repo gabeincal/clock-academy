@@ -31,16 +31,16 @@ const QUEST_NOTICE_LAYOUTS={
  chickens:['Chicken feeding','Dar de comer','paper',[1184/1328,.57,.09,.36,.41]],
  pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,153/897,268/680,354/897]],
  dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
- potion:['Potion ready','Poción lista','night',[188/208,108/188,27/208,67/188,108/208]],
+ potion:['Potion ready','Poción lista','night',[1101/1428,.50,.09,.44,.43]],
  robot:['Recharge time','Hora de recarga','metal',[1184/1328,0.58,0.075,0.37,0.43]],
  dragon:['Flying lesson','Clase de vuelo','gold',[1199/1312,625/1199,140/1312,490/1199,680/1312]],
  fairy:['Festival starts','Empieza el festival','night',[1200/1311,635/1200,165/1311,475/1200,650/1311]],
- soccer:['Kickoff','Inicio del partido','garden',[186/211,102/186,41/211,70/186,103/211],'scene-soccer'],
+ soccer:['Kickoff','Inicio del partido','garden',[1101/1428,.50,.09,.44,.43],'scene-soccer'],
  movie:['Showtime','Hora de la película','gold',[280/318,145/280,96/318,117/280,163/318]],
  carnival:['Ride opens','Abre la rueda','gold',[1199/1312,0.52,0.15,0.40,0.49]],
  books:['Story time','Hora del cuento','paper',[1184/1297,0.525,0.17,0.40,0.55],'scene-books'],
  stars:['Stargazing','Observar estrellas','night',[1180/1312,0.50,0.165,0.43,0.49],'scene-stars'],
- bubbles:['Bubble contest','Concurso de burbujas','garden',[196/211,119/196,35/211,62/196,115/211]]
+ bubbles:['Bubble contest','Concurso de burbujas','garden',[1101/1428,.53,.09,.41,.43]]
 };
 function questSceneLayout(id){
  const row=QUEST_NOTICE_LAYOUTS[id];
