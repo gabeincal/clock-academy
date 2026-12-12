@@ -30,7 +30,7 @@ const QUEST_NOTICE_LAYOUTS={
  flowers:['Water flowers','Regar las flores','garden',[1101/1428,.55,.09,.39,.43],'scene-flowers'],
  chickens:['Chicken feeding','Dar de comer','paper',[1184/1328,.57,.09,.36,.41]],
  pirate:['Treasure hunt','Busca el tesoro','gold',[1086/1448,.455,.105,.465,.41]],
- dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
+ dino:['Expedition starts','Empieza la expedición','paper',[1086/1448,.455,.105,.465,.41]],
  potion:['Potion ready','Poción lista','night',[1101/1428,.50,.09,.44,.43]],
  robot:['Recharge time','Hora de recarga','metal',[1184/1328,0.58,0.075,0.37,0.43]],
  dragon:['Flying lesson','Clase de vuelo','gold',[1199/1312,625/1199,140/1312,490/1199,680/1312]],
