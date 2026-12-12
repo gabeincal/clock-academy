@@ -88,3 +88,19 @@ assert.ok(welcomeBridge.includes('CAPPluginMethod(name: "announceLanguage"'));
 assert.ok(welcomeBridge.includes('private var announcementPlayer: AVAudioPlayer?'));
 assert.ok(!welcomeBridge.includes('ducked ? 0'));
 console.log('Language announcements leave the welcome music playing on web and native bridge');
+
+// Button feedback handles trusted, enabled controls once and leaves clock drags independent.
+const buttonFeedbackSource=audio.slice(audio.indexOf('function buttonFeedbackTarget('),audio.indexOf('// Original instrumental welcome loop'));
+const buttonFeedbackTest=new Function(`const handlers={},calls=[];const document={addEventListener:(name,fn,opts)=>{handlers[name]={fn,opts}}};const prepareClockClick=()=>calls.push('prepare'),clockHaptic=k=>calls.push(k);`+buttonFeedbackSource+`;return {handlers,calls,target:buttonFeedbackTarget}`)();
+const enabledButton={disabled:false,getAttribute:()=>null},disabledButton={disabled:true,getAttribute:()=>null},ariaDisabledButton={disabled:false,getAttribute:()=> 'true'};
+const tapEvent=(button,isTrusted=true,defaultPrevented=false)=>({isTrusted,defaultPrevented,target:{closest:()=>button}});
+assert.equal(buttonFeedbackTest.target(tapEvent(enabledButton)),enabledButton);
+for(const e of [tapEvent(disabledButton),tapEvent(ariaDisabledButton),tapEvent(null),tapEvent(enabledButton,false),tapEvent(enabledButton,true,true)]){assert.equal(buttonFeedbackTest.target(e),null);buttonFeedbackTest.handlers.click.fn(e)}
+assert.equal(buttonFeedbackTest.calls.length,0);
+buttonFeedbackTest.handlers.pointerdown.fn(tapEvent(enabledButton));
+buttonFeedbackTest.handlers.click.fn(tapEvent(enabledButton));
+assert.equal(JSON.stringify(buttonFeedbackTest.calls),JSON.stringify(['prepare','prepare','tap']));
+assert.equal(buttonFeedbackTest.handlers.click.opts,true);
+assert.ok(welcomeBridge.includes('case "snap", "tap":'));
+assert.ok(audio.includes("kind==='tap'?.13:.11"));
+console.log('Shared button click and haptic feedback verified');

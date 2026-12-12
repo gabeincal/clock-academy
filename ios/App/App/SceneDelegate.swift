@@ -52,8 +52,9 @@ public class ClockHapticsPlugin: CAPPlugin, CAPBridgedPlugin {
             case "tick":
                 self.selection.selectionChanged()
                 self.selection.prepare()
-            case "snap":
+            case "snap", "tap":
                 self.impact.impactOccurred()
+                self.impact.prepare()
             default:
                 break
             }

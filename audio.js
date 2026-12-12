@@ -35,7 +35,20 @@ function playFeedback(name,after=null){stopSpeech();const token=speechToken;let 
 /* Short synthetic mechanical detent: independent of spoken lesson audio. */
 let clockClickContext=null,clockClickBuffer=null;
 function prepareClockClick(){try{const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;if(!clockClickContext||clockClickContext.state==='closed'){clockClickContext=new Context();const rate=clockClickContext.sampleRate;clockClickBuffer=clockClickContext.createBuffer(1,Math.ceil(rate*.024),rate);const samples=clockClickBuffer.getChannelData(0);let seed=73;for(let i=0;i<samples.length;i++){const t=i/rate;seed=(seed*1664525+1013904223)>>>0;const noise=seed/4294967296*2-1;const envelope=Math.min(1,t/.0005)*Math.exp(-t/.0035);samples[i]=envelope*(.36*noise+.38*Math.sin(2*Math.PI*1350*t)+.26*Math.sin(2*Math.PI*2350*t))}}if(clockClickContext.state==='suspended'||clockClickContext.state==='interrupted')Promise.resolve(clockClickContext.resume()).catch(()=>{})}catch(e){}}
-function playClockClick(kind){try{const ctx=clockClickContext;if(!ctx||ctx.state!=='running'||!clockClickBuffer)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=clockClickBuffer;source.playbackRate.value=kind==='snap'?.83:1;gain.gain.value=kind==='snap'?.15:.11;source.connect(gain);gain.connect(ctx.destination);source.onended=()=>{source.disconnect();gain.disconnect()};source.start()}catch(e){}}
+function playClockClick(kind){try{const ctx=clockClickContext;if(!ctx||!clockClickBuffer)return;if(ctx.state!=='running'){if(kind==='tap'&&(ctx.state==='suspended'||ctx.state==='interrupted'))Promise.resolve(ctx.resume()).then(()=>{if(ctx===clockClickContext&&ctx.state==='running')playClockClick(kind)}).catch(()=>{});return}const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=clockClickBuffer;source.playbackRate.value=kind==='snap'?.83:1;gain.gain.value=kind==='snap'?.15:kind==='tap'?.13:.11;source.connect(gain);gain.connect(ctx.destination);source.onended=()=>{source.disconnect();gain.disconnect()};source.start()}catch(e){}}
+
+
+/* One shared feedback handler for real button activations, including dynamic mini-games. */
+function buttonFeedbackTarget(event){
+ if(!event.isTrusted||event.defaultPrevented)return null;
+ const button=event.target?.closest?.('button');
+ return button&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'?button:null;
+}
+function initButtonFeedback(){
+ document.addEventListener('pointerdown',event=>{if(buttonFeedbackTarget(event))prepareClockClick()},{capture:true,passive:true});
+ document.addEventListener('click',event=>{if(!buttonFeedbackTarget(event))return;prepareClockClick();clockHaptic('tap')},true);
+}
+initButtonFeedback();
 
 // Original instrumental welcome loop, local and independent of lesson audio.
 // The recorded loop is mixed quietly; Web Audio can mute it reliably on iOS.
