@@ -183,9 +183,27 @@ let miniTimer=null,miniStart=0,miniElapsed=0,miniPaused=false,miniCorrection='',
 function stopMiniTimer(){clearInterval(miniTimer);miniTimer=null}
 function pauseMiniTimer(){if(miniTimer!==null){miniElapsed+=performance.now()-miniStart;stopMiniTimer();miniPaused=true}}
 function miniSeconds(){return (miniElapsed+(miniTimer!==null?performance.now()-miniStart:0))/1000}
-function startMiniTimer(){if(portraitNoticeOpen()){miniPaused=true;return}miniStart=performance.now();miniPaused=false;const paint=()=>{const seconds=miniSeconds();$('miniTimerBar').style.width=mode==='speed'?'100%':Math.max(0,100-seconds/5*100)+'%';$('miniTimerText').textContent=mode==='speed'?tr('{n}s',{n:seconds.toFixed(1)}):seconds>=5?tr('Take your time!'):tr('{n} seconds',{n:Math.ceil(5-seconds)})};miniTimer=setInterval(paint,100);paint()}
+function timedChallengeLimit(lvl){return [30,30,15,15,10][lvl]??10}
+function timedChallengeActive(){return mode==='quick'||mode==='speed'}
+function expireTimedChallenge(){
+ if(!timedChallengeActive()||locked||finished||miniPaused||portraitNoticeOpen()||document.hidden)return;
+ pauseMiniTimer();miniPaused=false;miniCorrection=fmt(target);
+ $('miniTimerBar').style.width='0%';$('miniTimerText').textContent=tr("Time's up!");
+ answer(false);
+}
+function startMiniTimer(){
+ if(portraitNoticeOpen()||document.hidden){miniPaused=true;return}
+ stopMiniTimer();miniStart=performance.now();miniPaused=false;
+ const paint=()=>{
+  const limit=timedChallengeLimit(level),remaining=Math.max(0,limit-miniSeconds());
+  $('miniTimerBar').style.width=(remaining/limit*100)+'%';
+  $('miniTimerText').textContent=tr('{n} seconds',{n:Math.ceil(remaining)});
+  if(remaining<=0)expireTimedChallenge();
+ };
+ miniTimer=setInterval(paint,100);paint();
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMiniTimer();else if(!portraitNoticeOpen()&&miniPaused&&!locked&&!finished&&!$('gameScreen').classList.contains('hidden'))startMiniTimer()});
-function miniButton(label,svg,fn){const b=document.createElement('button');b.type='button';if(svg)b.innerHTML=svg;else b.textContent=label;if(svg)b.setAttribute('aria-label',label);b.onclick=()=>{if(!locked)fn(b)};return b}
+function miniButton(label,svg,fn){const b=document.createElement('button');b.type='button';if(svg)b.innerHTML=svg;else b.textContent=label;if(svg)b.setAttribute('aria-label',label);b.onclick=()=>{if(locked)return;if(timedChallengeActive()){if(miniPaused||portraitNoticeOpen()||document.hidden)return;if(miniSeconds()>=timedChallengeLimit(level)){expireTimedChallenge();return}}fn(b)};return b}
 function miniBoardTitle(title,instruction){const screen=$('gameScreen');screen.classList.remove('questBackground');screen.classList.add('storybookGame');$('questScene').classList.add('hidden');$('questPainting').removeAttribute('src');$('questTitle').textContent=tr(title);$('questStory').textContent=instruction;$('questStrip').classList.add('miniQuest');$('prompt').textContent='';$('hint').textContent='';visibility('clock',false);visibility('legend',false);visibility('digital',false);visibility('replay',false);visibility('action',false);visibility('miniBoard',true)}
 function selectMemoryCard(card,index){card.dataset.pair=String(index);card.classList.add('selected')}
 function clearMemorySelection(card){if(!card)return;card.classList.remove('selected');if(!card.classList.contains('matched'))delete card.dataset.pair}
