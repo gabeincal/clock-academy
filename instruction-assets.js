@@ -23,7 +23,7 @@ function instructionPlan({mode,questId,time,variant=0,level=0,wait,start,finish,
 }
 
 // Recorded duration narration is enabled only after every bilingual file is generated.
-const DURATION_RECORDINGS_READY=false;
+const DURATION_RECORDINGS_READY=true;
 const DURATION_NARRATION_TEXT={
  "duration-estimate-00": {
   "en": "About how long does it take to brush your teeth?",
