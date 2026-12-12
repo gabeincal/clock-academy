@@ -32,7 +32,7 @@ const QUEST_NOTICE_LAYOUTS={
  pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,153/897,268/680,354/897]],
  dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
  potion:['Potion ready','Poción lista','night',[188/208,108/188,27/208,67/188,108/208]],
- robot:['Recharge time','Hora de recarga','metal',[192/208,112/192,22/208,66/192,108/208]],
+ robot:['Recharge time','Hora de recarga','metal',[1184/1328,0.58,0.075,0.37,0.43]],
  dragon:['Flying lesson','Clase de vuelo','gold',[1199/1312,625/1199,140/1312,490/1199,680/1312]],
  fairy:['Festival starts','Empieza el festival','night',[1200/1311,635/1200,165/1311,475/1200,650/1311]],
  soccer:['Kickoff','Inicio del partido','garden',[186/211,102/186,41/211,70/186,103/211],'scene-soccer'],
