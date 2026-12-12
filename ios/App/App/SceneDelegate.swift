@@ -77,6 +77,8 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var player: AVAudioPlayer?
     private var wanted = false
+    private var track = "calm-1"
+    private var ducked = false
     private var announcementPlayer: AVAudioPlayer?
     private var foreground = false
     private var observers: [NSObjectProtocol] = []
@@ -114,7 +116,7 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         if player == nil {
-            guard let url = Bundle.main.url(forResource: "ambient", withExtension: "mp3", subdirectory: "public/audio/welcome") else {
+            guard let url = Bundle.main.url(forResource: track, withExtension: "mp3", subdirectory: "public/audio/welcome") else {
                 throw NSError(domain: "ClockWelcomeAudio", code: 1, userInfo: [NSLocalizedDescriptionKey: "Bundled welcome music not found"])
             }
             let audio = try AVAudioPlayer(contentsOf: url)
@@ -124,7 +126,7 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             player = audio
         }
         guard let player = player else { return }
-        player.setVolume(0.86, fadeDuration: 0.035)
+        player.setVolume(ducked ? 0.38 : 0.65, fadeDuration: 0.25)
         if !player.isPlaying && !player.play() {
             throw NSError(domain: "ClockWelcomeAudio", code: 2, userInfo: [NSLocalizedDescriptionKey: "Welcome music playback could not start"])
         }
@@ -132,9 +134,18 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func setState(_ call: CAPPluginCall) {
         let play = call.getBool("play") ?? false
+        let duck = call.getBool("duck") ?? false
+        let requestedTrack = call.getString("track") ?? "calm-1"
         DispatchQueue.main.async {
             self.observeLifecycle()
             self.wanted = play
+            self.ducked = duck
+            let next = ["calm-1", "calm-2"].contains(requestedTrack) ? requestedTrack : "calm-1"
+            if next != self.track {
+                self.player?.stop()
+                self.player = nil
+                self.track = next
+            }
             do {
                 try self.applyState()
                 call.resolve()

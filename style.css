@@ -1075,3 +1075,6 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
  .durationOrder .durationCard{font-size:12px}
  .durationEquation .durationCard{min-height:40px;font-size:12px}
 }
+
+/* Independent background-music controls; speech remains enabled when music is off. */
+.journeyHeadActions{display:flex;align-items:center;gap:6px;flex:none}.screenMusicToggle{width:44px;min-width:44px;height:44px;min-height:44px;padding:7px;display:grid;place-items:center;border-radius:50%;background:#fdf2d9;color:#234d37;border:1px solid #d3c19f;flex:none}.screenMusicToggle svg{width:23px;height:23px;pointer-events:none}[data-music-toggle][aria-pressed="true"] .musicOffSlash{display:none}[data-music-toggle][aria-pressed="false"]{opacity:.85}#gameScreen .gameTop{grid-template-columns:44px minmax(0,1fr) auto 44px}@media(max-width:420px){.gameBrand svg{display:none}.gameBrand strong{font-size:clamp(12px,3.7vw,16px)}.questionPill{padding:5px 6px}}@media(max-height:500px) and (orientation:landscape){#gameScreen .gameTop{grid-template-columns:36px minmax(0,1fr) auto 36px}.screenMusicToggle{width:36px;min-width:36px;height:36px;min-height:36px;padding:6px}}@media(prefers-color-scheme:dark){.screenMusicToggle{background:#22362e;border-color:#668373;color:#e4ecdf}}

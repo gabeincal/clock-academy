@@ -10,7 +10,7 @@ const instructionIds=require('node:vm').runInNewContext(read('instruction-assets
 for(const lang of ['en','es'])for(const id of instructionIds)assert.ok(fs.statSync(path.join(root,'audio/instructions',lang,id+'.mp3')).size>0);
 const contextFiles=require('node:vm').runInNewContext(read('instruction-assets.js')+';CONTEXT_TIME_FILES');
 for(const file of contextFiles)assert.ok(fs.statSync(path.join(root,file)).size>0,file);
-for(const name of ['ambient','english','espanol'])assert.ok(fs.statSync(path.join(root,'audio/welcome',name+'.mp3')).size>0);
+for(const name of ['ambient','english','espanol','calm-1','calm-2'])assert.ok(fs.statSync(path.join(root,'audio/welcome',name+'.mp3')).size>0);
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 for(const p of assets)fs.copyFileSync(path.join(root,p),path.join(out,p));
 fs.cpSync(path.join(root,'audio'),path.join(out,'audio'),{recursive:true});
