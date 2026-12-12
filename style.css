@@ -1078,3 +1078,31 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
 
 /* Independent background-music controls; speech remains enabled when music is off. */
 .journeyHeadActions{display:flex;align-items:center;gap:6px;flex:none}.screenMusicToggle{width:44px;min-width:44px;height:44px;min-height:44px;padding:7px;display:grid;place-items:center;border-radius:50%;background:#fdf2d9;color:#234d37;border:1px solid #d3c19f;flex:none}.screenMusicToggle svg{width:23px;height:23px;pointer-events:none}[data-music-toggle][aria-pressed="true"] .musicOffSlash{display:none}[data-music-toggle][aria-pressed="false"]{opacity:.85}#gameScreen .gameTop{grid-template-columns:44px minmax(0,1fr) auto 44px}@media(max-width:420px){.gameBrand svg{display:none}.gameBrand strong{font-size:clamp(12px,3.7vw,16px)}.questionPill{padding:5px 6px}}@media(max-height:500px) and (orientation:landscape){#gameScreen .gameTop{grid-template-columns:36px minmax(0,1fr) auto 36px}.screenMusicToggle{width:36px;min-width:36px;height:36px;min-height:36px;padding:6px}}@media(prefers-color-scheme:dark){.screenMusicToggle{background:#22362e;border-color:#668373;color:#e4ecdf}}
+
+/* Calendar adventures — shared mini-game layout, with real calendar dates. */
+#gameScreen.storybookGame[data-active-mode="calendar"] #miniBoard{width:100%;height:100%;max-width:600px;min-height:0;padding:4px;box-sizing:border-box}
+.calendarPanel{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;justify-content:center;gap:5px;color:#344d40}
+.calendarHeading{text-align:center;font-size:clamp(15px,4vw,24px);text-transform:capitalize}
+.calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px;min-height:0;flex:1;max-height:390px}
+.calendarWeekday{font-size:clamp(10px,2.6vw,15px);text-align:center;align-self:center;overflow:hidden}
+#miniBoard .calendarDate{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0;padding:2px;border:1px solid #cdbb98;border-radius:7px;background:#fff8e9;color:#344d40;font-size:clamp(13px,3.5vw,23px);font-weight:700;line-height:1}
+#miniBoard .calendarToday{box-shadow:inset 0 0 0 2px #668b79;background:#dce9d5}
+#miniBoard .calendarEvent{background:#f5dfac}
+.calendarEventIcon{font-size:.65em;position:absolute;right:1px;bottom:1px}
+.calendarLegend{font-size:clamp(11px,3vw,15px);text-align:center;color:inherit}
+.calendarChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
+.calendarChoices[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#miniBoard .calendarChoices button,#options .calendarChoices button{min-height:44px;padding:5px 3px;font-size:clamp(13px,3.4vw,20px);overflow-wrap:anywhere}
+#miniBoard .calendarChoices .durationEmoji{font-size:clamp(28px,9vw,65px)}
+.calendarCue{padding:6px;border:1px solid #cdbb98;border-radius:12px;background:#fff8e9}
+#gameScreen.storybookGame #miniBoard .calendarScene{flex:1;min-height:0;width:100%;height:0;max-height:100%;object-fit:contain}
+#gameScreen[data-active-mode="calendar"] #options{display:block}
+#miniBoard .calendarDate.correct,#miniBoard .calendarChoices button.correct{background:#b9d8a7;color:#243b29;border-color:#658b61}
+#miniBoard .calendarDate.wrong,#miniBoard .calendarChoices button.wrong{background:#f0c6b9;color:#622b23;border-color:#ac6b57}
+@media(prefers-color-scheme:dark){
+ .calendarPanel{color:#edf3e9}
+ #miniBoard .calendarDate,.calendarCue{background:#34483d;color:#edf3e9;border-color:#78917b}
+ #miniBoard .calendarToday{background:#41634b;box-shadow:inset 0 0 0 2px #a5bd91}
+ #miniBoard .calendarEvent{background:#685735;color:#fff3d8}
+}
+@media(max-height:650px){.calendarPanel{gap:3px}.calendarGrid{gap:2px}.calendarCue{padding:3px}.calendarCue .durationEmoji{font-size:25px}}

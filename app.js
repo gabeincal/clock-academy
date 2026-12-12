@@ -76,7 +76,7 @@ function characterIcon(p){return characterBadge(p.character,Array.from(p.name.tr
 function renderCharacters(containerId,valueId,owner=null,selected=null){const box=$(containerId),value=$(valueId);box.replaceChildren();value.value=availableCharacter(selected,owner)?selected:'';for(const [id,emoji,label] of profileCharacters){const b=journeyButton('',()=>{value.value=id;for(const item of box.children)item.setAttribute('aria-pressed',String(item.dataset.character===id))},'characterChoice');b.append(characterBadge(id));b.dataset.character=id;b.disabled=!availableCharacter(id,owner);b.setAttribute('aria-pressed',String(value.value===id));b.setAttribute('aria-label',tr(label)+(b.disabled?' · '+tr('Already taken'):''));b.title=b.getAttribute('aria-label');box.append(b)}}
 
 function skillKey(m,l){return m+':'+l}
-function eligibleModes(p,l=p.currentLevel??gradeStart(p)){const core=p.group==='explorer'?journeyModes.filter(m=>m!=='digital'):journeyModes.slice();return [...core,'memory','quick','duration',...(l<3?['routine']:[]),...(['adventurer','grownup'].includes(p.group)?['elapsed','speed','food']:[])]}
+function eligibleModes(p,l=p.currentLevel??gradeStart(p)){const core=p.group==='explorer'?journeyModes.filter(m=>m!=='digital'):journeyModes.slice();return [...core,'memory','quick','duration','calendar',...(l<3?['routine']:[]),...(['adventurer','grownup'].includes(p.group)?['elapsed','speed','food']:[])]}
 function gradeStart(p){return ageGroups.find(g=>g[0]===p.group)?.[3]??0}
 function validLevel(n){return Number.isInteger(n)&&n>=0&&n<names.length}
 function ensureProgress(p){if(!validLevel(p.startLevel)){const old=p.missions?.[localDay()]?.tasks?.filter(t=>eligibleModes(p,t.level).includes(t.mode)&&validLevel(t.level)).map(t=>t.level)||[];p.startLevel=old.length?Math.min(...old):gradeStart(p)}if(!validLevel(p.currentLevel))p.currentLevel=p.startLevel;if(!Array.isArray(p.completedLevels))p.completedLevels=[];if(!p.missions)p.missions={};if(!p.skills)p.skills={};if(!p.days)p.days={};if(!p.mistakes)p.mistakes={};}
@@ -84,7 +84,7 @@ function mastered(p,m,l){return (p.skills[skillKey(m,l)]?.passes||[]).length>=2}
 function levelMastered(p,l){return (p.completedLevels||[]).includes(l)||eligibleModes(p,l).every(m=>mastered(p,m,l))}
 function questionsFor(l){return 10}
 function passCount(n){return Math.ceil(n*.8)}
-function mixedPlan(modes,n=10){const plan=[];while(plan.length<n){const bag=modes.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[0]===plan.at(-1))[bag[0],bag[1]]=[bag[1],bag[0]];plan.push(...bag)}return plan.slice(0,n)}
+function mixedPlan(modes,n=10){const plan=[];while(plan.length<n){const bag=modes.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[0]===plan.at(-1))[bag[0],bag[1]]=[bag[1],bag[0]];plan.push(...bag)}const selected=plan.slice(0,n);const required=['duration','calendar','routine'].filter(m=>modes.includes(m));for(const m of required){if(selected.includes(m))continue;const i=selected.findLastIndex(v=>!required.includes(v));if(i>=0)selected[i]=m}return selected}
 function makeMission(p,l,history=[]){return {schema:4,level:l,history,plan:mixedPlan(eligibleModes(p,l),questionsFor(l)),answers:[],tasks:[{mode:'mixed',level:l,done:false,correct:0,count:questionsFor(l)}]}}
 function missionComplete(m){return !!m?.tasks?.length&&m.tasks.every(t=>t.done)}
 function markMissionComplete(p,m){if(!missionComplete(m)||m.tasks[0].correct<passCount(m.tasks[0].count))return;if(!p.completedLevels.includes(m.level))p.completedLevels.push(m.level);p.currentLevel=Math.max(p.currentLevel,Math.min(names.length-1,m.level+1))}
@@ -96,7 +96,7 @@ function activeRunMission(p,run){if(!p||!run)return null;const m=p.missions[run.
 function replayMission(p,m){if(!missionComplete(m))return null;if(!m.replay||missionComplete(m.replay))m.replay=makeMission(p,m.level);return m.replay}
 function anotherGo(day=localDay()){const p=learner();if(!p)return;const m=missionFor(p,day),replay=replayMission(p,m);if(!replay)return;journeySave();startPractice(replay.level,{day,replay:true})}
 function certificateReady(p){return names.every((_,i)=>i<p.startLevel||levelMastered(p,i))}
-function recordJourneyAnswer(ok){const p=learner();if(!p)return;const day=dailyRun?.day||localDay(),entry=p.days[day]||(p.days[day]={answers:0,correct:0});entry.answers++;if(ok)entry.correct++;const k=skillKey(mode,level),list=p.mistakes[k]||(p.mistakes[k]=[]);if(!miniModes.includes(mode)){if(ok){p.mistakes[k]=list.filter(t=>t!==target)}else if(!list.includes(target)){list.push(target);if(list.length>30)list.shift()}}const m=activeRunMission(p,dailyRun);if(m&&addMissionAnswer(m,mode,ok)&&(mode==='duration'?(p.durationPractice=(p.durationPractice||0)+1,true):true)&&missionComplete(m)){markMissionComplete(p,m);for(const type of new Set(m.plan)){const a=m.answers.filter(x=>x.mode===type),n=a.filter(x=>x.ok).length,k=skillKey(type,m.level),s=p.skills[k]||(p.skills[k]={rounds:0,best:0,passes:[]});s.rounds++;s.best=Math.max(s.best,Math.round(n/a.length*10));if(n>=passCount(a.length)&&!s.passes.includes(day))s.passes.push(day)}}journeySave()}
+function recordJourneyAnswer(ok){const p=learner();if(!p)return;const day=dailyRun?.day||localDay(),entry=p.days[day]||(p.days[day]={answers:0,correct:0});entry.answers++;if(ok)entry.correct++;const k=skillKey(mode,level),list=p.mistakes[k]||(p.mistakes[k]=[]);if(!miniModes.includes(mode)){if(ok){p.mistakes[k]=list.filter(t=>t!==target)}else if(!list.includes(target)){list.push(target);if(list.length>30)list.shift()}}const m=activeRunMission(p,dailyRun);if(m&&addMissionAnswer(m,mode,ok)&&(mode==='duration'?(p.durationPractice=(p.durationPractice||0)+1,true):mode==='calendar'?(p.calendarPractice=p.calendarPractice||{},p.calendarPractice[level]=(p.calendarPractice[level]||0)+1,true):true)&&missionComplete(m)){markMissionComplete(p,m);for(const type of new Set(m.plan)){const a=m.answers.filter(x=>x.mode===type),n=a.filter(x=>x.ok).length,k=skillKey(type,m.level),s=p.skills[k]||(p.skills[k]={rounds:0,best:0,passes:[]});s.rounds++;s.best=Math.max(s.best,Math.round(n/a.length*10));if(n>=passCount(a.length)&&!s.passes.includes(day))s.passes.push(day)}}journeySave()}
 function chooseReviewTarget(previous){const p=learner(),list=p?.mistakes[skillKey(mode,level)]?.filter(t=>t!==previous&&t>=0&&t<(mode==='digital'?1440:720)&&t%steps[level]===0)||[];return list.length&&Math.random()<.4?pick(list):null}
 function recordJourneyRound(){/* Mixed mission progress is saved after every answer, including the last. */}
 function textNode(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
@@ -155,7 +155,7 @@ function initJourney(){initProfileViewport();migrateCharacters();for(const p of 
 
 
 /* Compact mini-games: one scored question each. No hard timeouts. */
-const miniModes=['memory','quick','routine','elapsed','speed','food','duration'];
+const miniModes=['memory','quick','routine','elapsed','speed','food','duration','calendar'];
 function gameShuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function memoryPairCount(l){return l>=3?4:3}
 function clockChoices(t,step,n=3){const pool=Array.from({length:720/step},(_,i)=>i*step).filter(v=>v!==t);const close=gameShuffle([t+step,t-step,t+60,t-60].map(v=>mod(v,720)).filter((v,i,a)=>v!==t&&a.indexOf(v)===i));return gameShuffle([t,...new Set([...close,...gameShuffle(pool)])].slice(0,n))}
@@ -200,7 +200,7 @@ function playQuestionInstructions(){
  if(document.hidden||portraitNoticeOpen())return;
  const question=currentInstruction;
  const clips=instructionPlan(question);
- const play=question.mode==='duration'&&(!DURATION_RECORDINGS_READY||!clips.length)?done=>playDurationNarration(question.text,done):done=>playInstructionClips(clips,done);
+ const play=(question.mode==='calendar'||question.mode==='duration'&&(!DURATION_RECORDINGS_READY||!clips.length))?done=>playDurationNarration(question.text,done):done=>playInstructionClips(clips,done);
  play(()=>{
   if(question!==currentInstruction||locked||finished||$('gameScreen').classList.contains('hidden'))return;
   if(document.hidden||portraitNoticeOpen())return;
@@ -324,7 +324,90 @@ function renderDurationChallenge(board){
  const p=durationStory(level),label=tr(p.label),start=fmt(p.start,false,true),length=elapsedDurationLabel(p.duration,true),body=tr('{event} starts at {start} and lasts {duration}. When does it end?',{event:label,start,duration:length});durationText('How long does it take?',body,{durationKind:'story',art:p.art,start:p.start,duration:p.duration});const panel=durationPanel(board),visual=document.createElement('div');visual.className='durationStory';visual.append(miniScene(p.art));const strip=document.createElement('div');strip.className='durationEquation';strip.append(durationCard('🕒',tr('Starts'),start),durationCard('＋',tr('Lasts'),length),durationCard('?',tr('Ends'),'?'));panel.append(visual,strip);const grid=document.createElement('div');grid.className='durationChoices durationEndChoices';p.choices.forEach(t=>grid.append(durationAnswerButton(fmt(t,false,true),t,p.finish,fmt(p.finish,false,true))));$('options').append(grid);
 }
 
+
+/* Calendar literacy shares the five existing clock levels. UTC dates represent fictional story dates, independent of device timezone. */
+function calendarStage(l,count){
+ const stages=[['season','relative'],['season','relative','weekday'],['weekday','month','date','relative'],['date','weekday-date','sleeps','month'],['weekday-date','sleeps','rollover','combined']];
+ const list=stages[l]||stages[0];return list[(Number.isSafeInteger(count)&&count>=0?count:0)%list.length];
+}
+function calendarPuzzle(l,count,lang='en',random=Math.random){
+ const es=lang==='es',L=(en,sp)=>es?sp:en,choose=a=>a[Math.floor(random()*a.length)],kind=calendarStage(l,count);
+ const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,0,4+i))));
+ const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(lang,{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,i,1))));
+ const seasons=[L('Spring','Primavera'),L('Summer','Verano'),L('Autumn','Otoño'),L('Winter','Invierno')],icons=['🌷','🏖️','🍂','⛄'];
+ const opt=(label,icon='')=>({label,icon});
+ const choice=(prompt,labels,correct,extra={})=>({kind,prompt,choices:labels,correct,...extra});
+ const offset=(n,m)=>(n%m+m)%m;
+ const date=(y,m,d)=>new Date(Date.UTC(y,m,d));
+ const full=d=>new Intl.DateTimeFormat(lang,{month:'long',day:'numeric',timeZone:'UTC'}).format(d);
+ const year=choose([2026,2027,2028,2029]),month=Math.floor(random()*12);
+ if(kind==='season'){
+  const i=Math.floor(random()*4),after=random()<.5,answer=after?(i+1)%4:i;
+  const clue=[L('In our story, flowers are blooming after winter. Which season is it?','En nuestro cuento, las flores brotan después del invierno. ¿Qué estación es?'),L('In our story, it is the warmest season. Which season is it?','En nuestro cuento, es la estación más cálida. ¿Qué estación es?'),L('In our story, it is the season after summer. Which season is it?','En nuestro cuento, es la estación después del verano. ¿Qué estación es?'),L('In our story, it is the coldest season. Which season is it?','En nuestro cuento, es la estación más fría. ¿Qué estación es?')];
+  return choice(after?L('Which season comes after '+seasons[i]+'?','¿Qué estación viene después de '+seasons[i]+'?'):clue[i],seasons.map((s,j)=>opt(s,icons[j])),answer,after?{cue:opt(seasons[i],icons[i])}:{});
+ }
+ if(kind==='relative'){
+  const i=Math.floor(random()*7),direction=choose([-1,1]),today=weekdays[i],labels=weekdays.map(x=>opt(x)),answer=offset(i+direction,7);
+  const ids=[answer,i,offset(i-direction,7)];
+  return choice(direction===1?L('Today is '+today+'. What day is tomorrow?','Hoy es '+today+'. ¿Qué día es mañana?'):L('Today is '+today+'. What day was yesterday?','Hoy es '+today+'. ¿Qué día fue ayer?'),ids.map(j=>labels[j]),0,{cue:opt(L('Today: ','Hoy: ')+today,'☀️')});
+ }
+ if(kind==='weekday'||kind==='month'){
+  const list=kind==='weekday'?weekdays:months,i=Math.floor(random()*list.length),direction=choose([-1,1]),correct=offset(i+direction,list.length);
+  const ids=[correct,i,offset(i-direction,list.length),offset(i+2*direction,list.length)];
+  return choice(direction===1?L('What comes after '+list[i]+'?','¿Qué viene después de '+list[i]+'?'):L('What comes before '+list[i]+'?','¿Qué viene antes de '+list[i]+'?'),ids.map(j=>opt(list[j])),0,{cue:opt(list[i],kind==='month'?'📅':'☀️')});
+ }
+ const events=[{name:L('Grandma’s visit','la visita de la abuela'),art:'flowers',icon:'🌷'},{name:L('the birthday party','la fiesta de cumpleaños'),art:'cake',icon:'🎂'},{name:L('the movie','la película'),art:'movie',icon:'🎬'},{name:L('the train trip','el viaje en tren'),art:'train',icon:'🚂'}],event=choose(events);
+ if(kind==='rollover'){
+  const last=date(year,month+1,0),n=choose([2,3,4,5]),start=date(year,month,last.getUTCDate()-1),end=date(year,month,start.getUTCDate()+n);
+  const ids=[0,1,2,3].map(k=>date(year,month,start.getUTCDate()+n+k-1));
+  return choice(L('Today is '+full(start)+'. '+event.name+' is in '+n+' days. What is the date?','Hoy es '+full(start)+'. Faltan '+n+' días para '+event.name+'. ¿Qué fecha será?'),ids.map(d=>opt(full(d))),1,{art:event.art,cue:opt(full(start),event.icon)});
+ }
+ if(kind==='combined'){
+  const d=date(year,month,choose([3,8,12,17,23,26])),h=choose([8,9,10,14,15,16]),m=choose([5,15,30,45]),delta=choose([30,45,60,90]),end=h*60+m+delta;
+  const time=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  const labels=[opt(full(d)+' · '+time(end)),opt(full(d)+' · '+time(end-15)),opt(full(date(year,month,d.getUTCDate()+1))+' · '+time(end)),opt(full(d)+' · '+time(end+15))];
+  return choice(L('On '+full(d)+', '+event.name+' starts at '+time(h*60+m)+' and lasts '+delta+' minutes. When does it end?','El '+full(d)+', '+event.name+' empieza a las '+time(h*60+m)+' y dura '+delta+' minutos. ¿Cuándo termina?'),labels,0,{art:event.art,cue:opt(full(d)+' · '+time(h*60+m),event.icon)});
+ }
+ const first=date(year,month,1),days=date(year,month+1,0).getUTCDate(),today=choose([3,8,12,16]),gap=choose([2,3,4,5,6]),target=today+gap;
+ const info={year,month,days,leading:(first.getUTCDay()+6)%7,today,dayHeaders:Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}).format(date(2026,0,5+i))),heading:new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(first)};
+ if(kind==='date')return {kind,prompt:L('Tap the '+target+' on the calendar for '+event.name+'.','Toca el día '+target+' en el calendario para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon};
+ if(kind==='weekday-date'){
+  const weekday=weekdays[date(year,month,target).getUTCDay()];
+  return {kind,prompt:L('Today is '+full(date(year,month,today))+'. Tap the next '+weekday+' for '+event.name+'.','Hoy es '+full(date(year,month,today))+'. Toca el próximo '+weekday+' para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon};
+ }
+ return choice(L('Today is '+full(date(year,month,today))+'. '+event.name+' is on the '+target+'. How many sleeps until then?','Hoy es '+full(date(year,month,today))+'. '+event.name+' es el día '+target+'. ¿Cuántas noches faltan?'),[gap,gap-1,gap+1,gap+2].map(n=>opt(String(n))),0,{calendar:info,eventDay:target,art:event.art,event:event.icon});
+}
+function renderCalendarChallenge(board){
+ const p=learner(),count=p?.calendarPractice?.[level]||0,q=calendarPuzzle(level,count,language);
+ miniBoardTitle('Calendar adventures',q.prompt);setInstruction({text:q.prompt});
+ const panel=document.createElement('div');panel.className='calendarPanel';board.append(panel);
+ if(q.calendar){
+  const c=q.calendar,heading=textNode('strong',c.heading,'calendarHeading'),grid=document.createElement('div');grid.className='calendarGrid';panel.append(heading,grid);
+  c.dayHeaders.forEach(x=>grid.append(textNode('span',x,'calendarWeekday')));
+  for(let i=0;i<c.leading;i++)grid.append(document.createElement('span'));
+  for(let d=1;d<=c.days;d++){
+   const b=q.choices?textNode('span',String(d),'calendarDate'):miniButton(String(d),null,btn=>{miniCorrection=String(q.correct);answer(d===q.correct,btn)});
+   b.classList.add('calendarDate');if(d===c.today){b.classList.add('calendarToday');b.setAttribute('aria-label',String(d)+' · '+tr('Today'))}
+   if(d===q.eventDay){b.classList.add('calendarEvent');b.append(textNode('span',q.event,'calendarEventIcon'))}
+   if(!q.choices)b.dataset.calendarCorrect=String(d===q.correct);grid.append(b);
+  }
+  panel.append(textNode('span','● '+tr('Today')+': '+c.today+(q.eventDay?' · '+q.event+' '+q.eventDay:''),'calendarLegend'));
+ }else{
+  if(q.art){const scene=miniScene(q.art);scene.classList.add('calendarScene');panel.append(scene)}
+  if(q.cue){const cue=durationCard(q.cue.icon,q.cue.label);cue.classList.add('calendarCue');panel.append(cue)}
+ }
+ if(q.choices){
+  const grid=document.createElement('div');grid.className='calendarChoices';grid.dataset.count=String(q.choices.length);
+  gameShuffle(q.choices.map((o,i)=>({...o,i}))).forEach(o=>{
+   const b=miniButton(o.label,null,btn=>{miniCorrection=q.choices[q.correct].label;answer(o.i===q.correct,btn)});
+   if(o.icon)b.replaceChildren(durationCard(o.icon,o.label));b.dataset.calendarCorrect=String(o.i===q.correct);grid.append(b);
+  });
+  if(q.calendar) $('options').append(grid);else panel.append(grid);
+ }
+}
+
 function renderMiniGame(){const board=$('miniBoard');board.replaceChildren();miniCorrection='';miniCorrectValue=null;miniElapsed=0;miniPaused=false;visibility('miniTimer',false);
+if(mode==='calendar'){renderCalendarChallenge(board);return}
 if(mode==='duration'){renderDurationChallenge(board);return}
 if(mode==='food'){renderFoodStand(board);return}
 if(mode==='speed'){renderSpeedRead();return}
@@ -333,7 +416,7 @@ if(mode==='memory'){const pairCount=memoryPairCount(level),times=clockChoices(ta
 if(mode==='routine'){const items=pick(routines).filter(x=>x.label!=='Wake up'),ordered=items.map(x=>x.label);miniBoardTitle('A day in order',tr('Tap the activities from morning to bedtime.'));const grid=document.createElement('div');grid.className='miniRoutine';const chosen=[];gameShuffle(items).forEach(item=>{const b=miniButton(tr(item.label),routineArt(item),btn=>{chosen.push(item.label);btn.disabled=true;btn.classList.add('matched');const n=document.createElement('strong');n.className='routineNumber';n.textContent=String(chosen.length);btn.append(n);if(chosen.length===items.length){miniCorrection=ordered.map(trLabel=>tr(trLabel)).join(' → ');answer(chosen.every((x,i)=>x===ordered[i]))}});const label=document.createElement('span');label.textContent=tr(item.label);b.append(label);grid.append(b)});board.append(grid);return}
 if(mode==='elapsed'){const advanced=steps[level]===1,puzzle=elapsedPuzzle(steps[level]);setInstruction({start:puzzle.start,finish:puzzle.finish});miniCorrectValue=puzzle.duration;miniBoardTitle('Time detective',advanced?tr('How much time passes between the two clocks?'):tr('How many minutes pass from {start} to {end}?',{start:fmt(puzzle.start,false,true),end:fmt(puzzle.finish,false,true)}));board.append(elapsedClockPair(puzzle,!advanced),miniScene('flowers'));const grid=document.createElement('div');grid.className='miniElapsed';puzzle.choices.forEach(n=>{const b=miniButton(elapsedDurationLabel(n,advanced),null,btn=>{miniCorrection=elapsedDurationLabel(puzzle.duration,advanced);answer(n===puzzle.duration,btn)});b.dataset.duration=n;grid.append(b)});$('options').append(grid)}
 }
-function finishMiniGame(ok){if(mode==='food'){$('miniBoard').querySelector('.foodRight')?.classList.remove('foodZoomed');}pauseMiniTimer();miniPaused=false;for(const b of [...$('miniBoard').querySelectorAll('button'),...$('options').querySelectorAll('button')]){b.disabled=true;if((mode==='quick'||mode==='speed')&&+b.dataset.time===target||mode==='elapsed'&&+b.dataset.duration===miniCorrectValue||mode==='duration'&&b.dataset.durationCorrect==='true')b.classList.add('correct')}if(!ok)$('feedback').textContent=tr('Good try!')+' '+miniCorrection}
+function finishMiniGame(ok){if(mode==='food'){$('miniBoard').querySelector('.foodRight')?.classList.remove('foodZoomed');}pauseMiniTimer();miniPaused=false;for(const b of [...$('miniBoard').querySelectorAll('button'),...$('options').querySelectorAll('button')]){b.disabled=true;if((mode==='quick'||mode==='speed')&&+b.dataset.time===target||mode==='elapsed'&&+b.dataset.duration===miniCorrectValue||mode==='duration'&&b.dataset.durationCorrect==='true'||mode==='calendar'&&b.dataset.calendarCorrect==='true')b.classList.add('correct')}if(!ok)$('feedback').textContent=tr('Good try!')+' '+miniCorrection}
 
 const APP_VERSION=document.getElementById('versionCheck').textContent.trim().slice(1);applyLocale();renderLanguageChoices();initJourney();document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if(b.dataset.lang===language)return;selectLanguage(b.dataset.lang);if(typeof announceWelcomeLanguage==='function')announceWelcomeLanguage(b.dataset.lang)});let checkingUpdate=false,availableVersion=null,noticeTimer=null;const versionParts=v=>v.split('.').map(Number);function newerVersion(v){const a=versionParts(v),b=versionParts(APP_VERSION);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false}function updateNotice(message,offer=false){clearTimeout(noticeTimer);$('updateMessage').textContent=message;visibility('installUpdate',offer);visibility('updateNotice',true);if(!offer)noticeTimer=setTimeout(()=>visibility('updateNotice',false),3500)}async function checkUpdate(manual=false){if(checkingUpdate)return;checkingUpdate=true;try{const url=new URL('version.json',location.href);url.searchParams.set('_check',Date.now().toString());let version;try{const response=await fetch(url.href,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);version=(await response.json()).version;if(!/^\d+(\.\d+)+$/.test(version))throw Error('Invalid version')}catch(e){const fallback=new URL('index.html',location.href);fallback.searchParams.set('_check',Date.now().toString());const response=await fetch(fallback.href,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);version=(await response.text()).match(/class="versionTag"[^>]*>v([0-9]+(?:\.[0-9]+)+)</)?.[1];if(!version)throw Error('Version missing')}if(newerVersion(version)){availableVersion=version;updateNotice('v'+version+tr(" available"),true)}else if(manual)updateNotice(tr("You are up to date"))}catch(e){if(manual)updateNotice(tr("Unable to check. Try again online."))}finally{checkingUpdate=false}}$('versionCheck').onclick=()=>checkUpdate(true);$('dismissUpdate').onclick=()=>visibility('updateNotice',false);$('installUpdate').onclick=()=>{if(!availableVersion)return;cancelAdvance();stopSpeech();const url=new URL('index.html',location.href);url.searchParams.set('v',availableVersion);url.searchParams.set('_reload',Date.now().toString());location.replace(url.href)};window.addEventListener('pageshow',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});window.addEventListener('online',()=>checkUpdate());setInterval(()=>{if(!document.hidden)checkUpdate()},60000);checkUpdate();
 

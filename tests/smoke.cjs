@@ -106,3 +106,15 @@ assert.equal(buttonFeedbackTest.handlers.click.opts,true);
 assert.ok(welcomeBridge.includes('case "snap", "tap":'));
 assert.ok(audio.includes("kind==='tap'?.13:.11"));
 console.log('Shared button click and haptic feedback verified');
+
+
+// Calendar missions use the same five-level rotation and valid Gregorian dates.
+const calendarLogic=vm.runInNewContext(app.slice(app.indexOf('function calendarStage('),app.indexOf('function renderCalendarChallenge('))+';({calendarStage,calendarPuzzle})');
+for(const group of ['explorer','scout','adventurer','grownup'])for(let l=0;l<5;l++)for(let i=0;i<100;i++){const plan=levelGames.makeMission({group,currentLevel:l},l).plan;assert.equal(plan.length,10);assert.ok(plan.includes('calendar')&&plan.includes('duration'));assert.ok(plan.every((m,j)=>!j||m!==plan[j-1]));}
+for(const lang of ['en','es'])for(let l=0;l<5;l++)for(let i=0;i<300;i++){
+ const q=calendarLogic.calendarPuzzle(l,i,lang);assert.ok(q.prompt);
+ if(q.choices){assert.ok(q.correct>=0&&q.correct<q.choices.length);assert.equal(new Set(q.choices.map(o=>o.label)).size,q.choices.length)}
+ if(q.calendar){const c=q.calendar;assert.equal(c.days,new Date(Date.UTC(c.year,c.month+1,0)).getUTCDate());assert.equal(c.leading,(new Date(Date.UTC(c.year,c.month,1)).getUTCDay()+6)%7);if(!q.choices)assert.ok(q.correct>=1&&q.correct<=c.days);if(q.kind==='weekday-date')assert.ok(q.correct>c.today&&q.correct-c.today<7);if(q.kind==='sleeps')assert.equal(Number(q.choices[q.correct].label),q.eventDay-c.today);}
+ if(l===0)assert.ok(['season','relative'].includes(q.kind));
+}
+console.log('Calendar progression, mission rotation and date arithmetic verified');
