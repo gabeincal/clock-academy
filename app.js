@@ -11,14 +11,14 @@ function closeRound(){ $('roundOverlay').close();$('levelConfetti').replaceChild
 $('roundContinue').onclick=()=>{const p=learner(),day=dailyRun?.day||localDay(),m=p?.missions[day];closeRound();if(m&&missionComplete(m)){showProfiles();return}if(p)continueMission(day)};
 $('roundNextLevel').onclick=()=>{const day=dailyRun?.day||localDay();closeRound();anotherGo(day)};
 $('action').onclick=()=>{if(finished)return;if(locked)advance();else answer(mod(shown,720)===target)};
-function adjust(n){if(setting()&&!locked){shown=mod(shown+n,720);draw()}}document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>adjust(+b.dataset.adjust));$('minusMinute').onclick=()=>adjust(-steps[level]);$('plusMinute').onclick=()=>adjust(steps[level]);function angle(e){let p=$('clock').createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform($('clock').getScreenCTM().inverse());return {a:mod(Math.atan2(p.x-180,180-p.y)*180/Math.PI,360),r:Math.hypot(p.x-180,p.y-180)}}function distance(a,b){return Math.abs(mod(a-b+180,360)-180)}function minuteDragValue(acc){return mod(Math.round(acc),720)}
+function adjust(n){if(setting()&&!locked){interruptQuestionInstructions();shown=mod(shown+n,720);draw()}}document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>adjust(+b.dataset.adjust));$('minusMinute').onclick=()=>adjust(-steps[level]);$('plusMinute').onclick=()=>adjust(steps[level]);function angle(e){let p=$('clock').createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform($('clock').getScreenCTM().inverse());return {a:mod(Math.atan2(p.x-180,180-p.y)*180/Math.PI,360),r:Math.hypot(p.x-180,p.y-180)}}function distance(a,b){return Math.abs(mod(a-b+180,360)-180)}function minuteDragValue(acc){return mod(Math.round(acc),720)}
 function snapMinuteValue(acc,step){return mod(Math.round(acc/step)*step,720)}
 function clockHapticMarker(value,hand,minuteStep=5){return Math.floor(value/(hand==='h'?60:minuteStep===1?1:5))}
 let lastClockHaptic=-Infinity;
 function clockHaptic(kind){const now=performance.now();if(kind==='tick'&&now-lastClockHaptic<30)return;if(kind==='prepare')prepareClockClick();else{lastClockHaptic=now;playClockClick(kind)}try{const native=window.Capacitor?.Plugins?.ClockHaptics;if(native?.pulse){Promise.resolve(native.pulse({kind})).catch(()=>{});return}if(kind!=='prepare'&&typeof navigator.vibrate==='function')navigator.vibrate(kind==='snap'?12:6)}catch(e){}}
 function updateClockDrag(e){if(!drag||locked||e.pointerId!==drag.pointerId)return;let a=angle(e).a,delta=mod(a-drag.last+180,360)-180;drag.last=a;drag.acc+=delta*(drag.hand==='h'?2:1/6);if(drag.hand==='h'){let start=drag.start%60;shown=mod(Math.round((drag.acc-start)/60)*60+start,720)}else shown=minuteDragValue(drag.acc);const marker=clockHapticMarker(shown,drag.hand,steps[level]);if(marker!==drag.marker){drag.marker=marker;drag.moved=true;clockHaptic('tick')}draw()}
 function finishClockDrag(e){if(!drag||e.pointerId!==drag.pointerId)return;if(e.type==='pointerup'&&!locked)updateClockDrag(e);if(drag.hand==='m'&&!locked){const before=shown;shown=snapMinuteValue(drag.acc,steps[level]);if(e.type==='pointerup'&&steps[level]>1&&(drag.moved||shown!==before))clockHaptic('snap');draw()}drag=null}
-$('clock').addEventListener('pointerdown',e=>{if(!setting()||locked||drag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;let p=angle(e);if(p.r<20)return;let h=distance(p.a,mod(shown/2,360)),m=distance(p.a,shown%60*6);drag={pointerId:e.pointerId,hand:steps[level]===60?'h':p.r>100?'m':h<=m+8?'h':'m',last:p.a,acc:shown,start:shown};drag.marker=clockHapticMarker(shown,drag.hand,steps[level]);drag.moved=false;clockHaptic('prepare');$('clock').setPointerCapture(e.pointerId);e.preventDefault()});
+$('clock').addEventListener('pointerdown',e=>{if(!setting()||locked||drag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;let p=angle(e);if(p.r<20)return;interruptQuestionInstructions();let h=distance(p.a,mod(shown/2,360)),m=distance(p.a,shown%60*6);drag={pointerId:e.pointerId,hand:steps[level]===60?'h':p.r>100?'m':h<=m+8?'h':'m',last:p.a,acc:shown,start:shown};drag.marker=clockHapticMarker(shown,drag.hand,steps[level]);drag.moved=false;clockHaptic('prepare');$('clock').setPointerCapture(e.pointerId);e.preventDefault()});
 $('clock').addEventListener('pointermove',updateClockDrag);for(const evt of ['pointerup','pointercancel','lostpointercapture'])$('clock').addEventListener(evt,finishClockDrag);
 /* Prevent mobile WebKit gesture zoom, but keep normal form interaction. */
 function preventGestureZoom(e){if(e.cancelable)e.preventDefault()}
@@ -202,6 +202,11 @@ function playQuestionInstructions(){
   if(timed)startMiniTimer();
  });
 }
+function interruptQuestionInstructions(){
+ if(!instructionPending||locked||finished||document.hidden||portraitNoticeOpen())return;
+ instructionPending=false;stopSpeech();
+ if(timedChallengeActive())startMiniTimer();
+}
 function resumeQuestionAudio(){
  if(document.hidden||portraitNoticeOpen()||locked||finished||$('gameScreen').classList.contains('hidden'))return;
  if(instructionPending)playQuestionInstructions();else if(miniPaused&&timedChallengeActive())startMiniTimer();
@@ -225,7 +230,7 @@ function startMiniTimer(){
  miniTimer=setInterval(paint,100);paint();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMiniTimer();else resumeQuestionAudio()});
-function miniButton(label,svg,fn){const b=document.createElement('button');b.type='button';if(svg)b.innerHTML=svg;else b.textContent=label;if(svg)b.setAttribute('aria-label',label);b.onclick=()=>{if(locked)return;if(timedChallengeActive()){if(miniPaused||portraitNoticeOpen()||document.hidden)return;if(miniSeconds()>=timedChallengeLimit(level)){expireTimedChallenge();return}}fn(b)};return b}
+function miniButton(label,svg,fn){const b=document.createElement('button');b.type='button';if(svg)b.innerHTML=svg;else b.textContent=label;if(svg)b.setAttribute('aria-label',label);b.onclick=()=>{if(locked||finished||portraitNoticeOpen()||document.hidden)return;interruptQuestionInstructions();if(locked)return;if(timedChallengeActive()){if(miniPaused)return;if(miniSeconds()>=timedChallengeLimit(level)){expireTimedChallenge();return}}fn(b)};return b}
 function miniBoardTitle(title,instruction){const screen=$('gameScreen');screen.classList.remove('questBackground');screen.classList.add('storybookGame');$('questScene').classList.add('hidden');$('questPainting').removeAttribute('src');$('questTitle').textContent=tr(title);$('questStory').textContent=instruction;$('questStrip').classList.add('miniQuest');$('prompt').textContent='';$('hint').textContent='';visibility('clock',false);visibility('legend',false);visibility('digital',false);visibility('replay',false);visibility('action',false);visibility('miniBoard',true)}
 function selectMemoryCard(card,index){card.dataset.pair=String(index);card.classList.add('selected')}
 function clearMemorySelection(card){if(!card)return;card.classList.remove('selected');if(!card.classList.contains('matched'))delete card.dataset.pair}
@@ -250,11 +255,11 @@ function renderFoodStand(board){
  function paint(){face.innerHTML=smallClock(shown);face.setAttribute('aria-valuenow',shown);face.setAttribute('aria-valuetext',fmt(shown));miniCorrection=fmt(target)}
  let held=null,last=0,acc=0;
  function deg(e){const r=face.getBoundingClientRect();return mod(Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)*180/Math.PI,360)}
- face.onpointerdown=e=>{if(locked||held!==null)return;const a=deg(e);const dist=(x,y)=>Math.abs(mod(x-y+180,360)-180);held={id:e.pointerId,hour:step===60||dist(a,shown/2)<dist(a,shown%60*6)};last=a;acc=shown;face.setPointerCapture(e.pointerId);e.preventDefault()};
+ face.onpointerdown=e=>{if(locked||held!==null)return;interruptQuestionInstructions();const a=deg(e);const dist=(x,y)=>Math.abs(mod(x-y+180,360)-180);held={id:e.pointerId,hour:step===60||dist(a,shown/2)<dist(a,shown%60*6)};last=a;acc=shown;face.setPointerCapture(e.pointerId);e.preventDefault()};
  // Accumulate angular motion in minutes, preserving hour rollover.
  face.onpointermove=e=>{if(locked||held?.id!==e.pointerId)return;const a=deg(e);acc+=(mod(a-last+180,360)-180)*(held.hour?2:1/6);last=a;shown=mod(Math.round(acc/step)*step,720);paint()};
  face.onpointerup=face.onpointercancel=()=>{held=null};face.onlostpointercapture=()=>{held=null};
- face.onkeydown=e=>{if(locked)return;const d={ArrowUp:step,ArrowRight:step,ArrowDown:-step,ArrowLeft:-step,PageUp:60,PageDown:-60}[e.key];if(d!==undefined){e.preventDefault();shown=mod(shown+d,720);paint()}};
+ face.onkeydown=e=>{if(locked)return;const d={ArrowUp:step,ArrowRight:step,ArrowDown:-step,ArrowLeft:-step,PageUp:60,PageDown:-60}[e.key];if(d!==undefined){e.preventDefault();interruptQuestionInstructions();shown=mod(shown+d,720);paint()}};
  zoom.onclick=()=>{if(locked)return;const open=right.classList.toggle('foodZoomed');zoom.setAttribute('aria-expanded',String(open));zoom.textContent=open?'⊖':'⊕'};
  right.append(face,zoom);pair.append(left,arrow,right);board.append(pair,miniScene('food-stand'));paint();visibility('action',true);setActionLabel('Check my time');
 }
