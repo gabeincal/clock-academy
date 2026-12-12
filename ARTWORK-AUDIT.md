@@ -30,7 +30,7 @@ These are separate from the high-resolution scene-* versions used for the story 
 
 | Asset | Current dimensions |
 |---|---|
-| quick-meadow.webp | 600 × 408 |
+| quick-meadow.webp | 600 × 408 → 1200 × 816 (completed v1.156) |
 | speed-meadow.webp | 720 × 372 |
 | food-stand.webp | 880 × 470 |
 | pirate.webp | 680 × 897 |
