@@ -69,12 +69,14 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "ClockWelcomeAudioPlugin"
     public let jsName = "ClockWelcomeAudio"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "setState", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "announceLanguage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopAnnouncement", returnType: CAPPluginReturnPromise)
     ]
 
     private var player: AVAudioPlayer?
     private var wanted = false
-    private var ducked = false
+    private var announcementPlayer: AVAudioPlayer?
     private var foreground = false
     private var observers: [NSObjectProtocol] = []
 
@@ -90,10 +92,14 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         observers.append(center.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: .main) { [weak self] _ in
             self?.foreground = false
             self?.player?.pause()
+            self?.announcementPlayer?.stop()
+            self?.announcementPlayer = nil
         })
         observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             self?.foreground = false
             self?.player?.pause()
+            self?.announcementPlayer?.stop()
+            self?.announcementPlayer = nil
         })
         observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             self?.foreground = true
@@ -117,7 +123,7 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             player = audio
         }
         guard let player = player else { return }
-        player.setVolume(ducked ? 0 : 0.86, fadeDuration: 0.035)
+        player.setVolume(0.86, fadeDuration: 0.035)
         if !player.isPlaying && !player.play() {
             throw NSError(domain: "ClockWelcomeAudio", code: 2, userInfo: [NSLocalizedDescriptionKey: "Welcome music playback could not start"])
         }
@@ -125,11 +131,9 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func setState(_ call: CAPPluginCall) {
         let play = call.getBool("play") ?? false
-        let duck = call.getBool("duck") ?? false
         DispatchQueue.main.async {
             self.observeLifecycle()
             self.wanted = play
-            self.ducked = duck
             do {
                 try self.applyState()
                 call.resolve()
@@ -139,7 +143,38 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func announceLanguage(_ call: CAPPluginCall) {
+        let lang = call.getString("lang") ?? ""
+        DispatchQueue.main.async {
+            self.observeLifecycle()
+            self.announcementPlayer?.stop()
+            self.announcementPlayer = nil
+            guard self.foreground, ["en", "es"].contains(lang) else { call.resolve(); return }
+            let name = lang == "es" ? "espanol" : "english"
+            do {
+                guard let url = Bundle.main.url(forResource: name, withExtension: "mp3", subdirectory: "public/audio/welcome") else {
+                    throw NSError(domain: "ClockWelcomeAudio", code: 3, userInfo: [NSLocalizedDescriptionKey: "Bundled language announcement not found"])
+                }
+                let audio = try AVAudioPlayer(contentsOf: url)
+                audio.volume = 1
+                audio.prepareToPlay()
+                self.announcementPlayer = audio
+                guard audio.play() else { throw NSError(domain: "ClockWelcomeAudio", code: 4, userInfo: [NSLocalizedDescriptionKey: "Language announcement could not start"]) }
+                call.resolve()
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    @objc func stopAnnouncement(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.announcementPlayer?.stop()
+            self.announcementPlayer = nil
+            call.resolve()
+        }
+    }
+
     deinit {
+        announcementPlayer?.stop()
         player?.stop()
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
     }

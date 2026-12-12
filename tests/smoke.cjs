@@ -17,7 +17,7 @@ const welcomeAudio=vm.runInNewContext(audio.slice(audio.indexOf('function welcom
 
 for(const level of [0,1,2,3,4]){const expected='time-limit-'+String(timedLimit(level)).padStart(3,'0');for(const mode of ['quick','speed']){const clips=narration.instructionPlan({mode,level,time:195});assert.equal(clips.at(-1),expected)}for(const mode of ['read','digital','elapsed']){const clips=narration.instructionPlan({mode,level,questId:'penguins',start:690,finish:735});assert.equal(clips.at(-1),'choose-answer')}for(const mode of ['set','listen','memory','routine','food']){const clips=narration.instructionPlan({mode,level,questId:'penguins',time:195,wait:15});assert.ok(!clips.includes('choose-answer'));assert.ok(!clips.some(c=>typeof c==='string'&&c.startsWith('time-limit-')))}}console.log('Answer guidance and timer narration agree with gameplay limits');
 
-const welcomeBridge=fs.readFileSync(root+'ios/App/App/SceneDelegate.swift','utf8');assert.ok(welcomeBridge.includes('registerPluginInstance(ClockWelcomeAudioPlugin())'));assert.ok(welcomeBridge.includes('numberOfLoops = -1'));assert.ok(welcomeBridge.includes('public/audio/welcome'));assert.ok(welcomeBridge.includes('UIScene.willDeactivateNotification'));assert.ok(audio.includes('setNativeWelcomeAudio(true,welcomeAnnouncement)'));assert.ok(audio.includes("['touchend','pointerup','click','keydown']"));console.log('Native welcome audio and browser activation fallback verified');
+const welcomeBridge=fs.readFileSync(root+'ios/App/App/SceneDelegate.swift','utf8');assert.ok(welcomeBridge.includes('registerPluginInstance(ClockWelcomeAudioPlugin())'));assert.ok(welcomeBridge.includes('numberOfLoops = -1'));assert.ok(welcomeBridge.includes('public/audio/welcome'));assert.ok(welcomeBridge.includes('UIScene.willDeactivateNotification'));assert.ok(audio.includes('setNativeWelcomeAudio(true)'));assert.ok(audio.includes("['touchend','pointerup','click','keydown']"));console.log('Native welcome audio and browser activation fallback verified');
 
 // First tap cancels narration and preserves elapsed time.
 const interaction=vm.runInNewContext("let level=4,instructionPending=true,locked=false,finished=false,miniPaused=true,stops=0,starts=0,clicks=0,elapsed=2;const document={hidden:false,createElement:()=>({})},portraitNoticeOpen=()=>false,timedChallengeActive=()=>true;const stopSpeech=()=>{stops++},startMiniTimer=()=>{starts++;miniPaused=false},miniSeconds=()=>elapsed,timedChallengeLimit=()=>10,expireTimedChallenge=()=>{locked=true};"+app.slice(app.indexOf('function interruptQuestionInstructions()'),app.indexOf('function resumeQuestionAudio()'))+app.slice(app.indexOf('function miniButton('),app.indexOf('function miniBoardTitle('))+";({tap:()=>miniButton('answer',null,()=>clicks++).onclick(),state:()=>({stops,starts,clicks,elapsed}),hide:()=>{document.hidden=true}})");
@@ -71,3 +71,20 @@ for(const kind of ['sort','timeline'])checkDurationClips({durationKind:kind});
 const durationStoryRows=vm.runInNewContext(app.slice(app.indexOf('const DURATION_STORIES='),app.indexOf('function durationStage('))+';DURATION_STORIES');
 for(const [,art,starts,durations] of durationStoryRows)for(const start of starts)for(const base of durations)for(const offset of [0,5,10,15])checkDurationClips({durationKind:'story',art,start,duration:base+offset});
 console.log('All duration recording combinations and release gate verified');
+
+// Language changes must not mute, pause or restart the welcome music.
+const welcomeMixSource=audio.slice(audio.indexOf('function nativeWelcomeAudio()'),audio.indexOf('function initWelcomeAudio()'));
+const makeWelcomeMix=new Function('useNative',`let welcomeVoiceToken=0,welcomeVoiceTimeout=null,welcomeSource=null,welcomeLoading=false,welcomeBuffer={},welcomeContext=null,welcomeGain=null,welcomeMusicEnabled=true;let starts=0,stops=0,confirmations=[],nativeStates=[],volumes=[];const welcomeVoice={pause(){},play(){confirmations.push(this.src);return Promise.resolve()}},clearTimeout=()=>{},setTimeout=()=>1,refreshWelcomeMusicButton=()=>{},welcomeVisible=()=>true,welcomeMusicWanted=(visible,enabled)=>visible&&enabled,welcomeAudioFile=name=>name;const native={setState:s=>{nativeStates.push(s);return Promise.resolve()},stopAnnouncement:()=>Promise.resolve(),announceLanguage:s=>{confirmations.push(s.lang);return Promise.resolve()}};class Context{constructor(){this.state='running';this.currentTime=0;this.destination={}}createGain(){return {gain:{value:0,cancelScheduledValues(){},setTargetAtTime(v){volumes.push(v)}},connect(){}}}createBufferSource(){return {connect(){},disconnect(){},start(){starts++},stop(){stops++}}}}const window={AudioContext:Context,Capacitor:useNative?{isNativePlatform:()=>true,isPluginAvailable:()=>true,Plugins:{ClockWelcomeAudio:native}}:null};`+welcomeMixSource+`;return {switch:announceWelcomeLanguage,sync:syncWelcomeAudio,muted:()=>{welcomeMusicEnabled=false;syncWelcomeAudio()},state:()=>({starts,stops,confirmations,nativeStates,volumes})}`);
+for(const native of [false,true]){
+ const mix=makeWelcomeMix(native);mix.sync();mix.switch('es');mix.switch('en');mix.switch('es');const state=mix.state();
+ assert.equal(state.confirmations.length,3);
+ assert.equal(state.stops,0);
+ if(native){assert.ok(state.nativeStates.length>=4);assert.ok(state.nativeStates.every(s=>s.play&&s.duck===false));assert.equal(state.starts,0);}
+ else {assert.equal(state.starts,1);assert.ok(state.volumes.every(v=>v===.86));}
+ mix.muted();const muted=mix.state();assert.ok(native?muted.nativeStates.at(-1).play===false:muted.stops===1);
+}
+assert.ok(welcomeBridge.includes('player.setVolume(0.86, fadeDuration: 0.035)'));
+assert.ok(welcomeBridge.includes('CAPPluginMethod(name: "announceLanguage"'));
+assert.ok(welcomeBridge.includes('private var announcementPlayer: AVAudioPlayer?'));
+assert.ok(!welcomeBridge.includes('ducked ? 0'));
+console.log('Language announcements leave the welcome music playing on web and native bridge');

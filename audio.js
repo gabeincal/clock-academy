@@ -45,7 +45,7 @@ function welcomeMusicWanted(visible,enabled){return visible&&enabled}
 let welcomeMusicEnabled=true;
 try{welcomeMusicEnabled=localStorage.getItem('clock-academy-welcome-music')!=='off'}catch(e){}
 let welcomeContext=null,welcomeGain=null,welcomeBuffer=null,welcomeLoading=false,welcomeSource=null;
-let welcomeAnnouncement=false,welcomeVoiceToken=0,welcomeVoiceTimeout=null;
+let welcomeVoiceToken=0,welcomeVoiceTimeout=null;
 const welcomeVoice=new Audio();welcomeVoice.preload='auto';
 function welcomeVisible(){return !document.hidden&&!portraitNoticeOpen()&&!$('welcome').classList.contains('hidden')}
 function refreshWelcomeMusicButton(){
@@ -57,9 +57,9 @@ function nativeWelcomeAudio(){
  if(!cap?.isNativePlatform?.()||!cap.isPluginAvailable?.('ClockWelcomeAudio'))return null;
  return cap.Plugins?.ClockWelcomeAudio||null
 }
-function setNativeWelcomeAudio(play,duck=false){
+function setNativeWelcomeAudio(play){
  const plugin=nativeWelcomeAudio();if(!plugin?.setState)return false;
- Promise.resolve(plugin.setState({play,duck})).catch(()=>{});
+ Promise.resolve(plugin.setState({play,duck:false})).catch(()=>{});
  return true
 }
 function stopWelcomeMusic(){
@@ -68,12 +68,13 @@ function stopWelcomeMusic(){
 }
 function stopWelcomeVoice(){
  welcomeVoiceToken++;clearTimeout(welcomeVoiceTimeout);welcomeVoice.onended=welcomeVoice.onerror=null;
- welcomeVoice.pause();try{welcomeVoice.currentTime=0}catch(e){}welcomeAnnouncement=false;
+ welcomeVoice.pause();try{welcomeVoice.currentTime=0}catch(e){}
+ const native=nativeWelcomeAudio();if(native?.stopAnnouncement)Promise.resolve(native.stopAnnouncement()).catch(()=>{});
 }
 function syncWelcomeAudio(tryResume=false){
  if(!welcomeVisible()){stopWelcomeVoice();stopWelcomeMusic();return}
  if(!welcomeMusicWanted(true,welcomeMusicEnabled)){stopWelcomeMusic();return}
- if(setNativeWelcomeAudio(true,welcomeAnnouncement)){if(welcomeSource){try{welcomeSource.stop()}catch(e){}welcomeSource.disconnect();welcomeSource=null}return}
+ if(setNativeWelcomeAudio(true)){if(welcomeSource){try{welcomeSource.stop()}catch(e){}welcomeSource.disconnect();welcomeSource=null}return}
  try{
   const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
   if(!welcomeContext||welcomeContext.state==='closed'){
@@ -88,15 +89,18 @@ function syncWelcomeAudio(tryResume=false){
    fetch(welcomeAudioFile('ambient')).then(r=>{if(!r.ok)throw Error('Music unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{welcomeBuffer=b;welcomeLoading=false;syncWelcomeAudio()}).catch(()=>{welcomeLoading=false});
   }
   if(!welcomeBuffer||ctx.state!=='running')return;
-  const volume=welcomeAnnouncement?0:.86,now=ctx.currentTime;
+  const volume=.86,now=ctx.currentTime;
   welcomeGain.gain.cancelScheduledValues(now);welcomeGain.gain.setTargetAtTime(volume,now,.035);
   if(!welcomeSource){welcomeSource=ctx.createBufferSource();welcomeSource.buffer=welcomeBuffer;welcomeSource.loop=true;welcomeSource.connect(welcomeGain);welcomeSource.start()}
  }catch(e){stopWelcomeMusic()}
 }
 function announceWelcomeLanguage(lang){
  if(!welcomeVisible()||!['en','es'].includes(lang))return;
- stopWelcomeVoice();welcomeAnnouncement=true;const token=welcomeVoiceToken;refreshWelcomeMusicButton();syncWelcomeAudio(true);
- const finish=()=>{if(token!==welcomeVoiceToken)return;stopWelcomeVoice();syncWelcomeAudio()};
+ stopWelcomeVoice();const token=welcomeVoiceToken;refreshWelcomeMusicButton();syncWelcomeAudio(true);
+ // Play the confirmation through the native mixer when available, without touching the music loop.
+ const native=nativeWelcomeAudio();
+ if(native?.announceLanguage){Promise.resolve(native.announceLanguage({lang})).catch(()=>{});return}
+ const finish=()=>{if(token!==welcomeVoiceToken)return;stopWelcomeVoice()};
  welcomeVoice.onended=welcomeVoice.onerror=finish;
  try{welcomeVoice.src=welcomeAudioFile(lang==='es'?'espanol':'english');welcomeVoice.volume=1;welcomeVoice.muted=false;welcomeVoiceTimeout=setTimeout(finish,6000);const p=welcomeVoice.play();if(p?.catch)p.catch(finish)}catch(e){finish()}
 }
