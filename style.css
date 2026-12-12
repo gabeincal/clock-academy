@@ -1025,3 +1025,14 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
 #welcomeMusicToggle[aria-pressed="true"] .musicOffSlash{display:none}
 #welcomeMusicToggle[aria-pressed="false"]{opacity:.85}
 @media(prefers-color-scheme:dark){#welcome .welcomeHero #welcomeMusicToggle{background:#22362e;border-color:#668373;color:#e4ecdf}}
+
+/* Preserve the submitted clock and offer a compact guided retry. */
+#clockRetrySkip.hidden{display:none!important}
+#gameScreen.storybookGame .gameFooter:has(#clockRetrySkip:not(.hidden)){gap:8px}
+#gameScreen.storybookGame .gameFooter:has(#clockRetrySkip:not(.hidden)) #action{width:auto;flex:1;min-width:0;font-size:clamp(15px,4vw,24px)}
+#gameScreen.storybookGame .gameFooter #clockRetrySkip{height:100%;min-height:0;flex:0 0 auto;padding:4px 14px;border-radius:24px;font-size:clamp(14px,3.5vw,19px);font-weight:700;background:#f3ead7;color:#344d40;border:2px solid #b7c8b4}
+#gameScreen.storybookGame:not(.hidden) .game #feedback.bad{height:auto;min-height:var(--feedback-row,24px);max-height:none;flex:0 0 auto;overflow:visible;line-height:1.2;padding:4px 6px;overflow-wrap:anywhere;color:#913e2c}
+@media(prefers-color-scheme:dark){
+ #gameScreen.storybookGame:not(.hidden) .game #feedback.bad{color:#ffbda9;background:#25332c}
+ #gameScreen.storybookGame .gameFooter #clockRetrySkip{background:#34453b;color:#edf3e9;border-color:#78917b}
+}
