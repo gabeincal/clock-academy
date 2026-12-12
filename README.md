@@ -1,4 +1,4 @@
-# Clock Academy
+# Kailuna Academy (formerly Clock Academy)
 
 A dependency-free clock learning PWA for iPhone, iPad and desktop. Four modes and five levels. Voice recordings are Kokoro af_heart MP3s, loaded only as needed.
 
@@ -43,3 +43,6 @@ Restore the original illustrated side borders and flower-lined garden path from 
 
 ### v1.89
 Automatically switch the welcome illustration and profile frame using prefers-color-scheme, including live changes to the device setting. The dark palette applies to profile cards, all dialogs, round feedback and gameplay controls. Both nighttime WebP assets are included in the offline/native manifest. The compact profile name row is explicitly reserved. Physical device visual confirmation remains outstanding.
+
+## Cloudflare migration (prepared, not yet deployed)
+See [CLOUDFLARE.md](CLOUDFLARE.md) for the free-tier Workers setup and dedicated web build. The current GitHub Pages deployment remains available pending verification; local web profiles are origin-specific.

@@ -1,11 +1,11 @@
-# Clock Academy — agent deployment and artwork handoff
+# Kailuna Academy — agent deployment and artwork handoff
 
 Read this file before performing artwork uploads, commits, or releases. The owner has explicitly asked that future sessions reuse the working Base64 transfer process instead of repeatedly asking them to upload or run commands.
 
 ## Repository and deployment
 
 - Repository: `gabeincal/clock-academy`; target branch: `main` for owner-approved direct releases.
-- Production web/PWA: GitHub Pages (see README.md). A successful GitHub commit is not proof that Pages has deployed; verify deployment separately when possible.
+- Production web/PWA: GitHub Pages until Cloudflare cutover is verified. Target: academy.kailuna.co, Worker kailuna-academy on Workers Free. See CLOUDFLARE.md. Cloudflare uses `node scripts/build-web.cjs`, never the native `npm run build`. Keep the old origin available for local profile migration. A successful GitHub commit is not proof that Pages has deployed; verify deployment separately when possible.
 - Native iOS: Capacitor 8, bundle ID `com.kailuna.clockacademy`; on Mac, `npm install`, then `npm run ios`. Native distribution is through the App Store, not the web service worker.
 - GitHub connector has demonstrated binary blob creation and write access to main. Use it rather than asking the owner to manually push, unless an actual attempt fails and no alternative works.
 
