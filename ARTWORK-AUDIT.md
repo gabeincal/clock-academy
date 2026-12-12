@@ -21,7 +21,7 @@ Bedtime is particularly small because its landscape image is fitted with object-
 | picnic.webp | 380 × 414 → 1024 × 1024 (completed v1.149) |
 | pancakes.webp | 386 × 414 → 1024 × 1024 (completed v1.151) |
 | pizza.webp | 400 × 414 → 1024 × 1024 (completed v1.152) |
-| soccer.webp | 474 × 460 |
+| soccer.webp | 474 × 460 → 1024 × 1024 (completed v1.153) |
 | bus.webp | 512 × 512 |
 
 These are separate from the high-resolution scene-* versions used for the story noticeboards. Repaint square activity-focused art, not copies of clock noticeboard paintings. Preserve filenames to avoid breaking the existing routines, elapsed-time scene and other mini-games.
