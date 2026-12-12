@@ -6,7 +6,7 @@ All 47 WebP files in STORYBOOK_ASSET_IDS were checked at commit 44f6b2d5defa89e8
 
 | Asset | Current dimensions | Usage | Proposed replacement |
 |---|---|---|---|
-| bedtime.webp | 99 × 57 | Day in order: Bedtime tile | 1024 × 1024, cozy bedroom, child tucked into bed, clear centered subject, no text/clock |
+| bedtime.webp | 99 × 57 | Day in order: Bedtime tile | Completed v1.141 — 1024 × 1024 square watercolor |
 | trophy.webp | 182 × 83 | Round completion modal | 1200 × 600, Montessori trophy illustration |
 | dashboard.webp | 321 × 143 | Daily mission artwork | 1400 × 620, preserve existing landscape composition |
 | celebrate.webp | 314 × 156 | Round completion modal | 1200 × 600, warm celebratory painting |
