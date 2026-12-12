@@ -11,11 +11,11 @@ function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2
 // Painted board rectangles are measured in source pixels and normalized here. The
 // inset leaves room for the live clock's rim/shadow, avoiding the painted frame and bolts.
 const QUEST_NOTICE_LAYOUTS={
- train:['Train departs','Sale el tren','paper',[439/587,284/439,130/587,128/439,168/587]],
- plane:['Takeoff','Despegue','metal',[440/587,242/440,124/587,165/440,194/587]],
- rocket:['Launch time','Hora del despegue','metal',[439/587,246/439,96/587,173/439,189/587]],
- bus:['Bus arrives','Llega el autobús','paper',[439/587,272/439,133/587,128/439,162/587],'scene-bus'],
- sail:['Set sail','Hora de zarpar','paper',[440/587,256/440,100/587,156/440,195/587]],
+ train:['Train departs','Sale el tren','paper',[1086/1448,.41,.09,.47,.36]],
+ plane:['Takeoff','Despegue','metal',[1086/1448,.40,.09,.49,.41]],
+ rocket:['Launch time','Hora del despegue','metal',[1086/1448,.42,.09,.49,.48]],
+ bus:['Bus arrives','Llega el autobús','paper',[1086/1448,.44,.08,.45,.37],'scene-bus'],
+ sail:['Set sail','Hora de zarpar','paper',[1086/1448,.44,.08,.46,.39]],
  balloon:['Balloon ride','Paseo en globo','paper',[439/587,255/439,132/587,160/439,178/587]],
  cookies:['Cookies ready','Galletas listas','chalk',[1101/1428,.50,.09,.44,.44]],
  pizza:['Pizza ready','Pizza lista','paper',[441/589,258/441,127/589,151/441,172/589],'scene-pizza'],
