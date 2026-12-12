@@ -1106,3 +1106,40 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
  #miniBoard .calendarEvent{background:#685735;color:#fff3d8}
 }
 @media(max-height:650px){.calendarPanel{gap:3px}.calendarGrid{gap:2px}.calendarCue{padding:3px}.calendarCue .durationEmoji{font-size:25px}}
+
+/* Food stand zoom keeps the story, original clock and replay button in view. */
+#miniBoard .foodFaceSpace{display:contents}
+#miniBoard .foodZoomContext[hidden]{display:none}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodRight.foodZoomed{
+ box-sizing:border-box;width:auto;height:auto;max-width:none;max-height:none;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 44px;
+ justify-items:center;align-items:center;gap:8px;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+#miniBoard .foodZoomContext{box-sizing:border-box;width:100%;max-width:650px;display:grid;grid-template-columns:clamp(78px,24vw,126px) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px;border-radius:16px;background:#f9f6ef;color:#344d40;border:1px solid #d6c8aa}
+#miniBoard .foodZoomReference{display:grid;justify-items:center;gap:3px;font-size:clamp(12px,3.4vw,17px)}
+#miniBoard .foodZoomStartClock{width:100%;aspect-ratio:1;min-width:0}
+#miniBoard .foodZoomContext .foodZoomStartClock svg{width:100%;height:100%;max-height:none;display:block}
+#miniBoard .foodZoomCopy{min-width:0;text-align:left;line-height:1.25;font-size:clamp(13px,3.7vw,20px);overflow-wrap:anywhere}
+#miniBoard .foodZoomCopy strong{display:block;margin-bottom:4px;font-size:1.08em}
+#miniBoard .foodZoomCopy p{margin:0}
+#miniBoard .foodZoomReplay{width:44px;height:44px;min-height:44px;padding:0;border:1px solid #b5c6ad;border-radius:50%;display:grid;place-items:center;background:#e3ecd9;color:#344d40;touch-action:manipulation}
+#miniBoard .foodZoomReplay svg{width:25px;height:25px;max-height:25px;pointer-events:none}
+#gameScreen:has(#instructionReplay.speaking) #miniBoard .foodZoomReplay{background:#668b79;color:#fffdf6}
+#miniBoard .foodZoomed .foodFaceSpace{display:grid;place-items:center;container-type:size;width:100%;height:100%;min-width:0;min-height:0}
+#gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodZoomed .foodFace{width:min(100cqw,100cqh,85vw);height:min(100cqw,100cqh,85vw);max-width:100%;max-height:100%;aspect-ratio:1}
+@media(prefers-color-scheme:dark){
+ #miniBoard .foodZoomContext{background:#34483d;color:#edf3e9;border-color:#78917b}
+ #miniBoard .foodZoomReplay{background:#394f42;color:#edf3e9;border-color:#78917b}
+ #gameScreen:has(#instructionReplay.speaking) #miniBoard .foodZoomReplay{background:#a4c5a4;color:#25332c}
+}
+@media(orientation:landscape) and (max-height:650px){
+ #gameScreen.storybookGame[data-active-mode="food"] #miniBoard .foodRight.foodZoomed{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) 44px;gap:6px}
+ #miniBoard .foodZoomed .foodZoomContext{grid-column:1;grid-row:1 / 3;grid-template-columns:minmax(0,1fr) 44px;max-width:340px;align-self:center;gap:6px}
+ #miniBoard .foodZoomed .foodZoomReference{grid-column:1 / 3;grid-row:1}
+ #miniBoard .foodZoomed .foodZoomStartClock{width:min(100px,27dvh)}
+ #miniBoard .foodZoomed .foodZoomCopy{grid-column:1;grid-row:2;font-size:clamp(12px,3.4dvh,17px)}
+ #miniBoard .foodZoomed .foodZoomReplay{grid-column:2;grid-row:2}
+ #miniBoard .foodZoomed .foodFaceSpace{grid-column:2;grid-row:1}
+ #miniBoard .foodZoomed .foodZoom{grid-column:2;grid-row:2}
+}

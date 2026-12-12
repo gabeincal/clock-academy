@@ -118,3 +118,25 @@ for(const lang of ['en','es'])for(let l=0;l<5;l++)for(let i=0;i<300;i++){
  if(l===0)assert.ok(['season','relative'].includes(q.kind));
 }
 console.log('Calendar progression, mission rotation and date arithmetic verified');
+
+/* Food stand zoom preserves the exact question and fixed starting clock. */
+{
+ class FoodNode {
+  constructor(){this.children=[];this.attrs={};this.hidden=false;this.className='';this.classList={contains:n=>this.className.split(' ').includes(n),toggle:(n,on)=>{const set=new Set(this.className.split(' ').filter(Boolean));if(on)set.add(n);else set.delete(n);this.className=[...set].join(' ');return on}}}
+  append(...nodes){this.children.push(...nodes)}
+  setAttribute(k,v){this.attrs[k]=String(v)}
+  removeAttribute(k){delete this.attrs[k]}
+  focus(){}
+  click(){this.onclick?.()}
+ }
+ const board=new FoodNode(),speaker=new FoodNode();speaker.innerHTML='<svg></svg>';let replays=0;speaker.onclick=()=>replays++;
+ const ctx={document:{createElement:()=>new FoodNode()},board,steps:[5],level:0,foodPuzzle:()=>({start:100,wait:20,finish:120}),tr:(s,o={})=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]),fmt:String,smallClock:t=>'<svg>'+t+'</svg>',setInstruction:()=>{},miniBoardTitle:(title,prompt)=>{ctx.prompt=prompt},$:()=>speaker,miniScene:()=>new FoodNode(),visibility:()=>{},setActionLabel:()=>{},locked:false,mod:(n,m)=>(n%m+m)%m,interruptQuestionInstructions:()=>{}};
+ vm.runInNewContext('let target,shown,miniCorrection;'+app.slice(app.indexOf('function renderFoodStand('),app.indexOf('/* Duration literacy:'))+';renderFoodStand(board)',ctx);
+ const pair=board.children[0],right=pair.children[2],[context,space,zoom]=right.children,[reference,copy,replay]=context.children,face=space.children[0];
+ assert.equal(context.hidden,true);assert.equal(copy.children[1].textContent,ctx.prompt);assert.equal(reference.children[1].innerHTML,'<svg>100</svg>');
+ zoom.click();assert.equal(context.hidden,false);assert.equal(zoom.attrs['aria-expanded'],'true');replay.click();assert.equal(replays,1);
+ face.onkeydown({key:'ArrowUp',preventDefault(){}});assert.equal(face.innerHTML,'<svg>105</svg>');assert.equal(reference.children[1].innerHTML,'<svg>100</svg>');
+ zoom.click();assert.equal(context.hidden,true);zoom.click();assert.equal(face.innerHTML,'<svg>105</svg>');assert.equal(reference.children[1].innerHTML,'<svg>100</svg>');
+ right.onkeydown({key:'Escape',preventDefault(){}});assert.equal(context.hidden,true);assert.equal(zoom.attrs['aria-expanded'],'false');
+ console.log('Food stand zoom context, replay and clock state verified');
+}
