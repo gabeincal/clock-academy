@@ -1,7 +1,13 @@
 let speechToken=0,audioTimer=null;const voiceAudio=new Audio();voiceAudio.preload='auto';function audioFile(t,lang='en'){const h=Math.floor(t/60)%12||12,m=t%60;return './audio/'+(lang==='es'?'es/':'')+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3'}function stopSpeech(){speechToken++;clearTimeout(audioTimer);voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}const b=$('instructionReplay');if(b){b.classList.remove('speaking');b.setAttribute('aria-pressed','false')}}function audioError(reason){$('audioStatus').textContent=tr("Audio could not play. Check your connection and media volume, then tap Hear the time.")+(reason?' ('+reason+')':'');visibility('audioStatus',true)}function instructionFile(id,lang='en'){return './audio/instructions/'+(lang==='es'?'es':'en')+'/'+id+'.mp3'}
+function instructionClipFile(clip,lang,contextual=false){
+ if(typeof clip!=='number')return instructionFile(clip,lang);
+ if(contextual&&lang==='es')return './'+CONTEXT_TIME_FILES[((clip%720)+720)%720];
+ return audioFile(clip,lang);
+}
 function playInstructionClips(clips,after){
  stopSpeech();const token=speechToken,lang=language,button=$('instructionReplay');
- const urls=clips.map(c=>new URL(typeof c==='number'?audioFile(c,lang):instructionFile(c,lang),location.href).href);
+ const contextual=clips.at(-1)==='set-this-time';
+ const urls=clips.map(c=>new URL(instructionClipFile(c,lang,contextual),location.href).href);
  let i=0,done=false;
  button.classList.add('speaking');button.setAttribute('aria-pressed','true');visibility('audioStatus',false);
  function finish(error){

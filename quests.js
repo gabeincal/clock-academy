@@ -5,7 +5,7 @@ const QUEST_HOURS={"train":[0,24],"plane":[0,24],"rocket":[0,24],"bus":[7,9],"sa
 function questTargets(id,step,digital){const [start,end]=QUEST_HOURS[id]||[0,24];const values=new Set();for(let t=0;t<1440;t+=step){const h=t/60;if(start<end?h>=start&&h<end:h>=start||h<end)values.add(digital?t:t%720)}return [...values]}
 let questBag=[],lastQuest=null;
 function nextQuest(){if(!questBag.length){questBag=TIME_QUESTS.slice();for(let i=questBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questBag[i],questBag[j]]=[questBag[j],questBag[i]]}if(questBag.at(-1)[0]===lastQuest)[questBag[0],questBag[questBag.length-1]]=[questBag.at(-1),questBag[0]]}const q=questBag.pop();lastQuest=q[0];return q}
-function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2:1];const statement=q[es?4:3];const question=q[es?6:5];return {title,text:gameMode==='set'?statement+(es?' a las ':' at ')+time+'.':gameMode==='listen'?statement+(es?'. Escucha y ajusta el reloj.':'. Listen and set the clock.'):question}}
+function questText(q,lang,gameMode,time){const es=lang==='es';const title=q[es?2:1];const statement=q[es?4:3];const question=q[es?6:5];return {title,text:gameMode==='set'?statement+(es?(time.startsWith('1:')?' a la ':' a las '):' at ')+time+'.':gameMode==='listen'?statement+(es?'. Escucha y ajusta el reloj.':'. Listen and set the clock.'):question}}
 // A scene owns its clock placement. The painted noticeboards use their actual
 // source-image aspect ratios. Every quest has a painted board.
 // Painted board rectangles are measured in source pixels and normalized here. The

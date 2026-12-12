@@ -8,6 +8,8 @@ for(const lang of ['en','es'])for(const name of ['round-complete','mission-compl
 for(const lang of ['en','es'])for(let i=1;i<=20;i++)assert.ok(fs.statSync(path.join(root,'audio/feedback',lang,'fun-'+String(i).padStart(2,'0')+'.mp3')).size>0);
 const instructionIds=require('node:vm').runInNewContext(read('instruction-assets.js')+';INSTRUCTION_IDS');
 for(const lang of ['en','es'])for(const id of instructionIds)assert.ok(fs.statSync(path.join(root,'audio/instructions',lang,id+'.mp3')).size>0);
+const contextFiles=require('node:vm').runInNewContext(read('instruction-assets.js')+';CONTEXT_TIME_FILES');
+for(const file of contextFiles)assert.ok(fs.statSync(path.join(root,file)).size>0,file);
 for(const name of ['ambient','english','espanol'])assert.ok(fs.statSync(path.join(root,'audio/welcome',name+'.mp3')).size>0);
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 for(const p of assets)fs.copyFileSync(path.join(root,p),path.join(out,p));
@@ -20,4 +22,4 @@ new Function(app);fs.writeFileSync(path.join(out,'app.js'),app);
 let html=read('index.html').replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>/g,'').replace(/<div id="updateNotice"[\s\S]*?<\/div>/,'');assert.ok(!html.includes('id="updateNotice"'));assert.ok(html.includes('</head>'),'Native touch style insertion anchor missing');
 html=html.replace('</head>','<style>html,body{touch-action:manipulation}</style>\n</head>');
 fs.writeFileSync(path.join(out,'index.html'),html);
-console.log('Native bundle '+version+': 1440 time recordings and 232 instruction recordings; website updater and service worker removed.');
+console.log('Native bundle '+version+': 1440 standalone time recordings, 720 contextual Spanish recordings and 294 instruction recordings; website updater and service worker removed.');
