@@ -16,6 +16,7 @@ function instructionPlan({mode,questId,time,variant=0,level=0,wait,start,finish,
   case 'memory':case 'routine':return [mode];
   case 'speed':return ['speed','choose-answer',deadline];
   case 'food':return ['food-'+String(wait).padStart(3,'0')];
+  case 'calendar':return CALENDAR_RECORDINGS_READY?calendarNarrationPlan(details):[];
   case 'duration':return DURATION_RECORDINGS_READY?durationNarrationPlan({start,...details}):[];
   case 'elapsed':return level===4?['elapsed-advanced','choose-answer']:['elapsed-intro','elapsed-start',clock(start),period(start),'elapsed-end',clock(finish),period(finish),'choose-answer'];
   default:return [];
@@ -287,3 +288,663 @@ function durationNarrationPlan({durationKind,estimateIndex,art,start,duration}){
  if(durationKind==='story')return ['duration-start-'+art+'-'+pad(start,4),'duration-lasts-'+pad(duration,3)];
  return [];
 }
+
+// Calendar audio is enabled only when all bilingual recordings have been generated.
+const CALENDAR_RECORDINGS_READY=false;
+const CALENDAR_NARRATION_TEXT={
+ "calendar-season-clue-0": {
+  "en": "In our story, flowers are blooming after winter. Which season is it?",
+  "es": "En nuestro cuento, las flores brotan después del invierno. ¿Qué estación es?"
+ },
+ "calendar-season-after-0": {
+  "en": "Which season comes after Spring?",
+  "es": "¿Qué estación viene después de primavera?"
+ },
+ "calendar-season-clue-1": {
+  "en": "In our story, it is the warmest season. Which season is it?",
+  "es": "En nuestro cuento, es la estación más cálida. ¿Qué estación es?"
+ },
+ "calendar-season-after-1": {
+  "en": "Which season comes after Summer?",
+  "es": "¿Qué estación viene después de verano?"
+ },
+ "calendar-season-clue-2": {
+  "en": "In our story, it is the season after summer. Which season is it?",
+  "es": "En nuestro cuento, es la estación después del verano. ¿Qué estación es?"
+ },
+ "calendar-season-after-2": {
+  "en": "Which season comes after Autumn?",
+  "es": "¿Qué estación viene después de otoño?"
+ },
+ "calendar-season-clue-3": {
+  "en": "In our story, it is the coldest season. Which season is it?",
+  "es": "En nuestro cuento, es la estación más fría. ¿Qué estación es?"
+ },
+ "calendar-season-after-3": {
+  "en": "Which season comes after Winter?",
+  "es": "¿Qué estación viene después de invierno?"
+ },
+ "calendar-relative-next-0": {
+  "en": "Today is Sunday. What day is tomorrow?",
+  "es": "Hoy es domingo. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-0": {
+  "en": "Today is Sunday. What day was yesterday?",
+  "es": "Hoy es domingo. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-1": {
+  "en": "Today is Monday. What day is tomorrow?",
+  "es": "Hoy es lunes. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-1": {
+  "en": "Today is Monday. What day was yesterday?",
+  "es": "Hoy es lunes. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-2": {
+  "en": "Today is Tuesday. What day is tomorrow?",
+  "es": "Hoy es martes. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-2": {
+  "en": "Today is Tuesday. What day was yesterday?",
+  "es": "Hoy es martes. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-3": {
+  "en": "Today is Wednesday. What day is tomorrow?",
+  "es": "Hoy es miércoles. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-3": {
+  "en": "Today is Wednesday. What day was yesterday?",
+  "es": "Hoy es miércoles. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-4": {
+  "en": "Today is Thursday. What day is tomorrow?",
+  "es": "Hoy es jueves. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-4": {
+  "en": "Today is Thursday. What day was yesterday?",
+  "es": "Hoy es jueves. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-5": {
+  "en": "Today is Friday. What day is tomorrow?",
+  "es": "Hoy es viernes. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-5": {
+  "en": "Today is Friday. What day was yesterday?",
+  "es": "Hoy es viernes. ¿Qué día fue ayer?"
+ },
+ "calendar-relative-next-6": {
+  "en": "Today is Saturday. What day is tomorrow?",
+  "es": "Hoy es sábado. ¿Qué día es mañana?"
+ },
+ "calendar-relative-prev-6": {
+  "en": "Today is Saturday. What day was yesterday?",
+  "es": "Hoy es sábado. ¿Qué día fue ayer?"
+ },
+ "calendar-weekday-next-0": {
+  "en": "What comes after Sunday?",
+  "es": "¿Qué viene después de domingo?"
+ },
+ "calendar-weekday-prev-0": {
+  "en": "What comes before Sunday?",
+  "es": "¿Qué viene antes de domingo?"
+ },
+ "calendar-weekday-next-1": {
+  "en": "What comes after Monday?",
+  "es": "¿Qué viene después de lunes?"
+ },
+ "calendar-weekday-prev-1": {
+  "en": "What comes before Monday?",
+  "es": "¿Qué viene antes de lunes?"
+ },
+ "calendar-weekday-next-2": {
+  "en": "What comes after Tuesday?",
+  "es": "¿Qué viene después de martes?"
+ },
+ "calendar-weekday-prev-2": {
+  "en": "What comes before Tuesday?",
+  "es": "¿Qué viene antes de martes?"
+ },
+ "calendar-weekday-next-3": {
+  "en": "What comes after Wednesday?",
+  "es": "¿Qué viene después de miércoles?"
+ },
+ "calendar-weekday-prev-3": {
+  "en": "What comes before Wednesday?",
+  "es": "¿Qué viene antes de miércoles?"
+ },
+ "calendar-weekday-next-4": {
+  "en": "What comes after Thursday?",
+  "es": "¿Qué viene después de jueves?"
+ },
+ "calendar-weekday-prev-4": {
+  "en": "What comes before Thursday?",
+  "es": "¿Qué viene antes de jueves?"
+ },
+ "calendar-weekday-next-5": {
+  "en": "What comes after Friday?",
+  "es": "¿Qué viene después de viernes?"
+ },
+ "calendar-weekday-prev-5": {
+  "en": "What comes before Friday?",
+  "es": "¿Qué viene antes de viernes?"
+ },
+ "calendar-weekday-next-6": {
+  "en": "What comes after Saturday?",
+  "es": "¿Qué viene después de sábado?"
+ },
+ "calendar-weekday-prev-6": {
+  "en": "What comes before Saturday?",
+  "es": "¿Qué viene antes de sábado?"
+ },
+ "calendar-month-next-0": {
+  "en": "What comes after January?",
+  "es": "¿Qué viene después de enero?"
+ },
+ "calendar-month-prev-0": {
+  "en": "What comes before January?",
+  "es": "¿Qué viene antes de enero?"
+ },
+ "calendar-month-next-1": {
+  "en": "What comes after February?",
+  "es": "¿Qué viene después de febrero?"
+ },
+ "calendar-month-prev-1": {
+  "en": "What comes before February?",
+  "es": "¿Qué viene antes de febrero?"
+ },
+ "calendar-month-next-2": {
+  "en": "What comes after March?",
+  "es": "¿Qué viene después de marzo?"
+ },
+ "calendar-month-prev-2": {
+  "en": "What comes before March?",
+  "es": "¿Qué viene antes de marzo?"
+ },
+ "calendar-month-next-3": {
+  "en": "What comes after April?",
+  "es": "¿Qué viene después de abril?"
+ },
+ "calendar-month-prev-3": {
+  "en": "What comes before April?",
+  "es": "¿Qué viene antes de abril?"
+ },
+ "calendar-month-next-4": {
+  "en": "What comes after May?",
+  "es": "¿Qué viene después de mayo?"
+ },
+ "calendar-month-prev-4": {
+  "en": "What comes before May?",
+  "es": "¿Qué viene antes de mayo?"
+ },
+ "calendar-month-next-5": {
+  "en": "What comes after June?",
+  "es": "¿Qué viene después de junio?"
+ },
+ "calendar-month-prev-5": {
+  "en": "What comes before June?",
+  "es": "¿Qué viene antes de junio?"
+ },
+ "calendar-month-next-6": {
+  "en": "What comes after July?",
+  "es": "¿Qué viene después de julio?"
+ },
+ "calendar-month-prev-6": {
+  "en": "What comes before July?",
+  "es": "¿Qué viene antes de julio?"
+ },
+ "calendar-month-next-7": {
+  "en": "What comes after August?",
+  "es": "¿Qué viene después de agosto?"
+ },
+ "calendar-month-prev-7": {
+  "en": "What comes before August?",
+  "es": "¿Qué viene antes de agosto?"
+ },
+ "calendar-month-next-8": {
+  "en": "What comes after September?",
+  "es": "¿Qué viene después de septiembre?"
+ },
+ "calendar-month-prev-8": {
+  "en": "What comes before September?",
+  "es": "¿Qué viene antes de septiembre?"
+ },
+ "calendar-month-next-9": {
+  "en": "What comes after October?",
+  "es": "¿Qué viene después de octubre?"
+ },
+ "calendar-month-prev-9": {
+  "en": "What comes before October?",
+  "es": "¿Qué viene antes de octubre?"
+ },
+ "calendar-month-next-10": {
+  "en": "What comes after November?",
+  "es": "¿Qué viene después de noviembre?"
+ },
+ "calendar-month-prev-10": {
+  "en": "What comes before November?",
+  "es": "¿Qué viene antes de noviembre?"
+ },
+ "calendar-month-next-11": {
+  "en": "What comes after December?",
+  "es": "¿Qué viene después de diciembre?"
+ },
+ "calendar-month-prev-11": {
+  "en": "What comes before December?",
+  "es": "¿Qué viene antes de diciembre?"
+ },
+ "calendar-event-flowers": {
+  "en": "Grandma’s visit.",
+  "es": "La visita de la abuela."
+ },
+ "calendar-event-on-flowers": {
+  "en": "Grandma’s visit is on day",
+  "es": "La visita de la abuela es el día"
+ },
+ "calendar-event-in-flowers": {
+  "en": "Grandma’s visit is in",
+  "es": "La visita de la abuela será dentro de"
+ },
+ "calendar-event-start-flowers": {
+  "en": "Grandma’s visit starts at",
+  "es": "La visita de la abuela empieza a las"
+ },
+ "calendar-event-cake": {
+  "en": "The birthday party.",
+  "es": "La fiesta de cumpleaños."
+ },
+ "calendar-event-on-cake": {
+  "en": "The birthday party is on day",
+  "es": "La fiesta de cumpleaños es el día"
+ },
+ "calendar-event-in-cake": {
+  "en": "The birthday party is in",
+  "es": "La fiesta de cumpleaños será dentro de"
+ },
+ "calendar-event-start-cake": {
+  "en": "The birthday party starts at",
+  "es": "La fiesta de cumpleaños empieza a las"
+ },
+ "calendar-event-movie": {
+  "en": "The movie.",
+  "es": "La película."
+ },
+ "calendar-event-on-movie": {
+  "en": "The movie is on day",
+  "es": "La película es el día"
+ },
+ "calendar-event-in-movie": {
+  "en": "The movie is in",
+  "es": "La película será dentro de"
+ },
+ "calendar-event-start-movie": {
+  "en": "The movie starts at",
+  "es": "La película empieza a las"
+ },
+ "calendar-event-train": {
+  "en": "The train trip.",
+  "es": "El viaje en tren."
+ },
+ "calendar-event-on-train": {
+  "en": "The train trip is on day",
+  "es": "El viaje en tren es el día"
+ },
+ "calendar-event-in-train": {
+  "en": "The train trip is in",
+  "es": "El viaje en tren será dentro de"
+ },
+ "calendar-event-start-train": {
+  "en": "The train trip starts at",
+  "es": "El viaje en tren empieza a las"
+ },
+ "calendar-tap-day": {
+  "en": "Tap day",
+  "es": "Toca el día"
+ },
+ "calendar-on-calendar": {
+  "en": "on the calendar.",
+  "es": "en el calendario."
+ },
+ "calendar-today": {
+  "en": "Today is",
+  "es": "Hoy es"
+ },
+ "calendar-on-date": {
+  "en": "On",
+  "es": "El"
+ },
+ "calendar-of": {
+  "en": "of",
+  "es": "de"
+ },
+ "calendar-sleeps": {
+  "en": "How many sleeps until then?",
+  "es": "¿Cuántas noches faltan?"
+ },
+ "calendar-which-date": {
+  "en": "What is the date?",
+  "es": "¿Qué fecha será?"
+ },
+ "calendar-days": {
+  "en": "days.",
+  "es": "días."
+ },
+ "calendar-tap-next-0": {
+  "en": "Tap the next Sunday on the calendar.",
+  "es": "Toca el próximo domingo en el calendario."
+ },
+ "calendar-tap-next-1": {
+  "en": "Tap the next Monday on the calendar.",
+  "es": "Toca el próximo lunes en el calendario."
+ },
+ "calendar-tap-next-2": {
+  "en": "Tap the next Tuesday on the calendar.",
+  "es": "Toca el próximo martes en el calendario."
+ },
+ "calendar-tap-next-3": {
+  "en": "Tap the next Wednesday on the calendar.",
+  "es": "Toca el próximo miércoles en el calendario."
+ },
+ "calendar-tap-next-4": {
+  "en": "Tap the next Thursday on the calendar.",
+  "es": "Toca el próximo jueves en el calendario."
+ },
+ "calendar-tap-next-5": {
+  "en": "Tap the next Friday on the calendar.",
+  "es": "Toca el próximo viernes en el calendario."
+ },
+ "calendar-tap-next-6": {
+  "en": "Tap the next Saturday on the calendar.",
+  "es": "Toca el próximo sábado en el calendario."
+ },
+ "calendar-month-name-0": {
+  "en": "January",
+  "es": "enero"
+ },
+ "calendar-month-name-1": {
+  "en": "February",
+  "es": "febrero"
+ },
+ "calendar-month-name-2": {
+  "en": "March",
+  "es": "marzo"
+ },
+ "calendar-month-name-3": {
+  "en": "April",
+  "es": "abril"
+ },
+ "calendar-month-name-4": {
+  "en": "May",
+  "es": "mayo"
+ },
+ "calendar-month-name-5": {
+  "en": "June",
+  "es": "junio"
+ },
+ "calendar-month-name-6": {
+  "en": "July",
+  "es": "julio"
+ },
+ "calendar-month-name-7": {
+  "en": "August",
+  "es": "agosto"
+ },
+ "calendar-month-name-8": {
+  "en": "September",
+  "es": "septiembre"
+ },
+ "calendar-month-name-9": {
+  "en": "October",
+  "es": "octubre"
+ },
+ "calendar-month-name-10": {
+  "en": "November",
+  "es": "noviembre"
+ },
+ "calendar-month-name-11": {
+  "en": "December",
+  "es": "diciembre"
+ },
+ "calendar-date-day-3": {
+  "en": "third",
+  "es": "tres"
+ },
+ "calendar-date-day-8": {
+  "en": "eighth",
+  "es": "ocho"
+ },
+ "calendar-date-day-12": {
+  "en": "twelfth",
+  "es": "doce"
+ },
+ "calendar-date-day-16": {
+  "en": "sixteenth",
+  "es": "dieciséis"
+ },
+ "calendar-date-day-17": {
+  "en": "seventeenth",
+  "es": "diecisiete"
+ },
+ "calendar-date-day-23": {
+  "en": "twenty-third",
+  "es": "veintitrés"
+ },
+ "calendar-date-day-26": {
+  "en": "twenty-sixth",
+  "es": "veintiséis"
+ },
+ "calendar-date-day-27": {
+  "en": "twenty-seventh",
+  "es": "veintisiete"
+ },
+ "calendar-date-day-28": {
+  "en": "twenty-eighth",
+  "es": "veintiocho"
+ },
+ "calendar-date-day-29": {
+  "en": "twenty-ninth",
+  "es": "veintinueve"
+ },
+ "calendar-date-day-30": {
+  "en": "thirtieth",
+  "es": "treinta"
+ },
+ "calendar-number-2": {
+  "en": "two",
+  "es": "dos"
+ },
+ "calendar-number-3": {
+  "en": "three",
+  "es": "tres"
+ },
+ "calendar-number-4": {
+  "en": "four",
+  "es": "cuatro"
+ },
+ "calendar-number-5": {
+  "en": "five",
+  "es": "cinco"
+ },
+ "calendar-number-6": {
+  "en": "six",
+  "es": "seis"
+ },
+ "calendar-number-7": {
+  "en": "seven",
+  "es": "siete"
+ },
+ "calendar-number-8": {
+  "en": "eight",
+  "es": "ocho"
+ },
+ "calendar-number-9": {
+  "en": "nine",
+  "es": "nueve"
+ },
+ "calendar-number-10": {
+  "en": "ten",
+  "es": "diez"
+ },
+ "calendar-number-11": {
+  "en": "eleven",
+  "es": "once"
+ },
+ "calendar-number-12": {
+  "en": "twelve",
+  "es": "doce"
+ },
+ "calendar-number-13": {
+  "en": "thirteen",
+  "es": "trece"
+ },
+ "calendar-number-14": {
+  "en": "fourteen",
+  "es": "catorce"
+ },
+ "calendar-number-15": {
+  "en": "fifteen",
+  "es": "quince"
+ },
+ "calendar-number-16": {
+  "en": "sixteen",
+  "es": "dieciséis"
+ },
+ "calendar-number-17": {
+  "en": "seventeen",
+  "es": "diecisiete"
+ },
+ "calendar-number-18": {
+  "en": "eighteen",
+  "es": "dieciocho"
+ },
+ "calendar-number-19": {
+  "en": "nineteen",
+  "es": "diecinueve"
+ },
+ "calendar-number-20": {
+  "en": "twenty",
+  "es": "veinte"
+ },
+ "calendar-number-21": {
+  "en": "twenty-one",
+  "es": "veintiuno"
+ },
+ "calendar-number-22": {
+  "en": "twenty-two",
+  "es": "veintidós"
+ },
+ "calendar-time-485": {
+  "en": "eight oh five",
+  "es": "ocho y cinco"
+ },
+ "calendar-time-495": {
+  "en": "eight fifteen",
+  "es": "ocho y quince"
+ },
+ "calendar-time-510": {
+  "en": "eight thirty",
+  "es": "ocho y treinta"
+ },
+ "calendar-time-525": {
+  "en": "eight forty-five",
+  "es": "ocho y cuarenta y cinco"
+ },
+ "calendar-time-545": {
+  "en": "nine oh five",
+  "es": "nueve y cinco"
+ },
+ "calendar-time-555": {
+  "en": "nine fifteen",
+  "es": "nueve y quince"
+ },
+ "calendar-time-570": {
+  "en": "nine thirty",
+  "es": "nueve y treinta"
+ },
+ "calendar-time-585": {
+  "en": "nine forty-five",
+  "es": "nueve y cuarenta y cinco"
+ },
+ "calendar-time-605": {
+  "en": "ten oh five",
+  "es": "diez y cinco"
+ },
+ "calendar-time-615": {
+  "en": "ten fifteen",
+  "es": "diez y quince"
+ },
+ "calendar-time-630": {
+  "en": "ten thirty",
+  "es": "diez y treinta"
+ },
+ "calendar-time-645": {
+  "en": "ten forty-five",
+  "es": "diez y cuarenta y cinco"
+ },
+ "calendar-time-845": {
+  "en": "fourteen oh five",
+  "es": "catorce y cinco"
+ },
+ "calendar-time-855": {
+  "en": "fourteen fifteen",
+  "es": "catorce y quince"
+ },
+ "calendar-time-870": {
+  "en": "fourteen thirty",
+  "es": "catorce y treinta"
+ },
+ "calendar-time-885": {
+  "en": "fourteen forty-five",
+  "es": "catorce y cuarenta y cinco"
+ },
+ "calendar-time-905": {
+  "en": "fifteen oh five",
+  "es": "quince y cinco"
+ },
+ "calendar-time-915": {
+  "en": "fifteen fifteen",
+  "es": "quince y quince"
+ },
+ "calendar-time-930": {
+  "en": "fifteen thirty",
+  "es": "quince y treinta"
+ },
+ "calendar-time-945": {
+  "en": "fifteen forty-five",
+  "es": "quince y cuarenta y cinco"
+ },
+ "calendar-time-965": {
+  "en": "sixteen oh five",
+  "es": "dieciséis y cinco"
+ },
+ "calendar-time-975": {
+  "en": "sixteen fifteen",
+  "es": "dieciséis y quince"
+ },
+ "calendar-time-990": {
+  "en": "sixteen thirty",
+  "es": "dieciséis y treinta"
+ },
+ "calendar-time-1005": {
+  "en": "sixteen forty-five",
+  "es": "dieciséis y cuarenta y cinco"
+ },
+ "calendar-lasts-30": {
+  "en": "It lasts thirty minutes. When does it end?",
+  "es": "Dura treinta minutos. ¿Cuándo termina?"
+ },
+ "calendar-lasts-45": {
+  "en": "It lasts forty-five minutes. When does it end?",
+  "es": "Dura cuarenta y cinco minutos. ¿Cuándo termina?"
+ },
+ "calendar-lasts-60": {
+  "en": "It lasts sixty minutes. When does it end?",
+  "es": "Dura sesenta minutos. ¿Cuándo termina?"
+ },
+ "calendar-lasts-90": {
+  "en": "It lasts ninety minutes. When does it end?",
+  "es": "Dura noventa minutos. ¿Cuándo termina?"
+ }
+};
+const CALENDAR_RECORDING_IDS=Object.keys(CALENDAR_NARRATION_TEXT);
+if(CALENDAR_RECORDINGS_READY)INSTRUCTION_IDS.push(...CALENDAR_RECORDING_IDS);
+function calendarNarrationPlan({calendarClips}){const ids=(calendarClips||[]).map(id=>'calendar-'+id);return ids.length&&ids.every(id=>Object.hasOwn(CALENDAR_NARRATION_TEXT,id))?ids:[]}

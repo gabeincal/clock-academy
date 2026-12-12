@@ -200,7 +200,7 @@ function playQuestionInstructions(){
  if(document.hidden||portraitNoticeOpen())return;
  const question=currentInstruction;
  const clips=instructionPlan(question);
- const play=(question.mode==='calendar'||question.mode==='duration'&&(!DURATION_RECORDINGS_READY||!clips.length))?done=>playDurationNarration(question.text,done):done=>playInstructionClips(clips,done);
+ const play=(['calendar','duration'].includes(question.mode)&&!clips.length)?done=>playDurationNarration(question.text,done):done=>playInstructionClips(clips,done);
  play(()=>{
   if(question!==currentInstruction||locked||finished||$('gameScreen').classList.contains('hidden'))return;
   if(document.hidden||portraitNoticeOpen())return;
@@ -349,46 +349,48 @@ function calendarPuzzle(l,count,lang='en',random=Math.random){
  const offset=(n,m)=>(n%m+m)%m;
  const date=(y,m,d)=>new Date(Date.UTC(y,m,d));
  const full=d=>new Intl.DateTimeFormat(lang,{month:'long',day:'numeric',timeZone:'UTC'}).format(d);
+ const dateClips=d=>es?['date-day-'+d.getUTCDate(),'of','month-name-'+d.getUTCMonth()]:['month-name-'+d.getUTCMonth(),'date-day-'+d.getUTCDate()];
+ const directionId=n=>n===1?'next':'prev';
  const year=choose([2026,2027,2028,2029]),month=Math.floor(random()*12);
  if(kind==='season'){
   const i=Math.floor(random()*4),after=random()<.5,answer=after?(i+1)%4:i;
   const clue=[L('In our story, flowers are blooming after winter. Which season is it?','En nuestro cuento, las flores brotan después del invierno. ¿Qué estación es?'),L('In our story, it is the warmest season. Which season is it?','En nuestro cuento, es la estación más cálida. ¿Qué estación es?'),L('In our story, it is the season after summer. Which season is it?','En nuestro cuento, es la estación después del verano. ¿Qué estación es?'),L('In our story, it is the coldest season. Which season is it?','En nuestro cuento, es la estación más fría. ¿Qué estación es?')];
-  return choice(after?L('Which season comes after '+seasons[i]+'?','¿Qué estación viene después de '+seasons[i]+'?'):clue[i],seasons.map((s,j)=>opt(s,icons[j])),answer,after?{cue:opt(seasons[i],icons[i])}:{});
+  return choice(after?L('Which season comes after '+seasons[i]+'?','¿Qué estación viene después de '+seasons[i]+'?'):clue[i],seasons.map((s,j)=>opt(s,icons[j])),answer,{...(after?{cue:opt(seasons[i],icons[i])}:{}),clips:['season-'+(after?'after':'clue')+'-'+i]});
  }
  if(kind==='relative'){
   const i=Math.floor(random()*7),direction=choose([-1,1]),today=weekdays[i],labels=weekdays.map(x=>opt(x)),answer=offset(i+direction,7);
   const ids=[answer,i,offset(i-direction,7)];
-  return choice(direction===1?L('Today is '+today+'. What day is tomorrow?','Hoy es '+today+'. ¿Qué día es mañana?'):L('Today is '+today+'. What day was yesterday?','Hoy es '+today+'. ¿Qué día fue ayer?'),ids.map(j=>labels[j]),0,{cue:opt(L('Today: ','Hoy: ')+today,'☀️')});
+  return choice(direction===1?L('Today is '+today+'. What day is tomorrow?','Hoy es '+today+'. ¿Qué día es mañana?'):L('Today is '+today+'. What day was yesterday?','Hoy es '+today+'. ¿Qué día fue ayer?'),ids.map(j=>labels[j]),0,{cue:opt(L('Today: ','Hoy: ')+today,'☀️'),clips:['relative-'+directionId(direction)+'-'+i]});
  }
  if(kind==='weekday'||kind==='month'){
   const list=kind==='weekday'?weekdays:months,i=Math.floor(random()*list.length),direction=choose([-1,1]),correct=offset(i+direction,list.length);
   const ids=[correct,i,offset(i-direction,list.length),offset(i+2*direction,list.length)];
-  return choice(direction===1?L('What comes after '+list[i]+'?','¿Qué viene después de '+list[i]+'?'):L('What comes before '+list[i]+'?','¿Qué viene antes de '+list[i]+'?'),ids.map(j=>opt(list[j])),0,{cue:opt(list[i],kind==='month'?'📅':'☀️')});
+  return choice(direction===1?L('What comes after '+list[i]+'?','¿Qué viene después de '+list[i]+'?'):L('What comes before '+list[i]+'?','¿Qué viene antes de '+list[i]+'?'),ids.map(j=>opt(list[j])),0,{cue:opt(list[i],kind==='month'?'📅':'☀️'),clips:[kind+'-'+directionId(direction)+'-'+i]});
  }
  const events=[{name:L('Grandma’s visit','la visita de la abuela'),art:'flowers',icon:'🌷'},{name:L('the birthday party','la fiesta de cumpleaños'),art:'cake',icon:'🎂'},{name:L('the movie','la película'),art:'movie',icon:'🎬'},{name:L('the train trip','el viaje en tren'),art:'train',icon:'🚂'}],event=choose(events);
  if(kind==='rollover'){
   const last=date(year,month+1,0),n=choose([2,3,4,5]),start=date(year,month,last.getUTCDate()-1),end=date(year,month,start.getUTCDate()+n);
   const ids=[0,1,2,3].map(k=>date(year,month,start.getUTCDate()+n+k-1));
-  return choice(L('Today is '+full(start)+'. '+event.name+' is in '+n+' days. What is the date?','Hoy es '+full(start)+'. Faltan '+n+' días para '+event.name+'. ¿Qué fecha será?'),ids.map(d=>opt(full(d))),1,{art:event.art,cue:opt(full(start),event.icon)});
+  return choice(L('Today is '+full(start)+'. '+event.name+' is in '+n+' days. What is the date?','Hoy es '+full(start)+'. Faltan '+n+' días para '+event.name+'. ¿Qué fecha será?'),ids.map(d=>opt(full(d))),1,{art:event.art,cue:opt(full(start),event.icon),clips:['today',...dateClips(start),'event-in-'+event.art,'number-'+n,'days','which-date']});
  }
  if(kind==='combined'){
   const d=date(year,month,choose([3,8,12,17,23,26])),h=choose([8,9,10,14,15,16]),m=choose([5,15,30,45]),delta=choose([30,45,60,90]),end=h*60+m+delta;
   const time=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
   const labels=[opt(full(d)+' · '+time(end)),opt(full(d)+' · '+time(end-15)),opt(full(date(year,month,d.getUTCDate()+1))+' · '+time(end)),opt(full(d)+' · '+time(end+15))];
-  return choice(L('On '+full(d)+', '+event.name+' starts at '+time(h*60+m)+' and lasts '+delta+' minutes. When does it end?','El '+full(d)+', '+event.name+' empieza a las '+time(h*60+m)+' y dura '+delta+' minutos. ¿Cuándo termina?'),labels,0,{art:event.art,cue:opt(full(d)+' · '+time(h*60+m),event.icon)});
+  return choice(L('On '+full(d)+', '+event.name+' starts at '+time(h*60+m)+' and lasts '+delta+' minutes. When does it end?','El '+full(d)+', '+event.name+' empieza a las '+time(h*60+m)+' y dura '+delta+' minutos. ¿Cuándo termina?'),labels,0,{art:event.art,cue:opt(full(d)+' · '+time(h*60+m),event.icon),clips:['on-date',...dateClips(d),'event-start-'+event.art,'time-'+(h*60+m),'lasts-'+delta]});
  }
  const first=date(year,month,1),days=date(year,month+1,0).getUTCDate(),today=choose([3,8,12,16]),gap=choose([2,3,4,5,6]),target=today+gap;
  const info={year,month,days,leading:(first.getUTCDay()+6)%7,today,dayHeaders:Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}).format(date(2026,0,5+i))),heading:new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(first)};
- if(kind==='date')return {kind,prompt:L('Tap the '+target+' on the calendar for '+event.name+'.','Toca el día '+target+' en el calendario para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon};
+ if(kind==='date')return {kind,prompt:L('Tap the '+target+' on the calendar for '+event.name+'.','Toca el día '+target+' en el calendario para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon,clips:['event-'+event.art,'tap-day','number-'+target,'on-calendar']};
  if(kind==='weekday-date'){
   const weekday=weekdays[date(year,month,target).getUTCDay()];
-  return {kind,prompt:L('Today is '+full(date(year,month,today))+'. Tap the next '+weekday+' for '+event.name+'.','Hoy es '+full(date(year,month,today))+'. Toca el próximo '+weekday+' para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon};
+  return {kind,prompt:L('Today is '+full(date(year,month,today))+'. Tap the next '+weekday+' for '+event.name+'.','Hoy es '+full(date(year,month,today))+'. Toca el próximo '+weekday+' para '+event.name+'.'),calendar:info,correct:target,art:event.art,event:event.icon,clips:['today',...dateClips(date(year,month,today)),'event-'+event.art,'tap-next-'+date(year,month,target).getUTCDay()]};
  }
- return choice(L('Today is '+full(date(year,month,today))+'. '+event.name+' is on the '+target+'. How many sleeps until then?','Hoy es '+full(date(year,month,today))+'. '+event.name+' es el día '+target+'. ¿Cuántas noches faltan?'),[gap,gap-1,gap+1,gap+2].map(n=>opt(String(n))),0,{calendar:info,eventDay:target,art:event.art,event:event.icon});
+ return choice(L('Today is '+full(date(year,month,today))+'. '+event.name+' is on the '+target+'. How many sleeps until then?','Hoy es '+full(date(year,month,today))+'. '+event.name+' es el día '+target+'. ¿Cuántas noches faltan?'),[gap,gap-1,gap+1,gap+2].map(n=>opt(String(n))),0,{calendar:info,eventDay:target,art:event.art,event:event.icon,clips:['today',...dateClips(date(year,month,today)),'event-on-'+event.art,'number-'+target,'sleeps']});
 }
 function renderCalendarChallenge(board){
  const p=learner(),count=p?.calendarPractice?.[level]||0,q=calendarPuzzle(level,count,language);
- miniBoardTitle('Calendar adventures',q.prompt);setInstruction({text:q.prompt});
+ miniBoardTitle('Calendar adventures',q.prompt);setInstruction({text:q.prompt,calendarClips:q.clips});
  const panel=document.createElement('div');panel.className='calendarPanel';board.append(panel);
  if(q.calendar){
   const c=q.calendar,heading=textNode('strong',c.heading,'calendarHeading'),grid=document.createElement('div');grid.className='calendarGrid';panel.append(heading,grid);
