@@ -33,7 +33,7 @@ These are separate from the high-resolution scene-* versions used for the story 
 | quick-meadow.webp | 600 × 408 → 1200 × 816 (completed v1.156) |
 | speed-meadow.webp | 720 × 372 → 1440 × 744 (completed v1.157) |
 | food-stand.webp | 880 × 470 → 1408 × 752 (completed v1.158) |
-| pirate.webp | 680 × 897 |
+| pirate.webp | 680 × 897 → 1086 × 1448 (completed v1.159) |
 | dino.webp | 680 × 918 |
 
 Upgrade after the legacy UI/tiles. Pirate and dinosaur are full story scenes: remeasure the baked-in noticeboard coordinates in quests.js if repainted. The other three are mini-game paintings; preserve layout/aspect ratio.

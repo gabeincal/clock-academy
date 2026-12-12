@@ -29,7 +29,7 @@ const QUEST_NOTICE_LAYOUTS={
  giraffe:['Giraffe feeding','Hora de comer','paper',[1312/1199,0.55,0.115,0.38,0.575]],
  flowers:['Water flowers','Regar las flores','garden',[1101/1428,.55,.09,.39,.43],'scene-flowers'],
  chickens:['Chicken feeding','Dar de comer','paper',[1184/1328,.57,.09,.36,.41]],
- pirate:['Treasure hunt','Busca el tesoro','gold',[680/897,375/680,153/897,268/680,354/897]],
+ pirate:['Treasure hunt','Busca el tesoro','gold',[1086/1448,.455,.105,.465,.41]],
  dino:['Expedition starts','Empieza la expedición','paper',[680/918,429/680,265/918,203/680,277/918]],
  potion:['Potion ready','Poción lista','night',[1101/1428,.50,.09,.44,.43]],
  robot:['Recharge time','Hora de recarga','metal',[1184/1328,0.58,0.075,0.37,0.43]],
