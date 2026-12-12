@@ -929,16 +929,18 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
  #gameScreen.storybookGame .feedback.bad:not(:empty){color:#ffbda9}
 }
 
-/* v1.120: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
-#gameScreen.storybookGame:not(.hidden){--action-row:56px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));grid-template-rows:auto clamp(70px,9dvh,96px) minmax(0,1fr) var(--action-row);align-content:stretch}
-#gameScreen.storybookGame:not(.hidden) #questStrip{box-sizing:border-box;min-height:0;overflow:auto;align-content:center}
+/* Responsive instruction row; keep the action button anchored. */
+#gameScreen.storybookGame:not(.hidden){--action-row:56px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));grid-template-rows:auto max-content minmax(0,1fr) var(--action-row);align-content:stretch}
+#gameScreen.storybookGame:not(.hidden) #questStrip{box-sizing:border-box;min-height:clamp(70px,9dvh,96px);height:auto;overflow:visible;align-content:center;padding-block:12px}
+#gameScreen.storybookGame #questStrip .questCopy{min-width:0;overflow-wrap:anywhere}
+#gameScreen.storybookGame #questStrip #instructionReplay{align-self:center}
 #gameScreen.storybookGame:not(.hidden) .gameFooter{display:flex!important;height:var(--action-row);min-height:var(--action-row);max-height:var(--action-row);box-sizing:border-box}
 #gameScreen.storybookGame:not(.hidden) .gameFooter #action{height:100%;min-height:0;max-height:100%;box-sizing:border-box}
 #gameScreen.storybookGame:not(.hidden) .gameFooter #action.hidden{display:flex!important;visibility:hidden;pointer-events:none}
 #gameScreen.storybookGame.questBackground[data-quest-id="stars"] #questScene:not(.clockZoomed) #questNotice.withControls{grid-template-rows:minmax(0,10%) minmax(0,1fr) 44px;gap:1px;padding:1px}
 @media(prefers-color-scheme:dark){#gameScreen.storybookGame:is(.questBackground,[data-active-mode="quick"],[data-active-mode="speed"],[data-active-mode="elapsed"],[data-active-mode="routine"],[data-active-mode="memory"]) .panel.game{background:#25332c;border-color:#536f5c}#gameScreen.storybookGame .game>div:last-child:not(.clockwrap){background:#25332c}}
-@media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame:not(.hidden){--action-row:48px;grid-template-rows:auto 64px minmax(0,1fr) var(--action-row)}}
-@media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame:not(.hidden){--action-row:40px;grid-template-rows:auto 42px minmax(0,1fr) var(--action-row)}}
+@media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame:not(.hidden){--action-row:48px}#gameScreen.storybookGame:not(.hidden) #questStrip{min-height:64px;padding-block:8px}}
+@media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame:not(.hidden){--action-row:40px}#gameScreen.storybookGame:not(.hidden) #questStrip{min-height:48px;padding-block:6px}}
 
 /* v1.120: theme-aware speed challenge timer and personal best. */
 #gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){background:#fff8e9;color:#344d40;border-color:#d8cfb9;min-height:36px;box-sizing:border-box}
@@ -1014,7 +1016,7 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
 #instructionReplay svg{display:block;width:25px;height:25px;pointer-events:none}
 #instructionReplay.speaking{background:#668b79;color:#fffdf6;border-color:#668b79}
 #instructionReplay:disabled{opacity:.65}
-@media(orientation:landscape) and (max-height:500px){#gameScreen.storybookGame #questStrip{grid-template-columns:minmax(0,1fr) 44px;padding-block:0;overflow:visible}#gameScreen.storybookGame #questStrip .questCopy{min-height:0}#instructionReplay{height:44px;min-height:44px}#gameScreen.storybookGame:not(.hidden){grid-template-rows:auto 48px minmax(0,1fr) var(--action-row)}}
+@media(orientation:landscape) and (max-height:500px){#gameScreen.storybookGame #questStrip{grid-template-columns:minmax(0,1fr) 44px}#gameScreen.storybookGame #questStrip .questCopy{min-height:0}#instructionReplay{height:44px;min-height:44px}}
 @media(prefers-color-scheme:dark){#instructionReplay{background:#394f42;color:#edf3e9;border-color:#78917b}#instructionReplay.speaking{background:#a4c5a4;color:#25332c}}
 
 /* Welcome audio controls: same illustrated header, no additional layout row. */
