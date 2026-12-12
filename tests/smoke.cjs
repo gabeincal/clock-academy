@@ -140,3 +140,14 @@ console.log('Calendar progression, mission rotation and date arithmetic verified
  right.onkeydown({key:'Escape',preventDefault(){}});assert.equal(context.hidden,true);assert.equal(zoom.attrs['aria-expanded'],'false');
  console.log('Food stand zoom context, replay and clock state verified');
 }
+
+
+// Gapless narration: retain speech and a small natural padding, cache only the replaced quick recording.
+const bounds=vm.runInNewContext(audio.slice(audio.indexOf('function instructionBounds('),audio.indexOf('function loadInstructionBuffer('))+';instructionBounds');
+const sample=new Float32Array(1000);sample.fill(.5,200,700);
+assert.deepEqual(JSON.parse(JSON.stringify(bounds({sampleRate:1000,duration:1,getChannelData:()=>sample}))),{offset:.175,duration:.55});
+assert.equal(resolveClip('quick','en'),'./audio/instructions/en/quick.mp3?v=2');
+assert.equal(resolveClip('quick','es'),'./audio/instructions/es/quick.mp3?v=2');
+assert.ok(audio.includes("clips[0]==='quick'"));assert.ok(audio.includes('source.start(when,offset,duration)'));
+assert.ok(app.includes('Tap the clock that shows {time}'));
+console.log('Shortened quick clock and gapless narration timing verified');

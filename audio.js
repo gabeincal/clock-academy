@@ -1,12 +1,62 @@
-let speechToken=0,audioTimer=null;const voiceAudio=new Audio();voiceAudio.preload='auto';function audioFile(t,lang='en'){const h=Math.floor(t/60)%12||12,m=t%60;return './audio/'+(lang==='es'?'es/':'')+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3'}function stopSpeech(){speechToken++;setLessonMusicSpeaking(false);try{window.speechSynthesis?.cancel()}catch(e){}clearTimeout(audioTimer);voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}const b=$('instructionReplay');if(b){b.classList.remove('speaking');b.setAttribute('aria-pressed','false')}}function audioError(reason){$('audioStatus').textContent=tr("Audio could not play. Check your connection and media volume, then tap Hear the time.")+(reason?' ('+reason+')':'');visibility('audioStatus',true)}function instructionFile(id,lang='en'){return './audio/instructions/'+(lang==='es'?'es':'en')+'/'+id+'.mp3'}
+let speechToken=0,audioTimer=null;const voiceAudio=new Audio();voiceAudio.preload='auto';function audioFile(t,lang='en'){const h=Math.floor(t/60)%12||12,m=t%60;return './audio/'+(lang==='es'?'es/':'')+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3'}function stopSpeech(){speechToken++;stopInstructionSources();setLessonMusicSpeaking(false);try{window.speechSynthesis?.cancel()}catch(e){}clearTimeout(audioTimer);voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}const b=$('instructionReplay');if(b){b.classList.remove('speaking');b.setAttribute('aria-pressed','false')}}function audioError(reason){$('audioStatus').textContent=tr("Audio could not play. Check your connection and media volume, then tap Hear the time.")+(reason?' ('+reason+')':'');visibility('audioStatus',true)}function instructionFile(id,lang='en'){return './audio/instructions/'+(lang==='es'?'es':'en')+'/'+id+'.mp3'+(id==='quick'?'?v=2':'')}
 function instructionClipFile(clip,lang,contextual=false){
  if(typeof clip!=='number')return instructionFile(clip,lang);
  if(contextual&&lang==='es')return './'+CONTEXT_TIME_FILES[((clip%720)+720)%720];
  return audioFile(clip,lang);
 }
+// Decode the whole narration before scheduling it on a single audio timeline.
+let instructionContext=null,instructionSources=[];
+const instructionBuffers=new Map();
+function stopInstructionSources(){
+ for(const source of instructionSources){source.onended=null;try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}
+ instructionSources=[];
+}
+function instructionBounds(buffer){
+ const rate=buffer.sampleRate,channel=buffer.getChannelData(0);
+ let peak=0;for(const value of channel)peak=Math.max(peak,Math.abs(value));
+ if(!peak)return {offset:0,duration:buffer.duration};
+ const threshold=peak*.003,pad=Math.round(rate*.025);
+ let start=0,end=channel.length-1;
+ while(start<end&&Math.abs(channel[start])<threshold)start++;
+ while(end>start&&Math.abs(channel[end])<threshold)end--;
+ start=Math.max(0,start-pad);end=Math.min(channel.length,end+pad+1);
+ return {offset:start/rate,duration:(end-start)/rate};
+}
+function loadInstructionBuffer(ctx,url){
+ if(instructionBuffers.has(url)){const hit=instructionBuffers.get(url);instructionBuffers.delete(url);instructionBuffers.set(url,hit);return hit}
+ const promise=fetch(url).then(response=>{if(!response.ok)throw Error('recording unavailable');return response.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{if(instructionBuffers.get(url)===promise)instructionBuffers.delete(url);throw error});
+ instructionBuffers.set(url,promise);
+ while(instructionBuffers.size>48)instructionBuffers.delete(instructionBuffers.keys().next().value);
+ return promise;
+}
+function scheduleInstructions(urls,token,finish,fallback){
+ let settled=false,ctx;
+ const fail=()=>{if(settled||token!==speechToken)return;settled=true;clearTimeout(audioTimer);stopInstructionSources();fallback()};
+ try{
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context){fallback();return}
+  if(!instructionContext||instructionContext.state==='closed'){instructionBuffers.clear();instructionContext=new Context()}
+  ctx=instructionContext;
+  const ready=ctx.state==='running'?Promise.resolve():ctx.resume();
+  audioTimer=setTimeout(fail,3500);
+  Promise.all([ready,Promise.all(urls.map(url=>loadInstructionBuffer(ctx,url)))]).then(([,buffers])=>{
+   if(settled||token!==speechToken)return;
+   if(ctx.state!=='running'){fail();return}
+   let when=ctx.currentTime+.035;
+   for(let i=0;i<buffers.length;i++){
+    const buffer=buffers[i],{offset,duration}=instructionBounds(buffer);
+    const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);instructionSources.push(source);
+    if(i===buffers.length-1)source.onended=()=>{if(token===speechToken){stopInstructionSources();finish()}};
+    source.start(when,offset,duration);when+=duration;
+   }
+   settled=true;clearTimeout(audioTimer);
+   audioTimer=setTimeout(()=>{if(token===speechToken){stopInstructionSources();finish(tr('playback not started'))}},Math.ceil((when-ctx.currentTime)*1000)+5000);
+  }).catch(fail);
+ }catch(e){fail()}
+}
 function playInstructionClips(clips,after){
  stopSpeech();const token=speechToken,lang=language,button=$('instructionReplay');
- const contextual=clips.at(-1)==='set-this-time';
+ const contextual=clips.at(-1)==='set-this-time'||clips[0]==='quick';
  const urls=clips.map(c=>new URL(instructionClipFile(c,lang,contextual),location.href).href);
  let i=0,done=false;
  setLessonMusicSpeaking(true);
@@ -26,7 +76,7 @@ function playInstructionClips(clips,after){
   voiceAudio.onended=ended;voiceAudio.onerror=()=>finish(tr('recording unavailable'));
   try{voiceAudio.src=url;voiceAudio.muted=false;voiceAudio.volume=1;audioTimer=setTimeout(()=>finish(tr('playback not started')),8000);const p=voiceAudio.play();if(p?.catch)p.catch(e=>finish(e.name))}catch(e){finish(e.name)}
  }
- next();
+ if(urls.length>1)scheduleInstructions(urls,token,finish,next);else next();
 }
 $('instructionReplay').onclick=playQuestionInstructions;
 $('replay').onclick=playQuestionInstructions;
