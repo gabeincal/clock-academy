@@ -8,6 +8,7 @@ for(const lang of ['en','es'])for(const name of ['round-complete','mission-compl
 for(const lang of ['en','es'])for(let i=1;i<=20;i++)assert.ok(fs.statSync(path.join(root,'audio/feedback',lang,'fun-'+String(i).padStart(2,'0')+'.mp3')).size>0);
 const instructionIds=require('node:vm').runInNewContext(read('instruction-assets.js')+';INSTRUCTION_IDS');
 for(const lang of ['en','es'])for(const id of instructionIds)assert.ok(fs.statSync(path.join(root,'audio/instructions',lang,id+'.mp3')).size>0);
+for(const name of ['ambient','english','espanol'])assert.ok(fs.statSync(path.join(root,'audio/welcome',name+'.mp3')).size>0);
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 for(const p of assets)fs.copyFileSync(path.join(root,p),path.join(out,p));
 fs.cpSync(path.join(root,'audio'),path.join(out,'audio'),{recursive:true});

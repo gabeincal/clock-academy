@@ -30,3 +30,67 @@ function playFeedback(name,after=null){stopSpeech();const token=speechToken;let 
 let clockClickContext=null,clockClickBuffer=null;
 function prepareClockClick(){try{const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;if(!clockClickContext||clockClickContext.state==='closed'){clockClickContext=new Context();const rate=clockClickContext.sampleRate;clockClickBuffer=clockClickContext.createBuffer(1,Math.ceil(rate*.024),rate);const samples=clockClickBuffer.getChannelData(0);let seed=73;for(let i=0;i<samples.length;i++){const t=i/rate;seed=(seed*1664525+1013904223)>>>0;const noise=seed/4294967296*2-1;const envelope=Math.min(1,t/.0005)*Math.exp(-t/.0035);samples[i]=envelope*(.36*noise+.38*Math.sin(2*Math.PI*1350*t)+.26*Math.sin(2*Math.PI*2350*t))}}if(clockClickContext.state==='suspended'||clockClickContext.state==='interrupted')Promise.resolve(clockClickContext.resume()).catch(()=>{})}catch(e){}}
 function playClockClick(kind){try{const ctx=clockClickContext;if(!ctx||ctx.state!=='running'||!clockClickBuffer)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=clockClickBuffer;source.playbackRate.value=kind==='snap'?.83:1;gain.gain.value=kind==='snap'?.15:.11;source.connect(gain);gain.connect(ctx.destination);source.onended=()=>{source.disconnect();gain.disconnect()};source.start()}catch(e){}}
+
+// Original instrumental welcome loop, local and independent of lesson audio.
+// The recorded loop is mixed quietly; Web Audio can mute it reliably on iOS.
+const WELCOME_AUDIO_FILES=['ambient','english','espanol'];
+function welcomeAudioFile(name,version=APP_VERSION){return './audio/welcome/'+name+'.mp3?v='+encodeURIComponent(version)}
+function welcomeMusicWanted(visible,enabled){return visible&&enabled}
+let welcomeMusicEnabled=true;
+try{welcomeMusicEnabled=localStorage.getItem('clock-academy-welcome-music')!=='off'}catch(e){}
+let welcomeContext=null,welcomeGain=null,welcomeBuffer=null,welcomeLoading=false,welcomeSource=null;
+let welcomeAnnouncement=false,welcomeVoiceToken=0,welcomeVoiceTimeout=null;
+const welcomeVoice=new Audio();welcomeVoice.preload='auto';
+function welcomeVisible(){return !document.hidden&&!portraitNoticeOpen()&&!$('welcome').classList.contains('hidden')}
+function refreshWelcomeMusicButton(){
+ const b=$('welcomeMusicToggle');b.setAttribute('aria-pressed',String(welcomeMusicEnabled));
+ b.setAttribute('aria-label',tr('Welcome music'));b.title=tr(welcomeMusicEnabled?'Turn music off':'Turn music on');
+}
+function stopWelcomeMusic(){
+ if(welcomeSource){try{welcomeSource.stop()}catch(e){}welcomeSource.disconnect();welcomeSource=null}
+}
+function stopWelcomeVoice(){
+ welcomeVoiceToken++;clearTimeout(welcomeVoiceTimeout);welcomeVoice.onended=welcomeVoice.onerror=null;
+ welcomeVoice.pause();try{welcomeVoice.currentTime=0}catch(e){}welcomeAnnouncement=false;
+}
+function syncWelcomeAudio(tryResume=false){
+ if(!welcomeVisible()){stopWelcomeVoice();stopWelcomeMusic();return}
+ if(!welcomeMusicWanted(true,welcomeMusicEnabled)){stopWelcomeMusic();return}
+ try{
+  const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
+  if(!welcomeContext||welcomeContext.state==='closed'){
+   welcomeContext=new Context();welcomeGain=welcomeContext.createGain();welcomeGain.gain.value=0;welcomeGain.connect(welcomeContext.destination);
+   welcomeContext.onstatechange=()=>{if(welcomeContext.state==='running')syncWelcomeAudio()};
+   tryResume=true;
+  }
+  const ctx=welcomeContext;
+  if(ctx.state!=='running'&&tryResume)Promise.resolve(ctx.resume()).then(()=>{if(ctx===welcomeContext)syncWelcomeAudio()}).catch(()=>{});
+  if(!welcomeBuffer&&!welcomeLoading){
+   welcomeLoading=true;
+   fetch(welcomeAudioFile('ambient')).then(r=>{if(!r.ok)throw Error('Music unavailable');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{welcomeBuffer=b;welcomeLoading=false;syncWelcomeAudio()}).catch(()=>{welcomeLoading=false});
+  }
+  if(!welcomeBuffer||ctx.state!=='running')return;
+  const volume=welcomeAnnouncement?0:.86,now=ctx.currentTime;
+  welcomeGain.gain.cancelScheduledValues(now);welcomeGain.gain.setTargetAtTime(volume,now,.035);
+  if(!welcomeSource){welcomeSource=ctx.createBufferSource();welcomeSource.buffer=welcomeBuffer;welcomeSource.loop=true;welcomeSource.connect(welcomeGain);welcomeSource.start()}
+ }catch(e){stopWelcomeMusic()}
+}
+function announceWelcomeLanguage(lang){
+ if(!welcomeVisible()||!['en','es'].includes(lang))return;
+ stopWelcomeVoice();welcomeAnnouncement=true;const token=welcomeVoiceToken;refreshWelcomeMusicButton();syncWelcomeAudio(true);
+ const finish=()=>{if(token!==welcomeVoiceToken)return;stopWelcomeVoice();syncWelcomeAudio()};
+ welcomeVoice.onended=welcomeVoice.onerror=finish;
+ try{welcomeVoice.src=welcomeAudioFile(lang==='es'?'espanol':'english');welcomeVoice.volume=1;welcomeVoice.muted=false;welcomeVoiceTimeout=setTimeout(finish,6000);const p=welcomeVoice.play();if(p?.catch)p.catch(finish)}catch(e){finish()}
+}
+function initWelcomeAudio(){
+ const button=$('welcomeMusicToggle');refreshWelcomeMusicButton();
+ button.onclick=()=>{welcomeMusicEnabled=!welcomeMusicEnabled;try{localStorage.setItem('clock-academy-welcome-music',welcomeMusicEnabled?'on':'off')}catch(e){}refreshWelcomeMusicButton();syncWelcomeAudio(true)};
+ // Safari/WKWebView may require a real user gesture before starting audio.
+ document.addEventListener('click',e=>{if(welcomeVisible()&&e.isTrusted&&!e.target.closest('#welcomeMusicToggle'))syncWelcomeAudio(true)},true);
+ const observer=new MutationObserver(()=>syncWelcomeAudio());
+ observer.observe($('welcome'),{attributes:true,attributeFilter:['class']});observer.observe($('portraitNotice'),{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',()=>syncWelcomeAudio(!document.hidden));
+ window.addEventListener('pageshow',()=>syncWelcomeAudio(true));window.addEventListener('pagehide',()=>{stopWelcomeVoice();stopWelcomeMusic()});
+ syncWelcomeAudio(true);
+}
+initWelcomeAudio();

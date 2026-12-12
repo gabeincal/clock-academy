@@ -914,7 +914,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 }
 #gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls #questNoticeTitle{align-self:start;padding-top:2px}
 
-/* v1.119: full-bleed scene surround, preserve the measured board geometry. */
+/* v1.120: full-bleed scene surround, preserve the measured board geometry. */
 #gameScreen.storybookGame.questBackground .panel.game{padding:0;overflow:hidden;gap:5px}
 #gameScreen.storybookGame.questBackground #questScene:not(.hidden){border-radius:inherit;background:transparent}
 #gameScreen.storybookGame.questBackground #questScene::before{content:'';position:absolute;inset:-24px;background-image:var(--scene-art);background-size:cover;background-position:center;filter:blur(16px);opacity:1;pointer-events:none}
@@ -929,7 +929,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
  #gameScreen.storybookGame .feedback.bad:not(:empty){color:#ffbda9}
 }
 
-/* v1.119: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
+/* v1.120: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
 #gameScreen.storybookGame:not(.hidden){--action-row:56px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));grid-template-rows:auto clamp(70px,9dvh,96px) minmax(0,1fr) var(--action-row);align-content:stretch}
 #gameScreen.storybookGame:not(.hidden) #questStrip{box-sizing:border-box;min-height:0;overflow:auto;align-content:center}
 #gameScreen.storybookGame:not(.hidden) .gameFooter{display:flex!important;height:var(--action-row);min-height:var(--action-row);max-height:var(--action-row);box-sizing:border-box}
@@ -940,12 +940,12 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 @media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame:not(.hidden){--action-row:48px;grid-template-rows:auto 64px minmax(0,1fr) var(--action-row)}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame:not(.hidden){--action-row:40px;grid-template-rows:auto 42px minmax(0,1fr) var(--action-row)}}
 
-/* v1.119: theme-aware speed challenge timer and personal best. */
+/* v1.120: theme-aware speed challenge timer and personal best. */
 #gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){background:#fff8e9;color:#344d40;border-color:#d8cfb9;min-height:36px;box-sizing:border-box}
 #gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{color:inherit;background:transparent}
 @media(prefers-color-scheme:dark){#gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){background:#34453b;color:#edf3e9;border-color:#657b69}#gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{color:#edf3e9;background:transparent}}
 
-/* v1.119: pirate parchment uses the full available clock area. */
+/* v1.120: pirate parchment uses the full available clock area. */
 #gameScreen.storybookGame.questBackground[data-quest-id="pirate"] #questScene:not(.clockZoomed) #questNotice.withControls{grid-template-rows:minmax(0,10%) minmax(0,1fr) 44px;gap:1px;padding:1px}
 #gameScreen.storybookGame.questBackground[data-quest-id="pirate"] #questScene:not(.clockZoomed) #questNoticeTitle{align-self:start;padding-top:1px}
 
@@ -1016,3 +1016,10 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
 #instructionReplay:disabled{opacity:.65}
 @media(orientation:landscape) and (max-height:500px){#gameScreen.storybookGame #questStrip{grid-template-columns:minmax(0,1fr) 44px;padding-block:0;overflow:visible}#gameScreen.storybookGame #questStrip .questCopy{min-height:0}#instructionReplay{height:44px;min-height:44px}#gameScreen.storybookGame:not(.hidden){grid-template-rows:auto 48px minmax(0,1fr) var(--action-row)}}
 @media(prefers-color-scheme:dark){#instructionReplay{background:#394f42;color:#edf3e9;border-color:#78917b}#instructionReplay.speaking{background:#a4c5a4;color:#25332c}}
+
+/* Welcome audio controls: same illustrated header, no additional layout row. */
+#welcome .welcomeHero #welcomeMusicToggle{position:absolute;z-index:3;left:4%;top:5.8%;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid #fff9ec;background:#fdf2d9;color:#234d37;box-shadow:0 2px 5px #254b4a33;display:grid;place-items:center;margin:0;padding:0;touch-action:manipulation}
+#welcome .welcomeHero #welcomeMusicToggle svg{width:24px;height:24px;pointer-events:none}
+#welcomeMusicToggle[aria-pressed="true"] .musicOffSlash{display:none}
+#welcomeMusicToggle[aria-pressed="false"]{opacity:.85}
+@media(prefers-color-scheme:dark){#welcome .welcomeHero #welcomeMusicToggle{background:#22362e;border-color:#668373;color:#e4ecdf}}
