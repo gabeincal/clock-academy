@@ -206,7 +206,6 @@ function resumeQuestionAudio(){
  if(document.hidden||portraitNoticeOpen()||locked||finished||$('gameScreen').classList.contains('hidden'))return;
  if(instructionPending)playQuestionInstructions();else if(miniPaused&&timedChallengeActive())startMiniTimer();
 }
-function timedChallengeLimit(lvl){return [30,30,15,15,10][lvl]??10}
 function timedChallengeActive(){return mode==='quick'||mode==='speed'}
 function expireTimedChallenge(){
  if(!timedChallengeActive()||locked||finished||miniPaused||portraitNoticeOpen()||document.hidden)return;
