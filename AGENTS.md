@@ -31,3 +31,7 @@ If the text attachment is not visible, inspect available conversation attachment
 - For an app release, increment the current version consistently in `index.html` (visible version and all cache-busting query strings), `version.json`, `package.json`, `package-lock.json`, and `sw.js` (shell cache and version references). Keep package SemVer patch suffix intact. Do not reset the audio cache unnecessarily. Documentation-only changes do not require a version bump.
 - Run `npm test` (or `node tests/smoke.cjs`) when a runnable checkout is available. Test portrait iPhone and iPad, Safari/PWA, all four modes, both languages, and offline/update behavior as relevant. Do not claim local, visual, device or deployment checks that were not performed.
 - Keep artwork, placement and release changes in one atomic commit whenever possible. Report exact remaining blockers rather than repeatedly asking the owner to perform the already-proven transfer.
+
+## Duration narration generation
+
+Run `python3 scripts/record-duration.py --enable` in the owner's existing Kokoro virtual environment (English af_heart, Spanish ef_dora, speed 0.9, 24 kHz mono MP3 at 48 kbps). The generator reads the bilingual catalog from instruction-assets.js, validates every MP3 with ffprobe, skips existing valid files, and only enables the offline manifest and increments the version after all files exist. Until enabled, the duration activity retains device TTS. Commit the complete audio set and version/manifest changes together; never turn on the readiness flag with missing files.
