@@ -40,3 +40,13 @@ assert.equal(releasePolicy('touch','m',1),false);assert.equal(releasePolicy('tou
 assert.ok(!app.includes('if(setting()){shown=target;draw()}'));
 assert.ok(app.includes('const scoredCorrect=ok&&!clockRetryPending'));
 console.log('All 720 analog minutes in Set and Listen, guided retry/skip and release policy verified');
+
+ // Thinner hands preserve length, color and the full-clock touch target.
+const mainHandWidth=(id)=>Number(html.match(new RegExp('<line id="'+id+'"[^>]*stroke-width="([^"]+)"'))[1]);
+assert.equal(mainHandWidth('hour'),9.75);assert.equal(mainHandWidth('minute'),6);
+const miniHandClock=new Function(app.slice(app.indexOf('function smallClock('),app.indexOf('function smallClock(')+app.slice(app.indexOf('function smallClock(')).indexOf('\n'))+';return smallClock')();
+const miniHandMarkup=miniHandClock(643);
+assert.ok(miniHandMarkup.includes('d="M50 50V27" stroke="#a95038" stroke-width="3"'));
+assert.ok(miniHandMarkup.includes('d="M50 50V14" stroke="#39736e" stroke-width="2.025"'));
+assert.ok(app.includes("$('clock').addEventListener('pointerdown'"));
+console.log('25% thinner main and mini-game clock hands verified');
