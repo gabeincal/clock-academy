@@ -914,7 +914,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 }
 #gameScreen.storybookGame.questBackground:is([data-active-mode="set"],[data-active-mode="listen"]) #questScene:not(.clockZoomed) #questNotice.withControls #questNoticeTitle{align-self:start;padding-top:2px}
 
-/* v1.118: full-bleed scene surround, preserve the measured board geometry. */
+/* v1.119: full-bleed scene surround, preserve the measured board geometry. */
 #gameScreen.storybookGame.questBackground .panel.game{padding:0;overflow:hidden;gap:5px}
 #gameScreen.storybookGame.questBackground #questScene:not(.hidden){border-radius:inherit;background:transparent}
 #gameScreen.storybookGame.questBackground #questScene::before{content:'';position:absolute;inset:-24px;background-image:var(--scene-art);background-size:cover;background-position:center;filter:blur(16px);opacity:1;pointer-events:none}
@@ -929,7 +929,7 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
  #gameScreen.storybookGame .feedback.bad:not(:empty){color:#ffbda9}
 }
 
-/* v1.118: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
+/* v1.119: fixed gameplay rows, theme-aware answer surround and larger stargazing face. */
 #gameScreen.storybookGame:not(.hidden){--action-row:56px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));grid-template-rows:auto clamp(70px,9dvh,96px) minmax(0,1fr) var(--action-row);align-content:stretch}
 #gameScreen.storybookGame:not(.hidden) #questStrip{box-sizing:border-box;min-height:0;overflow:auto;align-content:center}
 #gameScreen.storybookGame:not(.hidden) .gameFooter{display:flex!important;height:var(--action-row);min-height:var(--action-row);max-height:var(--action-row);box-sizing:border-box}
@@ -940,12 +940,12 @@ main:has(> #gameScreen:not(.hidden)){position:fixed;inset:0;height:auto;max-heig
 @media(max-height:650px) and (orientation:portrait){#gameScreen.storybookGame:not(.hidden){--action-row:48px;grid-template-rows:auto 64px minmax(0,1fr) var(--action-row)}}
 @media(max-height:500px) and (orientation:landscape){#gameScreen.storybookGame:not(.hidden){--action-row:40px;grid-template-rows:auto 42px minmax(0,1fr) var(--action-row)}}
 
-/* v1.118: theme-aware speed challenge timer and personal best. */
+/* v1.119: theme-aware speed challenge timer and personal best. */
 #gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){background:#fff8e9;color:#344d40;border-color:#d8cfb9;min-height:36px;box-sizing:border-box}
 #gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{color:inherit;background:transparent}
 @media(prefers-color-scheme:dark){#gameScreen[data-active-mode="speed"] #miniTimer:not(.hidden){background:#34453b;color:#edf3e9;border-color:#657b69}#gameScreen[data-active-mode="speed"] #miniTimerText,#gameScreen[data-active-mode="speed"] #miniBest{color:#edf3e9;background:transparent}}
 
-/* v1.118: pirate parchment uses the full available clock area. */
+/* v1.119: pirate parchment uses the full available clock area. */
 #gameScreen.storybookGame.questBackground[data-quest-id="pirate"] #questScene:not(.clockZoomed) #questNotice.withControls{grid-template-rows:minmax(0,10%) minmax(0,1fr) 44px;gap:1px;padding:1px}
 #gameScreen.storybookGame.questBackground[data-quest-id="pirate"] #questScene:not(.clockZoomed) #questNoticeTitle{align-self:start;padding-top:1px}
 
@@ -1007,3 +1007,12 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
  #gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"]) #miniTimer:not(.hidden){background:#34453b;color:#edf3e9;border-color:#657b69}
  #gameScreen.storybookGame:is([data-active-mode="quick"],[data-active-mode="speed"]) #miniTimer .miniTimeTrack{background:#25332c}
 }
+
+/* Narrate the instruction strip on every challenge, without moving the clock. */
+#gameScreen.storybookGame #questStrip{grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center}
+#instructionReplay{width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;margin:0;border-radius:50%;border:1px solid #b5c6ad;background:#e3ecd9;color:#344d40;box-sizing:border-box;touch-action:manipulation;justify-self:end}
+#instructionReplay svg{display:block;width:25px;height:25px;pointer-events:none}
+#instructionReplay.speaking{background:#668b79;color:#fffdf6;border-color:#668b79}
+#instructionReplay:disabled{opacity:.65}
+@media(orientation:landscape) and (max-height:500px){#gameScreen.storybookGame #questStrip{grid-template-columns:minmax(0,1fr) 44px;padding-block:0;overflow:visible}#gameScreen.storybookGame #questStrip .questCopy{min-height:0}#instructionReplay{height:44px;min-height:44px}#gameScreen.storybookGame:not(.hidden){grid-template-rows:auto 48px minmax(0,1fr) var(--action-row)}}
+@media(prefers-color-scheme:dark){#instructionReplay{background:#394f42;color:#edf3e9;border-color:#78917b}#instructionReplay.speaking{background:#a4c5a4;color:#25332c}}

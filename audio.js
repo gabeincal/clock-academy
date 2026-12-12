@@ -1,4 +1,28 @@
-let speechToken=0,audioTimer=null;const voiceAudio=new Audio();voiceAudio.preload='auto';function audioFile(t,lang='en'){const h=Math.floor(t/60)%12||12,m=t%60;return './audio/'+(lang==='es'?'es/':'')+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3'}function stopSpeech(){speechToken++;clearTimeout(audioTimer);voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}}function audioError(reason){$('audioStatus').textContent=tr("Audio could not play. Check your connection and media volume, then tap Hear the time.")+(reason?' ('+reason+')':'');visibility('audioStatus',true)}function speakTime(){if(mode!=='listen'||finished)return;stopSpeech();const token=speechToken;visibility('audioStatus',false);const url=new URL(audioFile(target,language),location.href).href;voiceAudio.onplaying=()=>{if(token===speechToken){clearTimeout(audioTimer);$('replay').setAttribute('aria-label',tr("🔊 Hear again"));$('replay').title=tr("🔊 Hear again");visibility('audioStatus',false)}};voiceAudio.onended=()=>{if(token===speechToken)clearTimeout(audioTimer)};voiceAudio.onerror=()=>{if(token===speechToken){clearTimeout(audioTimer);audioError(tr("recording unavailable"))}};try{if(voiceAudio.src!==url)voiceAudio.src=url;voiceAudio.muted=false;voiceAudio.volume=1;audioTimer=setTimeout(()=>{if(token===speechToken)audioError(tr("playback not started"))},8000);const p=voiceAudio.play();if(p&&p.catch)p.catch(e=>{if(token===speechToken){clearTimeout(audioTimer);audioError(e.name)}})}catch(e){clearTimeout(audioTimer);audioError(e.name)}}$('replay').onclick=speakTime;document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech()});
+let speechToken=0,audioTimer=null;const voiceAudio=new Audio();voiceAudio.preload='auto';function audioFile(t,lang='en'){const h=Math.floor(t/60)%12||12,m=t%60;return './audio/'+(lang==='es'?'es/':'')+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3'}function stopSpeech(){speechToken++;clearTimeout(audioTimer);voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}const b=$('instructionReplay');if(b){b.classList.remove('speaking');b.setAttribute('aria-pressed','false')}}function audioError(reason){$('audioStatus').textContent=tr("Audio could not play. Check your connection and media volume, then tap Hear the time.")+(reason?' ('+reason+')':'');visibility('audioStatus',true)}function instructionFile(id,lang='en'){return './audio/instructions/'+(lang==='es'?'es':'en')+'/'+id+'.mp3'}
+function playInstructionClips(clips,after){
+ stopSpeech();const token=speechToken,lang=language,button=$('instructionReplay');
+ const urls=clips.map(c=>new URL(typeof c==='number'?audioFile(c,lang):instructionFile(c,lang),location.href).href);
+ let i=0,done=false;
+ button.classList.add('speaking');button.setAttribute('aria-pressed','true');visibility('audioStatus',false);
+ function finish(error){
+  if(done||token!==speechToken)return;done=true;clearTimeout(audioTimer);voiceAudio.pause();voiceAudio.onended=voiceAudio.onerror=voiceAudio.onplaying=null;
+  button.classList.remove('speaking');button.setAttribute('aria-pressed','false');
+  if(error){button.title=tr('Hear instructions again');audioError(error)}
+  if(after)after();
+ }
+ function next(){
+  if(done||token!==speechToken)return;if(i===urls.length){finish();return}
+  clearTimeout(audioTimer);const url=urls[i++];let advanced=false;
+  function ended(){if(advanced||done||token!==speechToken)return;advanced=true;next()}
+  voiceAudio.onplaying=()=>{if(token===speechToken){clearTimeout(audioTimer);audioTimer=setTimeout(()=>finish(tr('playback not started')),20000)}};
+  voiceAudio.onended=ended;voiceAudio.onerror=()=>finish(tr('recording unavailable'));
+  try{voiceAudio.src=url;voiceAudio.muted=false;voiceAudio.volume=1;audioTimer=setTimeout(()=>finish(tr('playback not started')),8000);const p=voiceAudio.play();if(p?.catch)p.catch(e=>finish(e.name))}catch(e){finish(e.name)}
+ }
+ next();
+}
+$('instructionReplay').onclick=playQuestionInstructions;
+$('replay').onclick=playQuestionInstructions;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech()});
 function feedbackFile(name,lang='en'){return './audio/feedback/'+(lang==='es'?'es':'en')+'/'+name+'.mp3'}
 function playFeedback(name,after=null){stopSpeech();const token=speechToken;let done=false;const finish=()=>{if(done||token!==speechToken)return;done=true;clearTimeout(audioTimer);if(after)after()};voiceAudio.onplaying=()=>{if(token===speechToken){clearTimeout(audioTimer);audioTimer=setTimeout(finish,8000)}};voiceAudio.onended=finish;voiceAudio.onerror=finish;try{voiceAudio.src=new URL(feedbackFile(name,language),location.href).href;voiceAudio.volume=1;voiceAudio.muted=false;audioTimer=setTimeout(finish,5000);const promise=voiceAudio.play();if(promise?.catch)promise.catch(finish)}catch(e){finish()}}
 
