@@ -46,7 +46,18 @@ function refreshWelcomeMusicButton(){
  const b=$('welcomeMusicToggle');b.setAttribute('aria-pressed',String(welcomeMusicEnabled));
  b.setAttribute('aria-label',tr('Welcome music'));b.title=tr(welcomeMusicEnabled?'Turn music off':'Turn music on');
 }
+function nativeWelcomeAudio(){
+ const cap=window.Capacitor;
+ if(!cap?.isNativePlatform?.()||!cap.isPluginAvailable?.('ClockWelcomeAudio'))return null;
+ return cap.Plugins?.ClockWelcomeAudio||null
+}
+function setNativeWelcomeAudio(play,duck=false){
+ const plugin=nativeWelcomeAudio();if(!plugin?.setState)return false;
+ Promise.resolve(plugin.setState({play,duck})).catch(()=>{});
+ return true
+}
 function stopWelcomeMusic(){
+ setNativeWelcomeAudio(false);
  if(welcomeSource){try{welcomeSource.stop()}catch(e){}welcomeSource.disconnect();welcomeSource=null}
 }
 function stopWelcomeVoice(){
@@ -56,6 +67,7 @@ function stopWelcomeVoice(){
 function syncWelcomeAudio(tryResume=false){
  if(!welcomeVisible()){stopWelcomeVoice();stopWelcomeMusic();return}
  if(!welcomeMusicWanted(true,welcomeMusicEnabled)){stopWelcomeMusic();return}
+ if(setNativeWelcomeAudio(true,welcomeAnnouncement)){if(welcomeSource){try{welcomeSource.stop()}catch(e){}welcomeSource.disconnect();welcomeSource=null}return}
  try{
   const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
   if(!welcomeContext||welcomeContext.state==='closed'){
@@ -86,7 +98,8 @@ function initWelcomeAudio(){
  const button=$('welcomeMusicToggle');refreshWelcomeMusicButton();
  button.onclick=()=>{welcomeMusicEnabled=!welcomeMusicEnabled;try{localStorage.setItem('clock-academy-welcome-music',welcomeMusicEnabled?'on':'off')}catch(e){}refreshWelcomeMusicButton();syncWelcomeAudio(true)};
  // Safari/WKWebView may require a real user gesture before starting audio.
- document.addEventListener('click',e=>{if(welcomeVisible()&&e.isTrusted&&!e.target.closest('#welcomeMusicToggle'))syncWelcomeAudio(true)},true);
+ const unlock=e=>{if(welcomeVisible()&&e.isTrusted&&!e.target?.closest?.('#welcomeMusicToggle'))syncWelcomeAudio(true)};
+ for(const event of ['touchend','pointerup','click','keydown'])document.addEventListener(event,unlock,{capture:true,passive:true});
  const observer=new MutationObserver(()=>syncWelcomeAudio());
  observer.observe($('welcome'),{attributes:true,attributeFilter:['class']});observer.observe($('portraitNotice'),{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',()=>syncWelcomeAudio(!document.hidden));

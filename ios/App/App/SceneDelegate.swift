@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import AVFoundation
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -27,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class ClockViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ClockHapticsPlugin())
+        bridge?.registerPluginInstance(ClockWelcomeAudioPlugin())
     }
 }
 
@@ -57,5 +59,88 @@ public class ClockHapticsPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve()
         }
+    }
+}
+
+/* Native welcome music bypasses WebKit's Web Audio activation requirement.
+   Keep the default audio session behavior, including the device's silent mode. */
+@objc(ClockWelcomeAudioPlugin)
+public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ClockWelcomeAudioPlugin"
+    public let jsName = "ClockWelcomeAudio"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "setState", returnType: CAPPluginReturnPromise)
+    ]
+
+    private var player: AVAudioPlayer?
+    private var wanted = false
+    private var ducked = false
+    private var foreground = false
+    private var observers: [NSObjectProtocol] = []
+
+    private func observeLifecycle() {
+        guard observers.isEmpty else { return }
+        foreground = UIApplication.shared.applicationState == .active ||
+            UIApplication.shared.connectedScenes.contains { $0.activationState == .foregroundActive }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.foreground = true
+            try? self?.applyState()
+        })
+        observers.append(center.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.foreground = false
+            self?.player?.pause()
+        })
+        observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.foreground = false
+            self?.player?.pause()
+        })
+        observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.foreground = true
+            try? self?.applyState()
+        })
+    }
+
+    private func applyState() throws {
+        guard wanted && foreground else {
+            player?.pause()
+            return
+        }
+        if player == nil {
+            guard let url = Bundle.main.url(forResource: "ambient", withExtension: "mp3", subdirectory: "public/audio/welcome") else {
+                throw NSError(domain: "ClockWelcomeAudio", code: 1, userInfo: [NSLocalizedDescriptionKey: "Bundled welcome music not found"])
+            }
+            let audio = try AVAudioPlayer(contentsOf: url)
+            audio.numberOfLoops = -1
+            audio.volume = 0
+            audio.prepareToPlay()
+            player = audio
+        }
+        guard let player = player else { return }
+        player.setVolume(ducked ? 0 : 0.86, fadeDuration: 0.035)
+        if !player.isPlaying && !player.play() {
+            throw NSError(domain: "ClockWelcomeAudio", code: 2, userInfo: [NSLocalizedDescriptionKey: "Welcome music playback could not start"])
+        }
+    }
+
+    @objc func setState(_ call: CAPPluginCall) {
+        let play = call.getBool("play") ?? false
+        let duck = call.getBool("duck") ?? false
+        DispatchQueue.main.async {
+            self.observeLifecycle()
+            self.wanted = play
+            self.ducked = duck
+            do {
+                try self.applyState()
+                call.resolve()
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    deinit {
+        player?.stop()
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
     }
 }
