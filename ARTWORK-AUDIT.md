@@ -19,7 +19,7 @@ Bedtime is particularly small because its landscape image is fitted with object-
 |---|---|
 | flowers.webp | 308 × 400 → 1024 × 1024 (completed v1.148) |
 | picnic.webp | 380 × 414 → 1024 × 1024 (completed v1.149) |
-| pancakes.webp | 386 × 414 |
+| pancakes.webp | 386 × 414 → 1024 × 1024 (completed v1.151) |
 | pizza.webp | 400 × 414 |
 | soccer.webp | 474 × 460 |
 | bus.webp | 512 × 512 |
