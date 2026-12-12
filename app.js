@@ -175,9 +175,9 @@ function elapsedDurationLabel(n,advanced=false){
  return m?tr('{h} h {m} min',{h,m}):tr('{h} h',{h});
 }
 const routines=[
-[{label:'Wake up',art:'stars'},{label:'Breakfast',art:'pancakes'},{label:'School',art:'bus'},{label:'Dinner',art:'pizza'},{label:'Bedtime',art:'books'}],
-[{label:'Breakfast',art:'pancakes'},{label:'School',art:'bus'},{label:'After-school soccer',art:'soccer'},{label:'Bedtime',art:'books'}],
-[{label:'Breakfast',art:'pancakes'},{label:'Lunch',art:'picnic'},{label:'Dinner',art:'pizza'},{label:'Bedtime',art:'books'}]];
+[{label:'Wake up',art:'scene-stars'},{label:'Breakfast',art:'pancakes'},{label:'School',art:'bus'},{label:'Dinner',art:'pizza'},{label:'Bedtime',art:'bedtime'}],
+[{label:'Breakfast',art:'pancakes'},{label:'School',art:'bus'},{label:'After-school soccer',art:'soccer'},{label:'Bedtime',art:'bedtime'}],
+[{label:'Breakfast',art:'pancakes'},{label:'Lunch',art:'picnic'},{label:'Dinner',art:'pizza'},{label:'Bedtime',art:'bedtime'}]];
 function smallClock(t){const ticks=Array.from({length:60},(_,i)=>{const a=i*Math.PI/30,r=i%5===0?40:44;return '<line x1="'+(50+r*Math.sin(a))+'" y1="'+(50-r*Math.cos(a))+'" x2="'+(50+46*Math.sin(a))+'" y2="'+(50-46*Math.cos(a))+'" stroke="#829080" stroke-width="'+(i%5===0?1.7:.65)+'"/>'}).join('');const nums=Array.from({length:12},(_,i)=>{const n=i+1,a=n*Math.PI/6;return '<text x="'+(50+32*Math.sin(a))+'" y="'+(50-32*Math.cos(a))+'" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#344d40">'+n+'</text>'}).join('');return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#e9ddc6"/><circle cx="50" cy="50" r="46" fill="#fffdf6"/>'+ticks+nums+'<path d="M50 50V27" stroke="#a95038" stroke-width="4" stroke-linecap="round" transform="rotate('+(t/2)+' 50 50)"/><path d="M50 50V14" stroke="#39736e" stroke-width="2.7" stroke-linecap="round" transform="rotate('+(t%60*6)+' 50 50)"/><circle cx="50" cy="50" r="3" fill="#344d40"/></svg>'}
 let miniTimer=null,miniStart=0,miniElapsed=0,miniPaused=false,miniCorrection='',miniCorrectValue=null;
 function stopMiniTimer(){clearInterval(miniTimer);miniTimer=null}
