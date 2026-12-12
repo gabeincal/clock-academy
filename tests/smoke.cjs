@@ -154,3 +154,11 @@ console.log('Shortened quick clock and gapless narration timing verified');
 
 for(const lang of ['en','es'])for(let l=0;l<5;l++)for(let i=0;i<300;i++){const q=calendarLogic.calendarPuzzle(l,i,lang),ids=calendarAudio.calendarNarrationPlan({calendarClips:q.clips});assert.ok(ids.length,q.prompt);for(const id of ids)assert.ok(calendarAudio.CALENDAR_NARRATION_TEXT[id][lang]);assert.equal(JSON.stringify(narration.instructionPlan({mode:'calendar',calendarClips:q.clips})),JSON.stringify(calendarAudio.CALENDAR_RECORDINGS_READY?ids:[]))}
 console.log('Calendar narration plans verified');
+
+// Shared welcome sign branding applies to both system color schemes.
+assert.ok(html.includes('<div class="welcomeSign"><h1>Kailuna <span>Academy</span></h1>'));
+assert.ok(html.includes('media="(prefers-color-scheme: dark)" srcset="quest-art/welcome-hero-dark.webp"'));
+assert.ok(html.includes('class="welcomeHeroArt" src="quest-art/welcome-hero.webp"'));
+assert.ok(html.includes('<title>Kailuna Academy</title>'));
+assert.ok(!html.includes('Clock Academy'));
+console.log('Kailuna Academy shared light/dark welcome branding verified');
