@@ -8,7 +8,7 @@ All 47 WebP files in STORYBOOK_ASSET_IDS were checked at commit 44f6b2d5defa89e8
 |---|---|---|---|
 | bedtime.webp | 99 × 57 | Day in order: Bedtime tile | Completed v1.141 — 1024 × 1024 square watercolor |
 | trophy.webp | 182 × 83 | Round completion modal | Completed v1.144 — 1200 × 600 watercolor |
-| dashboard.webp | 321 × 143 | Daily mission artwork | 1400 × 620, preserve existing landscape composition |
+| dashboard.webp | 321 × 143 | Daily mission artwork | Completed v1.145 — 1400 × 620 watercolor |
 | celebrate.webp | 314 × 156 | Round completion modal | 1200 × 600, warm celebratory painting |
 
 Bedtime is particularly small because its landscape image is fitted with object-fit:contain inside an equal-height activity tile. Repaint with a square composition and tight subject framing instead of stretching or upscaling the original. Keep the shared routine layout, labels, and selection-number badge intact. Inspect real iPhone portrait and iPad layouts after replacement.
