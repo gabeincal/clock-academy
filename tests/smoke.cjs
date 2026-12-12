@@ -162,3 +162,6 @@ assert.ok(html.includes('class="welcomeHeroArt" src="quest-art/welcome-hero.webp
 assert.ok(html.includes('<title>Kailuna Academy</title>'));
 assert.ok(!html.includes('Clock Academy'));
 console.log('Kailuna Academy shared light/dark welcome branding verified');
+
+// Dark welcome sign uses a smaller type scale and inset position; light sign remains unchanged.
+{const css=fs.readFileSync(root+"style.css","utf8");assert.ok(css.includes(".welcomeSign{position:absolute;left:22%;top:43%;width:35%;height:43%"));assert.ok(css.includes(".welcomeSign{left:21%;top:40%;width:32%;height:42%;gap:1.1cqw}"));assert.ok(css.includes("font-size:clamp(14px,6.1cqw,39px);line-height:1.04"));assert.ok(css.includes("font-size:clamp(8px,2.5cqw,16px);padding-top:1.1cqw"));}

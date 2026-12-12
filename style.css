@@ -733,9 +733,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 @media screen and (prefers-color-scheme: dark){
  #welcome.storybookWelcome{background:#182721;color:#edf3e9;color-scheme:dark}
  #welcome.storybookWelcome .welcomeHero{aspect-ratio:941/508}
- #welcome.storybookWelcome .welcomeSign{left:19%;top:39%;width:36%;height:44%}
- #welcome.storybookWelcome .welcomeSign h1{color:#294435;text-shadow:0 1px #ffedc1}
- #welcome.storybookWelcome .welcomeSign .welcomeTagline{color:#594328}
+ /* Dark artwork has a narrower usable sign area; reserve space beside the lantern and inside the curved border. */
+ #welcome.storybookWelcome .welcomeSign{left:21%;top:40%;width:32%;height:42%;gap:1.1cqw}
+ #welcome.storybookWelcome .welcomeSign h1{max-width:100%;font-size:clamp(14px,6.1cqw,39px);line-height:1.04;letter-spacing:-.035em;color:#294435;text-shadow:0 1px #ffedc1}
+ #welcome.storybookWelcome .welcomeSign h1 span{white-space:nowrap}
+ #welcome.storybookWelcome .welcomeSign .welcomeTagline{font-size:clamp(8px,2.5cqw,16px);padding-top:1.1cqw;line-height:1.15;color:#594328}
  #welcome .welcomeHero .languagePicker{background:#22362e;border-color:#668373}
  #welcome .welcomeHero .languagePicker button{color:#e4ecdf}
  #welcome .welcomeHero .languagePicker button.active{background:#456d57;color:#fffdf3}
