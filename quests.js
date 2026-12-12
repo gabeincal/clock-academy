@@ -16,7 +16,7 @@ const QUEST_NOTICE_LAYOUTS={
  rocket:['Launch time','Hora del despegue','metal',[1086/1448,.42,.09,.49,.48]],
  bus:['Bus arrives','Llega el autobús','paper',[1086/1448,.44,.08,.45,.37],'scene-bus'],
  sail:['Set sail','Hora de zarpar','paper',[1086/1448,.44,.08,.46,.39]],
- balloon:['Balloon ride','Paseo en globo','paper',[439/587,255/439,132/587,160/439,178/587]],
+ balloon:['Balloon ride','Paseo en globo','paper',[1056/1408,.44,.29,.50,.42]],
  cookies:['Cookies ready','Galletas listas','chalk',[1101/1428,.50,.09,.44,.44]],
  pizza:['Pizza ready','Pizza lista','paper',[1086/1448,.55,.055,.37,.185],'scene-pizza'],
  pancakes:['Breakfast','Desayuno','paper',[1086/1448,.61,.045,.33,.145],'scene-pancakes'],
