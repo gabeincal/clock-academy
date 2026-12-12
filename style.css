@@ -1036,3 +1036,42 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
  #gameScreen.storybookGame:not(.hidden) .game #feedback.bad{color:#ffbda9;background:#25332c}
  #gameScreen.storybookGame .gameFooter #clockRetrySkip{background:#34453b;color:#edf3e9;border-color:#78917b}
 }
+
+/* Duration literacy: large touch targets, a chronological track and illustrated word problems. */
+#gameScreen.storybookGame[data-active-mode="duration"] #miniBoard{width:100%;height:100%;max-width:600px;min-height:0;padding:4px;box-sizing:border-box}
+#miniBoard .durationPanel{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:auto;color:#344d40}
+.durationCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;min-width:0;font-size:clamp(13px,3.6vw,19px)}
+.durationCard>strong{overflow-wrap:anywhere}
+.durationPanel>.durationCard{flex:1;background:#fff8e9;border:2px solid #d3c19f;border-radius:18px;padding:10px}
+.durationEmoji{font-size:clamp(28px,9vw,56px);line-height:1.1}
+.durationPanel>.durationCard .durationEmoji{font-size:clamp(56px,22vw,120px)}
+.durationTrack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;position:relative}
+.durationSlot{min-width:0;min-height:70px;border:2px dashed #b9a885;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;text-align:center;gap:2px;font-size:clamp(10px,2.8vw,15px);background:#fff8e9;overflow-wrap:anywhere}
+.durationSlot>b{background:#668b79;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;color:#fff}
+.durationSlot.filled{border-style:solid;border-color:#668b79;background:#e1ebd6}
+.durationOrder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
+.durationOrder[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#miniBoard .durationOrder button{min-height:64px;padding:5px 3px}
+#miniBoard .durationOrder button.matched{opacity:.55}
+#gameScreen[data-active-mode="duration"] #options{display:block}
+.durationChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.durationEndChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gameScreen[data-active-mode="duration"] .durationChoices button{min-height:48px;font-size:clamp(15px,4vw,21px);padding:4px 2px}
+.durationStory{min-height:0;flex:1;overflow:hidden;display:flex;justify-content:center}
+#gameScreen.storybookGame #miniBoard .durationStory .miniScene{width:100%;height:100%;object-fit:contain;max-height:100%}
+.durationEquation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.durationEquation .durationCard{background:#fff8e9;border:1px solid #cfbd99;border-radius:10px;padding:4px;min-height:52px;font-variant-numeric:tabular-nums}
+.durationEquation .durationEmoji{font-size:22px}
+@media(prefers-color-scheme:dark){
+ #miniBoard .durationPanel{color:#e7ede3}
+ .durationPanel>.durationCard,.durationSlot,.durationEquation .durationCard{background:#34483d;color:#edf3e9;border-color:#78917b}
+ .durationSlot.filled{background:#41634b;color:#edf3e9}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #miniBoard .durationPanel{gap:4px}
+ .durationSlot{min-height:46px;font-size:12px}
+ .durationOrder button .durationEmoji{font-size:24px}
+ #miniBoard .durationOrder button{min-height:44px}
+ .durationOrder .durationCard{font-size:12px}
+ .durationEquation .durationCard{min-height:40px;font-size:12px}
+}

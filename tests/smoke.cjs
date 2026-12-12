@@ -50,3 +50,16 @@ assert.ok(miniHandMarkup.includes('d="M50 50V27" stroke="#a95038" stroke-width="
 assert.ok(miniHandMarkup.includes('d="M50 50V14" stroke="#39736e" stroke-width="2.025"'));
 assert.ok(app.includes("$('clock').addEventListener('pointerdown'"));
 console.log('25% thinner main and mini-game clock hands verified');
+
+// Duration learning progression and end-time arithmetic.
+const durationLogic=new Function("const gameShuffle=a=>a.slice();"+app.slice(app.indexOf('const DURATION_ESTIMATES='),app.indexOf('function durationLabelSeconds('))+";return {DURATION_ESTIMATES,DURATION_SORTS,DURATION_DAYS,durationStage,durationEstimate,durationStory}")();
+for(let i=0;i<16;i++){assert.equal(durationLogic.durationStage(i,0),i%2);assert.equal(durationLogic.durationStage(i,2),i%4)}
+for(let i=0;i<durationLogic.DURATION_ESTIMATES.length;i++){const p=durationLogic.durationEstimate(i);assert.ok(p.choices.includes(p.unit));assert.equal(new Set(p.choices).size,3)}
+for(const set of [...durationLogic.DURATION_SORTS,...durationLogic.DURATION_DAYS])assert.equal(new Set(set.map(x=>x[2])).size,set.length);
+for(const level of [2,3,4])for(let i=0;i<500;i++){const p=durationLogic.durationStory(level);assert.equal(p.finish,p.start+p.duration);assert.equal(p.choices.length,4);assert.equal(new Set(p.choices).size,4);assert.ok(p.choices.includes(p.finish));assert.ok(p.choices.every(t=>t>p.start&&t<1440))}
+const movie=durationLogic.durationStory(2,(()=>{const a=[0,.65,.5];return ()=>a.shift()})());assert.equal(movie.start,960);assert.equal(movie.duration,90);assert.equal(movie.finish,1050);
+assert.ok(app.includes("if(mode==='duration'){renderDurationChallenge(board);return}"));
+assert.ok(app.includes("if(mode==='food'){answer(clockAnswerMatches(shown,target));return}"));
+assert.ok(audio.includes('function playDurationNarration('));
+for(const group of ['explorer','scout','adventurer','grownup'])for(let l=0;l<5;l++){const p={group,currentLevel:l};assert.ok(levelGames.eligibleModes(p,l).includes('duration'));assert.ok(levelGames.makeMission(p,l).plan.includes('duration'))}
+console.log('Duration estimates, ordering, mission integration and end-time arithmetic verified');
