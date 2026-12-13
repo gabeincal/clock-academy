@@ -19,7 +19,7 @@ const QUEST_NOTICE_LAYOUTS={
  balloon:['Balloon ride','Paseo en globo','paper',[1056/1408,.44,.29,.50,.42]],
  cookies:['Cookies ready','Galletas listas','chalk',[1101/1428,.50,.09,.44,.44]],
  pizza:['Pizza ready','Pizza lista','paper',[1086/1448,.55,.055,.37,.185],'scene-pizza'],
- pancakes:['Breakfast','Desayuno','paper',[1086/1448,.61,.045,.33,.145],'scene-pancakes'],
+ pancakes:['Breakfast','Desayuno','paper',[1086/1448,.41,.09,.49,.39],'scene-pancakes'],
  icecream:['Ice cream arrives','Llega el helado','gold',[1086/1448,.55,.045,.39,.17]],
  cake:['Cake time','Hora del pastel','gold',[1086/1448,.55,.045,.39,.17]],
  picnic:['Picnic begins','Empieza el pícnic','paper',[1086/1448,.55,.045,.39,.17],'scene-picnic'],

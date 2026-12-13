@@ -168,3 +168,15 @@ console.log('Kailuna Academy shared light/dark welcome branding verified');
 
 // The web academy artwork must be present at the expected icon resolutions.
 {const manifest=JSON.parse(fs.readFileSync(root+'manifest.webmanifest','utf8'));const worker=fs.readFileSync(root+'sw.js','utf8');for(const [file,size] of Object.entries({'favicon.png':32,'apple-touch-icon.png':180,'clock-icon-192.png':192,'clock-icon-512.png':512})){const png=fs.readFileSync(root+file);assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);assert.ok(worker.includes("'"+file+"?v=2'"));}assert.ok(html.includes('href="manifest.webmanifest?v=2"'));assert.ok(manifest.icons.every(icon=>icon.src.endsWith('?v=2')));}
+
+ // Pancake morning: the large painted board must fit controls in normal portrait play.
+const pancakeLayout=vm.runInNewContext(fs.readFileSync(root+'quests.js','utf8')+';({questSceneLayout,questControlLayout})');
+const pancakeBoard=pancakeLayout.questSceneLayout('pancakes');
+assert.equal(pancakeBoard.asset,'scene-pancakes');
+assert.ok(pancakeBoard.w>=.48&&pancakeBoard.h>=.38);
+assert.ok(pancakeBoard.x+pancakeBoard.w<=.91&&pancakeBoard.y+pancakeBoard.h<=.49);
+for(const [width,height] of [[320,450],[360,500],[390,520],[768,850]])for(const mode of ['set','listen']){
+ const placement=pancakeLayout.questControlLayout(width,height,pancakeBoard,mode);
+ assert.ok(placement.stage.width<=width+.01&&placement.stage.height<=height+.01);
+ assert.ok(['board','below'].includes(placement.placement));
+}
