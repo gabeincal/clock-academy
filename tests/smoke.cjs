@@ -183,3 +183,6 @@ for(const [width,height] of [[320,450],[360,500],[390,520],[768,850]])for(const 
 
 // Academy welcome sign is curriculum-neutral in both languages.
 {const localeSource=fs.readFileSync(root+'i18n.js','utf8');assert.ok(html.includes('data-i18n="Little discoveries, big adventures.">Little discoveries, big adventures.</p>'));assert.ok(localeSource.includes('"Little discoveries, big adventures.":"Pequeños descubrimientos, grandes aventuras."'));assert.ok(!html.includes('Learning time, one tick at a time.'));}
+
+// Mission feedback is optional, web-only, and independent of learning rewards.
+{const eligible=vm.runInNewContext(app.slice(app.indexOf('function webMissionRatingEligible'),app.indexOf('function prepareMissionRating'))+';webMissionRatingEligible');assert.equal(eligible(true,true,false),true);assert.equal(eligible(true,false,false),false);assert.equal(eligible(false,true,false),false);assert.equal(eligible(true,true,true),false);assert.equal((html.match(/data-mission-rating="[1-5]"/g)||[]).length,5);const native=fs.readFileSync(root+'ios/App/App/SceneDelegate.swift','utf8');assert.ok(native.includes('registerPluginInstance(ClockReviewPlugin())'));assert.ok(native.includes('AppStore.requestReview(in: scene)'));assert.ok(native.includes('days.count >= 3'));assert.ok(native.includes('120 * 24 * 60 * 60'));}

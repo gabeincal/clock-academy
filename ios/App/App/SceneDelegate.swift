@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AVFoundation
+import StoreKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -29,6 +30,7 @@ class ClockViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ClockHapticsPlugin())
         bridge?.registerPluginInstance(ClockWelcomeAudioPlugin())
+        bridge?.registerPluginInstance(ClockReviewPlugin())
     }
 }
 
@@ -189,5 +191,62 @@ public class ClockWelcomeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         announcementPlayer?.stop()
         player?.stop()
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
+    }
+}
+
+
+/* System-only App Store reviews. No rating, learner identity or review text is
+   collected by the app; only device-local scheduling metadata is retained. */
+@objc(ClockReviewPlugin)
+public class ClockReviewPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ClockReviewPlugin"
+    public let jsName = "ClockReview"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "recordMission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestIfEligible", returnType: CAPPluginReturnPromise)
+    ]
+    private let defaults = UserDefaults.standard
+    private let daysKey = "academy.review.successfulDays"
+    private let requestKey = "academy.review.lastRequest"
+
+    @objc func recordMission(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let day = call.getString("day"),
+                  day.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil else {
+                call.resolve()
+                return
+            }
+            var days = self.defaults.stringArray(forKey: self.daysKey) ?? []
+            if !days.contains(day) {
+                days.append(day)
+                self.defaults.set(Array(days.suffix(3)), forKey: self.daysKey)
+            }
+            call.resolve()
+        }
+    }
+
+    @objc func requestIfEligible(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let days = self.defaults.stringArray(forKey: self.daysKey) ?? []
+            let now = Date()
+            let last = self.defaults.object(forKey: self.requestKey) as? Date
+            guard days.count >= 3,
+                  last.map({ now.timeIntervalSince($0) >= 120 * 24 * 60 * 60 }) ?? true,
+                  let scene = self.bridge?.viewController?.viewIfLoaded?.window?.windowScene,
+                  scene.activationState == .foregroundActive else {
+                call.resolve()
+                return
+            }
+            // StoreKit decides whether the sheet is actually displayed.
+            // Record attempts, not presumed reviews, to avoid repeated requests.
+            self.defaults.set(now, forKey: self.requestKey)
+            self.defaults.removeObject(forKey: self.daysKey)
+            if #available(iOS 18.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve()
+        }
     }
 }

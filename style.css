@@ -1145,3 +1145,14 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:absolute}
  #miniBoard .foodZoomed .foodFaceSpace{grid-column:2;grid-row:1}
  #miniBoard .foodZoomed .foodZoom{grid-column:2;grid-row:2}
 }
+
+/* Optional web-only mission feedback, separate from earned learning stars. */
+#missionRating{margin:8px auto 12px;padding:8px 10px;border:1px solid #b9c7a9;border-radius:16px;background:#ffffff65;max-width:340px}
+#missionRating h3{margin:0 0 4px;font-size:clamp(15px,3.8vw,19px);line-height:1.25}
+#missionRating .missionRatingStars{display:flex;justify-content:center;gap:4px}
+#missionRating .missionRatingStars button{flex:1;min-width:0;max-width:55px;min-height:44px;padding:0;border:0;border-radius:10px;box-shadow:none;background:transparent;color:#a49b86;font-size:clamp(28px,8vw,42px);line-height:1;touch-action:manipulation}
+#missionRating .missionRatingStars button.selected{color:#b68120;text-shadow:0 1px #82580d}
+#missionRating .missionRatingStars button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#missionRating #missionRatingThanks{font-size:13px;margin:4px 0 0}
+@media(prefers-color-scheme:dark){#missionRating{background:#1a2921;border-color:#657b69}#missionRating .missionRatingStars button{color:#a6afa2}#missionRating .missionRatingStars button.selected{color:#f4ce72;text-shadow:none}}
+@media(max-height:650px){#roundOverlay:has(#missionRating:not(.hidden)) .roundCelebrate{display:none}}
