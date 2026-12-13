@@ -180,3 +180,6 @@ for(const [width,height] of [[320,450],[360,500],[390,520],[768,850]])for(const 
  assert.ok(placement.stage.width<=width+.01&&placement.stage.height<=height+.01);
  assert.ok(['board','below'].includes(placement.placement));
 }
+
+// Academy welcome sign is curriculum-neutral in both languages.
+{const localeSource=fs.readFileSync(root+'i18n.js','utf8');assert.ok(html.includes('data-i18n="Little discoveries, big adventures.">Little discoveries, big adventures.</p>'));assert.ok(localeSource.includes('"Little discoveries, big adventures.":"Pequeños descubrimientos, grandes aventuras."'));assert.ok(!html.includes('Learning time, one tick at a time.'));}
