@@ -149,6 +149,11 @@ const INSTRUCTION_IDS = [
   'train-read',
   'train-set',
 ];
+// Extra story quests (quests.js MORE_QUESTS / NEW_SCENE_QUESTS) that are fully ready: narration
+// recorded and, for new scenes, painting added. scripts/record-quests.py and
+// scripts/enable-scene.cjs maintain this list; never list an id whose files are missing.
+const MORE_QUESTS_READY = [];
+INSTRUCTION_IDS.push(...MORE_QUESTS_READY.flatMap((id) => [id + '-at', id + '-read']));
 // Contextual Spanish time recordings use "a la/a las" instead of "es la/son las".
 const CONTEXT_TIME_FILES = Array.from(
   { length: 720 },

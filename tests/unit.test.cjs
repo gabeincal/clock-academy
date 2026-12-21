@@ -52,7 +52,17 @@ const app = load(
   { tr, Math, Intl, Date },
 );
 const audio = load('audio.js', ['audioFile']);
-const quests = load('quests.js', ['TIME_QUESTS', 'QUEST_HOURS', 'questTargets']);
+const quests = load('quests.js', [
+  'TIME_QUESTS',
+  'MORE_QUESTS',
+  'NEW_SCENE_QUESTS',
+  'MORE_QUEST_HOURS',
+  'NEW_SCENE_TITLES',
+  'QUEST_HOURS',
+  'questTargets',
+  'activeQuests',
+  'questSceneId',
+]);
 
 test('fmt formats 12-hour, 24-hour and AM/PM times', () => {
   assert.equal(app.fmt(0), '12:00');
@@ -87,7 +97,7 @@ test('a mission is 10 questions and needs 8 correct to pass', () => {
 });
 
 test('every story quest has valid target times at every level', () => {
-  for (const [id] of quests.TIME_QUESTS)
+  for (const [id] of [...quests.TIME_QUESTS, ...quests.MORE_QUESTS, ...quests.NEW_SCENE_QUESTS])
     for (const step of app.steps)
       for (const digital of [false, true]) {
         const targets = quests.questTargets(id, step, digital);
@@ -97,6 +107,33 @@ test('every story quest has valid target times at every level', () => {
           assert.ok(t >= 0 && t < (digital ? 1440 : 720));
         }
       }
+});
+
+test('extra story quests are complete and only appear once ready', () => {
+  const extra = [...quests.MORE_QUESTS, ...quests.NEW_SCENE_QUESTS];
+  const ids = [...quests.TIME_QUESTS, ...extra].map((q) => q[0]);
+  assert.equal(new Set(ids).size, ids.length, 'quest ids must be unique');
+  for (const q of extra) {
+    assert.equal(q.length, 7, q[0]);
+    for (const text of q) assert.ok(text && text.trim() === text, q[0]);
+    assert.ok(q[6].startsWith('¿') && q[6].endsWith('?'), q[0]);
+    assert.ok(q[5].endsWith('?'), q[0]);
+  }
+  for (const q of quests.MORE_QUESTS) {
+    const base = quests.questSceneId(q[0]);
+    assert.ok(
+      quests.TIME_QUESTS.some((t) => t[0] === base),
+      q[0] + ' needs a base scene',
+    );
+    assert.ok(quests.MORE_QUEST_HOURS[q[0]], q[0] + ' needs hours');
+  }
+  for (const q of quests.NEW_SCENE_QUESTS) {
+    assert.ok(quests.NEW_SCENE_TITLES[q[0]], q[0] + ' needs board titles');
+    assert.ok(quests.MORE_QUEST_HOURS[q[0]], q[0] + ' needs hours');
+  }
+  assert.equal(quests.activeQuests([]).length, quests.TIME_QUESTS.length);
+  assert.equal(quests.activeQuests(['train-2', 'beach']).length, quests.TIME_QUESTS.length + 2);
+  assert.equal(quests.activeQuests(['nope']).length, quests.TIME_QUESTS.length);
 });
 
 test('learners see the right game modes for their grade and level', () => {

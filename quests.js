@@ -272,6 +272,449 @@ const TIME_QUESTS = [
     '¿A qué hora empieza el concurso de burbujas?',
   ],
 ];
+// Second stories on the existing paintings (no new art). Hours and board follow the base scene.
+const MORE_QUESTS = [
+  [
+    'train-2',
+    "Grandpa's visit",
+    'La visita del abuelo',
+    "Grandpa's train arrives",
+    'El tren del abuelo llega',
+    "When does Grandpa's train arrive?",
+    '¿A qué hora llega el tren del abuelo?',
+  ],
+  [
+    'plane-2',
+    'Safe landing',
+    'Aterrizaje seguro',
+    "Sofia's plane lands",
+    'El avión de Sofía aterriza',
+    "When does Sofia's plane land?",
+    '¿A qué hora aterriza el avión de Sofía?',
+  ],
+  [
+    'rocket-2',
+    'Space wake-up',
+    'Despertar espacial',
+    'The astronauts wake up',
+    'Los astronautas despiertan',
+    'When do the astronauts wake up?',
+    '¿A qué hora despiertan los astronautas?',
+  ],
+  [
+    'bus-2',
+    'Bus stop',
+    'Parada del autobús',
+    'The bus picks up Leo',
+    'El autobús recoge a Leo',
+    'When does the bus pick up Leo?',
+    '¿A qué hora recoge el autobús a Leo?',
+  ],
+  [
+    'sail-2',
+    'Race day',
+    'Día de regata',
+    'The sailboat race starts',
+    'La regata de veleros empieza',
+    'When does the sailboat race start?',
+    '¿A qué hora empieza la regata de veleros?',
+  ],
+  [
+    'balloon-2',
+    'Soft landing',
+    'Aterrizaje suave',
+    'The balloon comes down',
+    'El globo aterriza',
+    'When does the balloon come down?',
+    '¿A qué hora aterriza el globo?',
+  ],
+  [
+    'cookies-2',
+    'Into the oven',
+    'Al horno',
+    'The cookies go in the oven',
+    'Las galletas entran al horno',
+    'When do the cookies go in the oven?',
+    '¿A qué hora entran las galletas al horno?',
+  ],
+  [
+    'pizza-2',
+    'Dough time',
+    'Hora de la masa',
+    'We make the pizza dough',
+    'Preparamos la masa de pizza',
+    'When do we make the pizza dough?',
+    '¿A qué hora preparamos la masa de pizza?',
+  ],
+  [
+    'pancakes-2',
+    'Flip it!',
+    '¡A voltear!',
+    'Dad flips the pancakes',
+    'Papá voltea los panqueques',
+    'When does Dad flip the pancakes?',
+    '¿A qué hora voltea Papá los panqueques?',
+  ],
+  [
+    'icecream-2',
+    'Sweet shop',
+    'La heladería',
+    'The ice cream shop opens',
+    'La heladería abre',
+    'When does the ice cream shop open?',
+    '¿A qué hora abre la heladería?',
+  ],
+  [
+    'cake-2',
+    'Party guests',
+    'Los invitados',
+    'The party guests arrive',
+    'Llegan los invitados',
+    'When do the party guests arrive?',
+    '¿A qué hora llegan los invitados?',
+  ],
+  [
+    'picnic-2',
+    "Picnic's end",
+    'Fin del picnic',
+    "Teddy's picnic ends",
+    'El picnic del osito termina',
+    "When does Teddy's picnic end?",
+    '¿A qué hora termina el picnic del osito?',
+  ],
+  [
+    'penguins-2',
+    'Penguin show',
+    'Show de pingüinos',
+    'The penguin show starts',
+    'El espectáculo de pingüinos empieza',
+    'When does the penguin show start?',
+    '¿A qué hora empieza el espectáculo de pingüinos?',
+  ],
+  [
+    'dog-2',
+    'Bath time',
+    'Hora del baño',
+    'Buddy has his bath',
+    'Buddy toma su baño',
+    'When does Buddy have his bath?',
+    '¿A qué hora toma su baño Buddy?',
+  ],
+  [
+    'bunny-2',
+    'Sleepy bunny',
+    'Conejita dormilona',
+    'Bella takes her nap',
+    'Bella toma su siesta',
+    'When does Bella take her nap?',
+    '¿A qué hora toma su siesta Bella?',
+  ],
+  [
+    'giraffe-2',
+    'Zoo opening',
+    'Abre el zoológico',
+    'The zoo opens',
+    'El zoológico abre',
+    'When does the zoo open?',
+    '¿A qué hora abre el zoológico?',
+  ],
+  [
+    'flowers-2',
+    'Garden helpers',
+    'Ayudantes del jardín',
+    'We water the garden',
+    'Regamos el jardín',
+    'When do we water the garden?',
+    '¿A qué hora regamos el jardín?',
+  ],
+  [
+    'chickens-2',
+    'Egg hunt',
+    'Buscando huevos',
+    'We collect the eggs',
+    'Recogemos los huevos',
+    'When do we collect the eggs?',
+    '¿A qué hora recogemos los huevos?',
+  ],
+  [
+    'pirate-2',
+    'Dig for gold',
+    'A cavar el tesoro',
+    'The pirates dig for treasure',
+    'Los piratas buscan el tesoro',
+    'When do the pirates dig for treasure?',
+    '¿A qué hora buscan el tesoro los piratas?',
+  ],
+  [
+    'dino-2',
+    'Hatching day',
+    'El gran día',
+    'The dino egg hatches',
+    'El huevo de dinosaurio eclosiona',
+    'When does the dino egg hatch?',
+    '¿A qué hora eclosiona el huevo de dinosaurio?',
+  ],
+  [
+    'potion-2',
+    'Magic brew',
+    'Brebaje mágico',
+    'The potion stops bubbling',
+    'La poción deja de burbujear',
+    'When does the potion stop bubbling?',
+    '¿A qué hora deja de burbujear la poción?',
+  ],
+  [
+    'robot-2',
+    'Chore time',
+    'Hora de tareas',
+    'The robot starts its chores',
+    'El robot empieza sus tareas',
+    'When does the robot start its chores?',
+    '¿A qué hora empieza sus tareas el robot?',
+  ],
+  [
+    'dragon-2',
+    'Dragon tales',
+    'Cuentos de dragón',
+    "The dragon's story begins",
+    'El cuento del dragón empieza',
+    "When does the dragon's story begin?",
+    '¿A qué hora empieza el cuento del dragón?',
+  ],
+  [
+    'fairy-2',
+    'Twinkle lights',
+    'Luces brillantes',
+    'The fairy lights shine',
+    'Las luces de hadas brillan',
+    'When do the fairy lights shine?',
+    '¿A qué hora brillan las luces de hadas?',
+  ],
+  [
+    'soccer-2',
+    'Big match',
+    'Gran partido',
+    'The soccer final kicks off',
+    'La final de fútbol empieza',
+    'When does the soccer final kick off?',
+    '¿A qué hora empieza la final de fútbol?',
+  ],
+  [
+    'movie-2',
+    'Movie matinee',
+    'Película de la tarde',
+    'The cartoon starts',
+    'Empiezan los dibujos animados',
+    'When does the cartoon start?',
+    '¿A qué hora empiezan los dibujos animados?',
+  ],
+  [
+    'carnival-2',
+    'Big wheel',
+    'La rueda gigante',
+    'The Ferris wheel opens',
+    'La rueda de la fortuna abre',
+    'When does the Ferris wheel open?',
+    '¿A qué hora abre la rueda de la fortuna?',
+  ],
+  [
+    'books-2',
+    'Story hour',
+    'Hora del cuento',
+    'Story hour begins',
+    'La hora del cuento empieza',
+    'When does story hour begin?',
+    '¿A qué hora empieza la hora del cuento?',
+  ],
+  [
+    'stars-2',
+    'Shooting stars',
+    'Estrellas fugaces',
+    'The meteor shower begins',
+    'La lluvia de estrellas empieza',
+    'When does the meteor shower begin?',
+    '¿A qué hora empieza la lluvia de estrellas?',
+  ],
+  [
+    'bubbles-2',
+    'Bubble show',
+    'Show de burbujas',
+    'The bubble show begins',
+    'El show de burbujas empieza',
+    'When does the bubble show begin?',
+    '¿A qué hora empieza el show de burbujas?',
+  ],
+];
+// Brand-new scenes. They wait for painting + narration: see MORE_QUESTS_READY in instruction-assets.js.
+const NEW_SCENE_QUESTS = [
+  [
+    'lighthouse',
+    'Lighthouse night',
+    'Noche en el faro',
+    'The lighthouse light turns on',
+    'El faro se enciende',
+    'When does the lighthouse light turn on?',
+    '¿A qué hora se enciende el faro?',
+  ],
+  [
+    'farmmarket',
+    'Market morning',
+    'Mañana en el mercado',
+    "The farmers' market opens",
+    'El mercado se abre',
+    "When does the farmers' market open?",
+    '¿A qué hora se abre el mercado?',
+  ],
+  [
+    'swimming',
+    'Splash time',
+    'Hora de chapotear',
+    'Swimming lesson begins',
+    'La clase de natación empieza',
+    'When does the swimming lesson begin?',
+    '¿A qué hora empieza la clase de natación?',
+  ],
+  [
+    'campfire',
+    'Campfire songs',
+    'Canciones de fogata',
+    'The campfire songs start',
+    'Las canciones de la fogata empiezan',
+    'When do the campfire songs start?',
+    '¿A qué hora empiezan las canciones de la fogata?',
+  ],
+  [
+    'puppets',
+    'Puppet show',
+    'Teatro de títeres',
+    'The puppet show begins',
+    'El teatro de títeres empieza',
+    'When does the puppet show begin?',
+    '¿A qué hora empieza el teatro de títeres?',
+  ],
+  [
+    'snowman',
+    'Snow day',
+    'Día de nieve',
+    'We build a snowman',
+    'Hacemos un muñeco de nieve',
+    'When do we build a snowman?',
+    '¿A qué hora hacemos un muñeco de nieve?',
+  ],
+  [
+    'firestation',
+    'Fire station',
+    'Estación de bomberos',
+    'The fire engine heads out to practice',
+    'El camión de bomberos sale a practicar',
+    'When does the fire engine head out to practice?',
+    '¿A qué hora sale a practicar el camión de bomberos?',
+  ],
+  [
+    'bakery',
+    'Fresh bread',
+    'Pan fresco',
+    'The bread comes out of the oven',
+    'El pan sale del horno',
+    'When does the bread come out of the oven?',
+    '¿A qué hora sale el pan del horno?',
+  ],
+  [
+    'aquarium',
+    'Dolphin show',
+    'Show de delfines',
+    'The dolphin show starts',
+    'El show de delfines empieza',
+    'When does the dolphin show start?',
+    '¿A qué hora empieza el show de delfines?',
+  ],
+  [
+    'band',
+    'Band practice',
+    'Ensayo de la banda',
+    'Band practice starts',
+    'El ensayo de la banda empieza',
+    'When does band practice start?',
+    '¿A qué hora empieza el ensayo de la banda?',
+  ],
+  [
+    'beach',
+    'Sandcastle day',
+    'Día de castillos de arena',
+    'The sandcastle contest begins',
+    'El concurso de castillos de arena empieza',
+    'When does the sandcastle contest begin?',
+    '¿A qué hora empieza el concurso de castillos de arena?',
+  ],
+  [
+    'spacewalk',
+    'Space walk',
+    'Caminata espacial',
+    'The space walk starts',
+    'La caminata espacial empieza',
+    'When does the space walk start?',
+    '¿A qué hora empieza la caminata espacial?',
+  ],
+];
+const MORE_QUEST_HOURS = {
+  'train-2': [0, 24],
+  'plane-2': [0, 24],
+  'rocket-2': [0, 24],
+  'bus-2': [7, 9],
+  'sail-2': [8, 18],
+  'balloon-2': [6, 10],
+  'cookies-2': [8, 20],
+  'pizza-2': [11, 21],
+  'pancakes-2': [6, 11],
+  'icecream-2': [11, 20],
+  'cake-2': [10, 20],
+  'picnic-2': [10, 17],
+  'penguins-2': [11, 14],
+  'dog-2': [6, 20],
+  'bunny-2': [6, 10],
+  'giraffe-2': [9, 17],
+  'flowers-2': [7, 19],
+  'chickens-2': [6, 10],
+  'pirate-2': [8, 18],
+  'dino-2': [8, 18],
+  'potion-2': [0, 24],
+  'robot-2': [0, 24],
+  'dragon-2': [8, 17],
+  'fairy-2': [18, 23],
+  'soccer-2': [8, 20],
+  'movie-2': [10, 23],
+  'carnival-2': [10, 21],
+  'books-2': [9, 17],
+  'stars-2': [20, 2],
+  'bubbles-2': [9, 18],
+  lighthouse: [17, 22],
+  farmmarket: [7, 14],
+  swimming: [9, 19],
+  campfire: [18, 22],
+  puppets: [10, 18],
+  snowman: [9, 16],
+  firestation: [8, 18],
+  bakery: [5, 11],
+  aquarium: [10, 17],
+  band: [10, 20],
+  beach: [9, 18],
+  spacewalk: [0, 24],
+};
+// Notice titles for the new scenes, shown on the painted board.
+const NEW_SCENE_TITLES = {
+  lighthouse: ['Lighthouse', 'Faro'],
+  farmmarket: ['Market opens', 'Abre el mercado'],
+  swimming: ['Swim lesson', 'Clase de natación'],
+  campfire: ['Campfire', 'Fogata'],
+  puppets: ['Puppet show', 'Títeres'],
+  snowman: ['Snow fun', 'Diversión en la nieve'],
+  firestation: ['Fire drill', 'Práctica de bomberos'],
+  bakery: ['Fresh bread', 'Pan fresco'],
+  aquarium: ['Dolphin show', 'Show de delfines'],
+  band: ['Band practice', 'Ensayo'],
+  beach: ['Sandcastles', 'Castillos de arena'],
+  spacewalk: ['Space walk', 'Caminata espacial'],
+};
 const QUEST_HOURS = {
   train: [0, 24],
   plane: [0, 24],
@@ -305,7 +748,7 @@ const QUEST_HOURS = {
   bubbles: [9, 18],
 };
 function questTargets(id, step, digital) {
-  const [start, end] = QUEST_HOURS[id] || [0, 24];
+  const [start, end] = QUEST_HOURS[id] || MORE_QUEST_HOURS[id] || [0, 24];
   const values = new Set();
   for (let t = 0; t < 1440; t += step) {
     const h = t / 60;
@@ -314,11 +757,23 @@ function questTargets(id, step, digital) {
   }
   return [...values];
 }
+// The original 30 stories are always on. Extra stories switch on only when their narration
+// (and, for new scenes, their painting) is in the repo: see MORE_QUESTS_READY in
+// instruction-assets.js, which scripts/record-quests.py fills in after recording.
+function activeQuests(ready = typeof MORE_QUESTS_READY === 'undefined' ? [] : MORE_QUESTS_READY) {
+  return [...TIME_QUESTS, ...MORE_QUESTS, ...NEW_SCENE_QUESTS].filter(
+    (q) => TIME_QUESTS.includes(q) || ready.includes(q[0]),
+  );
+}
+// A second story on an existing painting shares that painting's board and look.
+function questSceneId(id) {
+  return id.replace(/-2$/, '');
+}
 let questBag = [],
   lastQuest = null;
 function nextQuest() {
   if (!questBag.length) {
-    questBag = TIME_QUESTS.slice();
+    questBag = activeQuests();
     for (let i = questBag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [questBag[i], questBag[j]] = [questBag[j], questBag[i]];
@@ -454,10 +909,30 @@ const QUEST_NOTICE_LAYOUTS = {
     [1101 / 1428, 0.53, 0.09, 0.41, 0.43],
   ],
 };
+// New scenes: board position is a first estimate from the art brief. Re-measure it against
+// the real painting (see AGENTS.md) before adding the id to MORE_QUESTS_READY.
+const NEW_SCENE_BOARD = [1086 / 1448, 0.45, 0.06, 0.45, 0.38];
 function questSceneLayout(id) {
-  const row = QUEST_NOTICE_LAYOUTS[id];
+  const row =
+    QUEST_NOTICE_LAYOUTS[questSceneId(id)] ||
+    (NEW_SCENE_TITLES[id] && [...NEW_SCENE_TITLES[id], 'paper', NEW_SCENE_BOARD]);
   if (!row) throw new Error('Missing story scene: ' + id);
-  const [en, es, theme, placement, asset = id] = row;
+  const [en, es, theme, placement, asset = questSceneId(id)] = row;
+  // A second story has its own short board title (the base title could be wrong, e.g. "departs").
+  const story = MORE_QUESTS.find((q) => q[0] === id);
+  if (story)
+    return {
+      asset,
+      en: story[1],
+      es: story[2],
+      theme,
+      embedded: true,
+      ratio: placement[0],
+      x: placement[1],
+      y: placement[2],
+      w: placement[3],
+      h: placement[4],
+    };
   if (!Array.isArray(placement)) throw new Error('Missing painted board coordinates: ' + id);
   const [ratio, x, y, w, h] = placement;
   return { asset, en, es, theme, embedded: true, ratio, x, y, w, h };
@@ -558,7 +1033,7 @@ function applyQuestBackground(id, gameMode, lang = 'en') {
   screen.classList.add('storybookGame');
   scene.classList.toggle('hidden', !use);
   scene.classList.remove('clockZoomed');
-  screen.dataset.questId = id;
+  screen.dataset.questId = questSceneId(id);
   scene.dataset.zoomMode = gameMode;
   zoom.setAttribute('aria-pressed', 'false');
   zoom.classList.toggle('hidden', !use);

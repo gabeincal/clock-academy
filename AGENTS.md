@@ -37,3 +37,7 @@ If the text attachment is not visible, inspect available conversation attachment
 ## Duration narration generation
 
 Run `python3 scripts/record-duration.py --enable` in the owner's existing Kokoro virtual environment (English af_heart, Spanish ef_dora, speed 0.9, 24 kHz mono MP3 at 48 kbps). The generator reads the bilingual catalog from instruction-assets.js, validates every MP3 with ffprobe, skips existing valid files, and only enables the offline manifest and increments the version after all files exist. Until enabled, the duration activity retains device TTS. Commit the complete audio set and version/manifest changes together; never turn on the readiness flag with missing files.
+
+## Extra story quests (v1.176)
+
+`MORE_QUESTS` (a second story on each existing painting, ids like `train-2`) and `NEW_SCENE_QUESTS` (12 new scenes that need paintings) live in `quests.js`. They stay hidden until their id is in `MORE_QUESTS_READY` (instruction-assets.js). On the Mac, `bash scripts/record-missing-voiceovers.sh` records the narration (`scripts/record-quests.py`), runs `scripts/enable-quests.cjs` (enables every quest whose files all exist, registers new paintings in `quest-art/manifest.js`, bumps the version), tests and pushes. New paintings: save as `quest-art/<id>.webp` (1086 x 1448), then **measure the real noticeboard** and replace `NEW_SCENE_BOARD` (or give the scene its own layout row) before enabling. Art briefs: project files `quests/QUEST-PROPOSAL.md`.
