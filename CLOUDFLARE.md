@@ -28,3 +28,7 @@ The new host has a different browser origin. Existing PWA/web localStorage, serv
 The allowlisted web build preserves the PWA and all MP3/WebP media, excluding source tools, native files, repository metadata and app-store source assets. It enforces Workers Free static file count and individual file size limits. Cloudflare credentials, billing and domain settings are deliberately outside the repository.
 
 References: https://developers.cloudflare.com/workers/static-assets/migration-guides/github-pages-to-workers/ and https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+
+## Deployment trigger diagnostic
+
+2026-12-20: Owner-approved documentation-only commit to test automatic Workers Builds on pushes to main. Verify the resulting build and live version separately.
