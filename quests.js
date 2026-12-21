@@ -586,6 +586,8 @@ function applyQuestBackground(id, gameMode, lang = 'en') {
   for (const [key, value] of Object.entries({ x: layout.x, y: layout.y, w: layout.w, h: layout.h }))
     stage.style.setProperty('--notice-' + key, value * 100 + '%');
   noticeTitle.textContent = lang === 'es' ? layout.es : layout.en;
+  if (lang === 'es' && id === 'books') stage.dataset.signEs = 'books';
+  else delete stage.dataset.signEs;
   if (img.getAttribute('src') !== src) img.src = src;
   fitQuestStage(scene, stage);
   if (typeof ResizeObserver === 'function' && !questSceneObserver) {
