@@ -57,25 +57,17 @@ print(f"SUCCESS: all {len(jobs)} bilingual MP3 recordings verified.", flush=True
 
 if args.enable:
     source = MANIFEST.read_text()
-    marker = "const CALENDAR_RECORDINGS_READY=false;"
-    if marker in source:
+    pattern = re.compile(r"const CALENDAR_RECORDINGS_READY\s*=\s*(true|false);")
+    found = pattern.search(source)
+    if not found:
+        raise RuntimeError("Calendar readiness flag not found in instruction-assets.js; inspect manifest.")
+    if found.group(1) == "false":
+        MANIFEST.write_text(pattern.sub("const CALENDAR_RECORDINGS_READY = true;", source, count=1))
         version = json.loads((ROOT/"version.json").read_text())["version"]
         major, minor = version.split(".")
         next_version = f"{major}.{int(minor)+1}"
-        files = ["index.html","package.json","package-lock.json","sw.js","version.json"]
-        updates = {}
-        for name in files:
-            p = ROOT/name
-            text = p.read_text()
-            if version not in text:
-                raise RuntimeError(f"Missing current version in {name}")
-            updates[p] = text.replace(version,next_version)
-        updates[MANIFEST] = source.replace(marker,"const CALENDAR_RECORDINGS_READY=true;",1)
-        for p, text in updates.items():
-            p.write_text(text)
+        subprocess.run(["node", str(ROOT/"scripts"/"bump-version.cjs"), next_version], check=True)
         print(f"Recordings enabled in v{next_version}.", flush=True)
-    elif "const CALENDAR_RECORDINGS_READY=true;" not in source:
-        raise RuntimeError("Unexpected readiness marker; inspect manifest.")
     else:
         print("Recordings already enabled; version unchanged.", flush=True)
 print("Run npm test, then commit the generated recordings and release files.")
