@@ -309,6 +309,13 @@ main{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 11px))}
 
 /* Keep profile forms inside the actual visible viewport, including iOS keyboard. */
 #profileDialog,#editProfileDialog{position:fixed;inset:auto;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;max-height:calc(var(--visible-height,100dvh) - max(12px,env(safe-area-inset-top)) - 12px);overflow-y:auto;overscroll-behavior:contain}
+@media (min-width:700px) {
+ #profileDialog:not(.keyboard-open),#editProfileDialog:not(.keyboard-open){
+  inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  margin:auto;transform:none;height:max-content;
+  max-height:calc(var(--visible-height,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+ }
+}
 #profileDialog h2:focus,#editProfileDialog h2:focus{outline:none}
 #profileDialog.keyboard-open,#editProfileDialog.keyboard-open{padding:12px;max-height:calc(var(--visible-height) - max(12px,env(safe-area-inset-top)) - 6px)}
 .keyboard-open #profileForm,.keyboard-open #editProfileForm{gap:6px}
@@ -676,7 +683,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 
 /* v1.87: illustrated academy entrance; all text and controls remain live. */
 #welcome.storybookWelcome{position:relative;width:100%;max-width:620px;height:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:0;margin:auto;border-radius:20px;background:#f8efd9;color:#284b37;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#welcome.storybookWelcome:has(#savedProfileSection:not(.hidden)){justify-content:flex-start}
 .welcomeHero{position:relative;flex:none;width:100%;aspect-ratio:1024/580;container-type:inline-size;isolation:isolate}
 .welcomeHeroArt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none}
 #welcome .welcomeHero .languagePicker{position:absolute;z-index:2;top:5.8%;right:4%;width:max(34%,132px);max-width:46%;gap:0;padding:2px;border-radius:999px;background:#fdf2d9;border:1px solid #fff9ec;box-shadow:0 2px 5px #254b4a33;justify-content:stretch}
@@ -712,18 +718,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
  #welcome.storybookWelcome .profileChoices .profileChip{aspect-ratio:auto;min-height:74px;padding:5px 3px;gap:3px}
  #welcome.storybookWelcome .profileChoices .profileInitial{width:42px;height:42px}
  #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{margin-top:8px;min-height:44px}
-}
-@media(orientation:landscape){
- #welcome.storybookWelcome{max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:8px;gap:8px}
- .welcomeHero{align-self:center;border-radius:16px;overflow:hidden}
- .welcomeProfilePanel{margin:0;min-height:0;padding:12px 10% 38px;align-self:stretch;justify-content:center;border-radius:16px}
- #welcome.storybookWelcome .profileChoices.compactProfiles{grid-template-columns:repeat(3,minmax(0,1fr))}
- #welcome.storybookWelcome .profileChoices .profileChip{aspect-ratio:auto;min-height:68px;padding:5px 3px;font-size:clamp(12px,2vw,16px)}
- #welcome.storybookWelcome .profileChoices .profileChip:only-child{aspect-ratio:auto;min-height:86px}
- #welcome.storybookWelcome .profileChoices .profileInitial{width:clamp(38px,8vh,60px);height:clamp(38px,8vh,60px)}
- #welcome.storybookWelcome #savedProfileHeading{font-size:20px;margin-bottom:7px}
- #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{margin-top:8px;min-height:44px;font-size:16px}
- #welcome.storybookWelcome .welcomeNote{font-size:12px}
 }
 
 /* v1.89: preserve profile names even in the compact six-card grid. */
@@ -828,18 +822,18 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 #welcome.storybookWelcome #savedProfiles .profileChipName{flex:none;line-height:1.2}
 #welcome.storybookWelcome #profileLimit{margin:10px 0 0}
 #welcome.storybookWelcome .welcomeNote{flex:none}
-@media (orientation:landscape){
- #welcome.storybookWelcome{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr);align-items:center;align-content:start;gap:10px;padding:8px}
- #welcome.storybookWelcome .welcomeHero{width:100%;align-self:center}
- #welcome.storybookWelcome .welcomeProfilePanel{align-self:center;min-height:max-content;padding:12px 9% 20px;gap:4px;background-size:100% 100%;justify-content:flex-start}
+@media (orientation:landscape) and (max-width:759px), (orientation:landscape) and (max-height:499px){
+ #welcome.storybookWelcome{max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr);align-items:center;align-content:start;gap:10px;padding:8px}
+ #welcome.storybookWelcome .welcomeHero{width:100%;align-self:center;border-radius:16px;overflow:hidden}
+ #welcome.storybookWelcome .welcomeProfilePanel{align-self:center;min-height:max-content;padding:12px 9% 20px;gap:4px;border-radius:16px;background-size:100% 100%;justify-content:flex-start}
  #welcome.storybookWelcome #savedProfileHeading{font-size:clamp(15px,4.8dvh,22px);margin:0 0 6px}
  #welcome.storybookWelcome #savedProfiles .profileChip{min-height:58px;padding:4px 3px;font-size:clamp(12px,3.6dvh,16px);gap:3px}
  #welcome.storybookWelcome #savedProfiles .profileInitial{width:clamp(28px,10dvh,52px);height:clamp(28px,10dvh,52px)}
+ #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{margin-top:8px;min-height:44px;font-size:16px}
  #welcome.storybookWelcome #profileLimit{font-size:11px;margin:6px 0 0}
  #welcome.storybookWelcome #manageProfiles{margin:2px auto 0;min-height:44px;font-size:14px}
  #welcome.storybookWelcome .welcomeNote{font-size:11px;margin:0}
-}
-@media (orientation:portrait){
+}@media (orientation:portrait){
  #welcome.storybookWelcome{display:flex;flex-direction:column;align-items:stretch}
  #welcome.storybookWelcome .welcomeProfilePanel{padding-top:18px;padding-bottom:clamp(44px,12vw,80px)}
 }
@@ -868,6 +862,42 @@ main:has(> #welcome.storybookWelcome:not(.hidden)){position:fixed;inset:0;height
  #welcome.storybookWelcome:not(.hidden){display:flex;flex-direction:column;justify-content:flex-start;gap:0}
  #welcome.storybookWelcome .welcomeHero{flex:0 0 auto}
  #welcome.storybookWelcome .welcomeProfilePanel{flex:1 0 auto;min-height:min-content}
+}
+
+/* v1.168: responsive illustrated entrance. Keep the phone layout unchanged;
+   use each source image's own proportions on tablet and desktop. */
+@media (min-width:760px) and (min-height:500px) and (orientation:landscape){
+ #welcome.storybookWelcome:not(.hidden){
+  display:grid;max-width:1200px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  grid-template-rows:auto;align-items:center;align-content:start;align-content:safe center;
+  gap:clamp(16px,2.2vw,32px);padding:clamp(12px,2vw,24px);background:transparent;
+ }
+ #welcome.storybookWelcome .welcomeHero{align-self:center;border-radius:18px;overflow:hidden}
+}
+@media (min-width:700px) and (orientation:portrait){
+ #welcome.storybookWelcome:not(.hidden){
+  max-width:540px;justify-content:flex-start;justify-content:safe center;background:transparent;
+ }
+ #welcome.storybookWelcome .welcomeHero{border-radius:18px 18px 0 0;overflow:hidden}
+}
+@media (min-width:760px) and (min-height:500px) and (orientation:landscape), (min-width:700px) and (orientation:portrait){
+ #welcome.storybookWelcome .welcomeProfilePanel{
+  flex:0 0 auto;align-self:center;width:100%;min-height:max-content;aspect-ratio:1024/956;
+  justify-content:center;gap:8px;padding:clamp(18px,2.6vw,32px) 10% clamp(40px,5vw,64px);
+  border-radius:18px;background-color:#f8efd9;background-size:100% auto;background-position:center bottom;
+ }
+ #welcome.storybookWelcome #savedProfileHeading{font-size:clamp(19px,2.1vw,26px);margin:0 0 10px}
+ #welcome.storybookWelcome #savedProfiles .profileChip{min-height:76px;font-size:clamp(13px,1.5vw,17px)}
+ #welcome.storybookWelcome #savedProfiles .profileInitial{width:50px;height:50px}
+ #welcome.storybookWelcome #newProfile,#welcome.storybookWelcome #firstProfile{margin-top:10px;min-height:48px;font-size:18px}
+ #welcome.storybookWelcome #manageProfiles{font-size:15px;margin:4px auto 0}
+ #welcome.storybookWelcome .welcomeNote{font-size:13px}
+}
+@media (min-width:700px) and (orientation:portrait){
+ #welcome.storybookWelcome .welcomeProfilePanel{border-radius:0 0 18px 18px}
+}
+@media screen and (prefers-color-scheme:dark) and (min-width:760px) and (min-height:500px) and (orientation:landscape), screen and (prefers-color-scheme:dark) and (min-width:700px) and (orientation:portrait){
+ #welcome.storybookWelcome .welcomeProfilePanel{aspect-ratio:941/1164;background-color:#22302b}
 }
 
 /* Keep gameplay anchored and reserve feedback/action space before answering. */
