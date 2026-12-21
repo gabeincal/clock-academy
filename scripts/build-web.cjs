@@ -19,6 +19,7 @@ const files = [
   'audio.js',
   'instruction-assets.js',
   'native-storage.js',
+  'grownup-gate.js',
   'sw.js',
   'version.json',
   'manifest.webmanifest',

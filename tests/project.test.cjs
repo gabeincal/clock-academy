@@ -16,6 +16,7 @@ const SOURCES = [
   'maptrail.js',
   'instruction-assets.js',
   'native-storage.js',
+  'grownup-gate.js',
   'sw.js',
   'quest-art/manifest.js',
 ];

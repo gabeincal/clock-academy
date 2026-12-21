@@ -223,7 +223,8 @@ public class ClockReviewPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "ClockReview"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "recordMission", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestIfEligible", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestIfEligible", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestNow", returnType: CAPPluginReturnPromise)
     ]
     private let defaults = UserDefaults.standard
     private let daysKey = "academy.review.successfulDays"
@@ -240,6 +241,25 @@ public class ClockReviewPlugin: CAPPlugin, CAPBridgedPlugin {
             if !days.contains(day) {
                 days.append(day)
                 self.defaults.set(Array(days.suffix(3)), forKey: self.daysKey)
+            }
+            call.resolve()
+        }
+    }
+
+    /* Called only after a grown-up passes the grown-up gate in the app (Kids Category rule).
+       StoreKit still decides whether the sheet is actually shown. */
+    @objc func requestNow(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let scene = self.bridge?.viewController?.viewIfLoaded?.window?.windowScene,
+                  scene.activationState == .foregroundActive else {
+                call.resolve()
+                return
+            }
+            self.defaults.set(Date(), forKey: self.requestKey)
+            if #available(iOS 18.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
             }
             call.resolve()
         }

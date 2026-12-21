@@ -7,6 +7,7 @@ const shell = [
   'index.html',
   'style.css?v=1.178',
   'native-storage.js?v=1.178',
+  'grownup-gate.js?v=1.178',
   'i18n.js?v=1.178',
   'quests.js?v=1.178',
   'maptrail.js?v=1.178',

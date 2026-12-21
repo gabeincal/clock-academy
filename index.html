@@ -100,6 +100,9 @@
           <p class="welcomeNote" data-i18n="No account needed. Just curiosity.">
             No account needed. Just curiosity.
           </p>
+          <button id="grownupsOpen" class="grownupsLink" type="button" data-i18n="For grown-ups">
+            For grown-ups
+          </button>
         </div>
       </section>
       <section id="journeyScreen" class="hidden">
@@ -420,6 +423,20 @@
           ><button id="clockRetrySkip" class="hidden" type="button" data-i18n="Skip">Skip</button>
         </footer>
       </div>
+      <dialog id="grownupsDialog" class="journeyDialog" aria-labelledby="grownupsTitle">
+        <h2 id="grownupsTitle" data-i18n="For grown-ups">For grown-ups</h2>
+        <p data-i18n="Kailuna Academy has no ads and no tracking. Progress stays on this device.">
+          Kailuna Academy has no ads and no tracking. Progress stays on this device.
+        </p>
+        <button id="grownupsPrivacy" type="button" data-i18n="Privacy policy">
+          Privacy policy
+        </button>
+        <button id="grownupsRate" class="hidden" type="button" data-i18n="Rate Kailuna Academy">
+          Rate Kailuna Academy
+        </button>
+        <div id="grownupsExtra"></div>
+        <button id="grownupsClose" class="primary" type="button" data-i18n="Close">Close</button>
+      </dialog>
       <dialog id="manageProfilesDialog" class="journeyDialog" aria-labelledby="manageProfilesTitle">
         <h2 id="manageProfilesTitle" data-i18n="Manage profiles">Manage profiles</h2>
         <div id="manageProfileList"></div>
@@ -624,6 +641,7 @@
       <div id="successMessage" role="status" aria-live="polite"></div>
     </div>
     <script src="native-storage.js?v=1.178"></script>
+    <script src="grownup-gate.js?v=1.178"></script>
     <script src="i18n.js?v=1.178"></script>
     <script src="quest-art/manifest.js?v=1.178"></script>
     <script src="quests.js?v=1.178"></script>

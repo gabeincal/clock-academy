@@ -425,21 +425,29 @@ $('missionRating').addEventListener('click', (e) => {
   }
   visibility('missionRatingThanks', true);
 });
-function recordNativeReviewMission(day) {
-  const plugin = nativeReviewPlugin();
-  if (!plugin?.recordMission) return Promise.resolve();
-  try {
-    return Promise.resolve(plugin.recordMission({ day })).catch(() => {});
-  } catch (e) {
-    return Promise.resolve();
-  }
-}
-function requestNativeMissionReview() {
-  if (document.hidden || !$('roundOverlay').open || portraitNoticeOpen()) return;
+/* App Store review requests are never automatic: a child could not tell them from a game
+   prompt. They only start from the grown-ups area, after the grown-up gate. */
+const PRIVACY_URL = 'https://academy.kailuna.co/privacy.html';
+const askGrownUp = () => window.GrownUpGate.ask({ language, tr });
+function requestNativeReview() {
   const plugin = nativeReviewPlugin();
   try {
-    if (plugin?.requestIfEligible) Promise.resolve(plugin.requestIfEligible()).catch(() => {});
+    if (plugin?.requestNow) Promise.resolve(plugin.requestNow()).catch(() => {});
   } catch (e) {}
+}
+function initGrownUps() {
+  visibility('grownupsRate', !!nativeReviewPlugin()?.requestNow);
+  $('grownupsOpen').onclick = async () => {
+    if (await askGrownUp()) $('grownupsDialog').showModal();
+  };
+  $('grownupsClose').onclick = () => $('grownupsDialog').close();
+  $('grownupsPrivacy').onclick = async () => {
+    if (await askGrownUp()) window.open(PRIVACY_URL, '_blank', 'noopener');
+  };
+  $('grownupsRate').onclick = () => {
+    $('grownupsDialog').close();
+    requestNativeReview();
+  };
 }
 function result() {
   cancelAdvance();
@@ -474,21 +482,9 @@ function result() {
   visibility('roundNextLevel', complete);
   $('gameScreen').classList.add('round-finished');
   prepareMissionRating(complete, passed);
-  const nativeMilestone = complete && passed && !dailyRun?.replay && !!nativeReviewPlugin(),
-    reviewRecord = nativeMilestone ? recordNativeReviewMission(dailyRun?.day || localDay()) : null;
   $('roundOverlay').showModal();
   celebrateLevel();
-  playFeedback(
-    complete ? 'mission-complete' : 'round-complete',
-    nativeMilestone
-      ? () => {
-          reviewRecord.then(() => {
-            if (finished && activeRunMission(learner(), dailyRun) === m)
-              requestNativeMissionReview();
-          });
-        }
-      : null,
-  );
+  playFeedback(complete ? 'mission-complete' : 'round-complete');
 }
 $('roundOverlay').addEventListener('cancel', (e) => e.preventDefault());
 function closeRound() {
@@ -1473,6 +1469,7 @@ function returnToManagement(dialog) {
   if (journeyStore.profiles.length) $('manageProfilesDialog').showModal();
 }
 function initProfileManagement() {
+  initGrownUps();
   $('manageProfiles').onclick = () => {
     renderManageProfiles();
     $('manageProfilesDialog').showModal();
