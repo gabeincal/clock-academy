@@ -9,6 +9,8 @@ const { root, assertMediaPresent } = require('./lib/assets.cjs');
 const out = path.join(root, 'dist-web');
 const files = [
   'index.html',
+  'privacy.html',
+  'support.html',
   'style.css',
   'app.js',
   'quests.js',
