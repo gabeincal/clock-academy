@@ -2181,13 +2181,17 @@ function renderFoodStand(board) {
       paint();
     }
   };
-  // Stop the zoomed overlay above the footer so "Check my time" stays visible and tappable.
+  // Keep the header, prompt and "Check my time" button visible: the zoomed view fills only the
+  // play area between them.
   function fitZoomAboveFooter() {
     if (!right.classList.contains('foodZoomed')) return;
     const footer = document.querySelector('#gameScreen .gameFooter');
-    const top = footer ? footer.getBoundingClientRect().top : window.innerHeight;
-    const gap = Math.max(0, Math.round(window.innerHeight - top));
-    right.style.bottom = gap > 0 && gap < window.innerHeight / 2 ? gap + 'px' : '';
+    const board = $('miniBoard');
+    const h = window.innerHeight;
+    const bottom = footer ? Math.round(h - footer.getBoundingClientRect().top) : 0;
+    const top = board ? Math.round(board.getBoundingClientRect().top) : 0;
+    right.style.bottom = bottom > 0 && bottom < h / 2 ? bottom + 'px' : '';
+    right.style.top = top > 0 && top < h / 2 ? top + 'px' : '';
   }
   function setZoom(open) {
     right.classList.toggle('foodZoomed', open);
@@ -2196,6 +2200,7 @@ function renderFoodStand(board) {
       window.addEventListener('resize', fitZoomAboveFooter);
     } else {
       right.style.bottom = '';
+      right.style.top = '';
       window.removeEventListener('resize', fitZoomAboveFooter);
     }
     context.hidden = !open;
@@ -3085,6 +3090,7 @@ function finishMiniGame(ok) {
     if (zoomed) {
       zoomed.classList.remove('foodZoomed');
       zoomed.style.bottom = '';
+      zoomed.style.top = '';
       zoomed.removeAttribute('role');
       zoomed.removeAttribute('aria-label');
       zoomed.querySelector('.foodZoomContext').hidden = true;
