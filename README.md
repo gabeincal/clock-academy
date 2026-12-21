@@ -15,12 +15,12 @@ Requires Node 22+. Run `npm install` once.
 
 Code that only makes sense on the website (update checker, service worker, update banner) sits between `web-only:start` and `web-only:end` comments in `app.js` and `index.html`. `scripts/build-native.cjs` strips those blocks from the iOS build.
 
-Work happens on branches with pull requests into `main`; `main` deploys the website.
+Commits to `main` deploy the website (Cloudflare Workers, Cloudflare Pages and GitHub Pages); pushes to any other branch get a Cloudflare Pages preview at `https://<branch>.kailuna-academy.pages.dev`. Run the tests before pushing to `main`.
 
 ## Release checklist
 1. `npm run version:bump -- <next>` for app releases (documentation-only changes need no bump).
 2. `npm test` and `npm run test:e2e`, then test all modes on Safari, including standalone iOS playback, level selection, update prompts and offline reload.
-3. Merge to `main` and verify the website deployment. Older v1.10 clients discover the release from the HTML version label, which must stay on one line (`>vX.Y</button>`).
+3. Push to `main` and verify the website deployment. Older v1.10 clients discover the release from the HTML version label, which must stay on one line (`>vX.Y</button>`).
 
 Offline: the app shell is cached after a successful online installation. Audio recordings are cached on demand; previously unplayed recordings require connectivity.
 

@@ -1,6 +1,6 @@
 # Kailuna Academy — agent deployment and artwork handoff
 
-> **Since December 2026 (branch `claude/takeover`):** the source is formatted with Prettier, `npm test` and `npm run test:e2e` replace the old string-matching `tests/smoke.cjs`, and version bumps use `npm run version:bump -- <next>`. Code changes go through a branch and pull request rather than direct commits to `main`. Keep web-only code inside the `web-only:start` / `web-only:end` markers. The artwork transfer process below is unchanged.
+> **Since December 2026:** the source is formatted with Prettier, `npm test` and `npm run test:e2e` replace the old string-matching `tests/smoke.cjs`, and version bumps use `npm run version:bump -- <next>`. Owner-approved changes still go directly to `main`; run `npm test` (and `npm run test:e2e` for UI changes) first. Keep web-only code inside the `web-only:start` / `web-only:end` markers. The artwork transfer process below is unchanged.
 
 Read this file before performing artwork uploads, commits, or releases. The owner has explicitly asked that future sessions reuse the working Base64 transfer process instead of repeatedly asking them to upload or run commands.
 
