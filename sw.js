@@ -1,30 +1,30 @@
-importScripts('quest-art/manifest.js?v=1.179', 'instruction-assets.js?v=1.179');
-const CACHE = 'clock-academy-v1.179',
+importScripts('quest-art/manifest.js?v=1.180', 'instruction-assets.js?v=1.180');
+const CACHE = 'clock-academy-v1.180',
   AUDIO = 'clock-academy-audio-v1';
 const root = new URL('./', self.location.href);
 const shell = [
   './',
   'index.html',
-  'style.css?v=1.179',
-  'native-storage.js?v=1.179',
-  'grownup-gate.js?v=1.179',
-  'i18n.js?v=1.179',
-  'quests.js?v=1.179',
-  'maptrail.js?v=1.179',
-  'quest-art/manifest.js?v=1.179',
+  'style.css?v=1.180',
+  'native-storage.js?v=1.180',
+  'grownup-gate.js?v=1.180',
+  'i18n.js?v=1.180',
+  'quests.js?v=1.180',
+  'maptrail.js?v=1.180',
+  'quest-art/manifest.js?v=1.180',
   ...(globalThis.STORYBOOK_ASSET_IDS || []).map((id) => 'quest-art/' + id + '.webp'),
-  'instruction-assets.js?v=1.179',
+  'instruction-assets.js?v=1.180',
   ...['en', 'es'].flatMap((l) =>
     INSTRUCTION_IDS.map(
       (id) => 'audio/instructions/' + l + '/' + id + '.mp3' + (id === 'quick' ? '?v=2' : ''),
     ),
   ),
   ...['ambient', 'english', 'espanol', 'calm-1', 'calm-2'].map(
-    (n) => 'audio/welcome/' + n + '.mp3?v=1.179',
+    (n) => 'audio/welcome/' + n + '.mp3?v=1.180',
   ),
   ...CONTEXT_TIME_FILES,
-  'app.js?v=1.179',
-  'audio.js?v=1.179',
+  'app.js?v=1.180',
+  'audio.js?v=1.180',
   'manifest.webmanifest?v=3',
   'apple-touch-icon.png?v=3',
   'favicon.png?v=3',
