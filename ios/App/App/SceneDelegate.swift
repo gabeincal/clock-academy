@@ -31,6 +31,8 @@ class ClockViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ClockHapticsPlugin())
         bridge?.registerPluginInstance(ClockWelcomeAudioPlugin())
         bridge?.registerPluginInstance(ClockReviewPlugin())
+        bridge?.registerPluginInstance(ClockStoragePlugin())
+        bridge?.registerPluginInstance(ClockPrintPlugin())
     }
 }
 
@@ -247,6 +249,104 @@ public class ClockReviewPlugin: CAPPlugin, CAPBridgedPlugin {
                 SKStoreReviewController.requestReview(in: scene)
             }
             call.resolve()
+        }
+    }
+}
+
+
+/* Native copy of saved progress (see native-storage.js). iOS can clear a web view's
+   localStorage when the device runs low on space; this file in Application Support is kept
+   and included in device/iCloud backups. Values are opaque strings owned by the web app. */
+@objc(ClockStoragePlugin)
+public class ClockStoragePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ClockStoragePlugin"
+    public let jsName = "ClockStorage"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getAll", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)
+    ]
+    private static let keyPrefix = "clock-academy-"
+    // Serial queue: saves are written in the order the app made them.
+    private let queue = DispatchQueue(label: "co.kailuna.academy.storage")
+
+    private var fileURL: URL? {
+        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let folder = support.appendingPathComponent("KailunaAcademy", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("saved-progress.json")
+    }
+
+    private func load() -> [String: String] {
+        guard let url = fileURL,
+              let data = try? Data(contentsOf: url),
+              let values = (try? JSONSerialization.jsonObject(with: data)) as? [String: String] else { return [:] }
+        return values
+    }
+
+    @objc func getAll(_ call: CAPPluginCall) {
+        queue.async {
+            call.resolve(["values": self.load()])
+        }
+    }
+
+    /* set({ key, value }) saves a value; value null removes the key. */
+    @objc func set(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), key.hasPrefix(Self.keyPrefix) else {
+            call.reject("Unsupported key")
+            return
+        }
+        let value = call.getString("value")
+        queue.async {
+            var values = self.load()
+            if let value = value { values[key] = value } else { values.removeValue(forKey: key) }
+            do {
+                guard let url = self.fileURL else { throw CocoaError(.fileNoSuchFile) }
+                let data = try JSONSerialization.data(withJSONObject: values)
+                try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                call.resolve()
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+}
+
+
+/* Certificate printing. window.print() does nothing in an iOS web view, so the app asks for
+   the system print sheet instead. WebKit lays the page out with the print stylesheet, which
+   shows only the open certificate. The sheet also offers Save to Files as a PDF. */
+@objc(ClockPrintPlugin)
+public class ClockPrintPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ClockPrintPlugin"
+    public let jsName = "ClockPrint"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func printPage(_ call: CAPPluginCall) {
+        let jobName = call.getString("jobName") ?? "Kailuna Academy"
+        DispatchQueue.main.async {
+            guard let webView = self.bridge?.webView, UIPrintInteractionController.isPrintingAvailable else {
+                call.reject("Printing is not available")
+                return
+            }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = jobName
+            let controller = UIPrintInteractionController.shared
+            controller.printInfo = info
+            controller.printFormatter = webView.viewPrintFormatter()
+            let completion: UIPrintInteractionController.CompletionHandler = { _, completed, error in
+                if let error = error { call.reject(error.localizedDescription) }
+                else { call.resolve(["completed": completed]) }
+            }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                // On iPad the sheet is a popover and needs an anchor.
+                controller.present(from: CGRect(x: webView.bounds.midX, y: webView.bounds.maxY - 80, width: 1, height: 1),
+                                   in: webView, animated: true, completionHandler: completion)
+            } else {
+                controller.present(animated: true, completionHandler: completion)
+            }
         }
     }
 }

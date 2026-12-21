@@ -333,9 +333,7 @@ function applyLocale() {
 function selectLanguage(value) {
   if (value !== 'en' && value !== 'es') return;
   language = value;
-  try {
-    localStorage.setItem('clock-academy-language', value);
-  } catch (e) {}
+  persist('clock-academy-language', value);
   applyLocale();
   renderLanguageChoices();
 }

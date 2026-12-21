@@ -15,6 +15,7 @@ const files = [
   'i18n.js',
   'audio.js',
   'instruction-assets.js',
+  'native-storage.js',
   'sw.js',
   'version.json',
   'manifest.webmanifest',

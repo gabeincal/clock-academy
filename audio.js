@@ -561,9 +561,7 @@ function initWelcomeAudio() {
   for (const button of document.querySelectorAll('[data-music-toggle]'))
     button.onclick = () => {
       welcomeMusicEnabled = !welcomeMusicEnabled;
-      try {
-        localStorage.setItem('clock-academy-welcome-music', welcomeMusicEnabled ? 'on' : 'off');
-      } catch (e) {}
+      persist('clock-academy-welcome-music', welcomeMusicEnabled ? 'on' : 'off');
       refreshWelcomeMusicButton();
       syncWelcomeAudio(true);
     };

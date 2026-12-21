@@ -38,9 +38,7 @@ function setting() {
   return mode === 'set' || mode === 'listen';
 }
 function save() {
-  try {
-    localStorage.setItem('clock-academy-scores', JSON.stringify(scores));
-  } catch (e) {}
+  persist('clock-academy-scores', JSON.stringify(scores));
 }
 function el(tag, attrs, parent) {
   let e = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -388,6 +386,15 @@ function nativeReviewPlugin() {
   return window.Capacitor?.isNativePlatform?.() && window.Capacitor?.getPlatform?.() === 'ios'
     ? window.Capacitor?.Plugins?.ClockReview
     : null;
+}
+/* window.print() does nothing in the iOS app's web view, so use the native print sheet. */
+function printCertificate(name, cap = window.Capacitor, print = () => window.print()) {
+  const plugin = cap?.isNativePlatform?.() ? cap?.Plugins?.ClockPrint : null;
+  const jobName = 'Kailuna Academy – ' + (name || tr('Certified Time Master'));
+  if (!plugin?.printPage) return print();
+  try {
+    return Promise.resolve(plugin.printPage({ jobName })).catch(() => {});
+  } catch (e) {}
 }
 function webMissionRatingEligible(complete, passed, native) {
   return complete && passed && !native;
@@ -759,12 +766,7 @@ try {
   if (value && Array.isArray(value.profiles)) journeyStore = value;
 } catch (e) {}
 function journeySave() {
-  try {
-    localStorage.setItem(journeyKey, JSON.stringify(journeyStore));
-    return true;
-  } catch (e) {
-    return false;
-  }
+  return persist(journeyKey, JSON.stringify(journeyStore));
 }
 function localDay(d = new Date()) {
   return (
@@ -1621,7 +1623,7 @@ function initJourney() {
     $('certificateDialog').showModal();
   };
   $('certificateClose').onclick = () => $('certificateDialog').close();
-  $('certificatePrint').onclick = () => window.print();
+  $('certificatePrint').onclick = () => printCertificate($('certificateName').textContent);
   if (!journeyStore.profiles.length) createProfile();
   window.addEventListener('pageshow', () => {
     if (!$('journeyScreen').classList.contains('hidden')) renderJourney();

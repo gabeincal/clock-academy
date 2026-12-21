@@ -14,6 +14,7 @@ const SOURCES = [
   'i18n.js',
   'quests.js',
   'instruction-assets.js',
+  'native-storage.js',
   'sw.js',
   'quest-art/manifest.js',
 ];

@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="Kailuna Academy" />
     <link rel="manifest" href="manifest.webmanifest?v=3" />
     <title>Kailuna Academy</title>
-    <link rel="stylesheet" href="style.css?v=1.168" />
+    <link rel="stylesheet" href="style.css?v=1.169" />
   </head>
   <body>
     <main>
@@ -505,22 +505,6 @@
           </div>
         </form>
       </dialog>
-      <dialog id="certificateDialog" class="journeyDialog">
-        <div id="certificatePaper">
-          <h2>Kailuna Academy</h2>
-          <p>★ ★ ★ ★ ★</p>
-          <h1 data-i18n="Certified Time Master">Certified Time Master</h1>
-          <h2 id="certificateName"></h2>
-          <p data-i18n="Awarded for completing your learning levels.">
-            Awarded for completing your learning levels.
-          </p>
-          <p id="certificateDate"></p>
-        </div>
-        <div class="dialogActions">
-          <button id="certificateClose" data-i18n="Close">Close</button
-          ><button id="certificatePrint" class="primary" data-i18n="Print">Print</button>
-        </div>
-      </dialog>
       <dialog id="levelDialog">
         <h2 data-i18n="Choose your level">Choose your level</h2>
         <nav class="levels" aria-label="Difficulty" data-i18n-aria="Difficulty"></nav>
@@ -532,7 +516,7 @@
       </dialog>
       <!-- Keep this tag on one line: older web clients find updates by matching ">vX.Y<". -->
       <!-- prettier-ignore -->
-      <button type="button" id="versionCheck" class="versionTag" aria-label="Version 1.168 — check for updates">v1.168</button>
+      <button type="button" id="versionCheck" class="versionTag" aria-label="Version 1.169 — check for updates">v1.169</button>
       <!-- web-only:start -->
       <div id="updateNotice" class="updateNotice hidden" role="status">
         <span id="updateMessage"></span
@@ -549,6 +533,23 @@
       </div>
       <!-- web-only:end -->
     </main>
+    <!-- Kept outside <main>: the print stylesheet hides every other top-level element. -->
+    <dialog id="certificateDialog" class="journeyDialog">
+      <div id="certificatePaper">
+        <h2>Kailuna Academy</h2>
+        <p>★ ★ ★ ★ ★</p>
+        <h1 data-i18n="Certified Time Master">Certified Time Master</h1>
+        <h2 id="certificateName"></h2>
+        <p data-i18n="Awarded for completing your learning levels.">
+          Awarded for completing your learning levels.
+        </p>
+        <p id="certificateDate"></p>
+      </div>
+      <div class="dialogActions">
+        <button id="certificateClose" data-i18n="Close">Close</button
+        ><button id="certificatePrint" class="primary" data-i18n="Print">Print</button>
+      </div>
+    </dialog>
     <dialog
       id="roundOverlay"
       aria-labelledby="roundTitle"
@@ -622,11 +623,12 @@
     <div id="successOverlay" class="hidden">
       <div id="successMessage" role="status" aria-live="polite"></div>
     </div>
-    <script src="i18n.js?v=1.168"></script>
-    <script src="quest-art/manifest.js?v=1.168"></script>
-    <script src="quests.js?v=1.168"></script>
-    <script src="instruction-assets.js?v=1.168"></script>
-    <script src="app.js?v=1.168"></script>
-    <script src="audio.js?v=1.168"></script>
+    <script src="native-storage.js?v=1.169"></script>
+    <script src="i18n.js?v=1.169"></script>
+    <script src="quest-art/manifest.js?v=1.169"></script>
+    <script src="quests.js?v=1.169"></script>
+    <script src="instruction-assets.js?v=1.169"></script>
+    <script src="app.js?v=1.169"></script>
+    <script src="audio.js?v=1.169"></script>
   </body>
 </html>

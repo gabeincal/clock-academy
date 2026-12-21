@@ -24,6 +24,7 @@ const scripts = [
   'i18n.js',
   'audio.js',
   'instruction-assets.js',
+  'native-storage.js',
 ];
 
 /** Removes every block between start/end markers and returns the result. */

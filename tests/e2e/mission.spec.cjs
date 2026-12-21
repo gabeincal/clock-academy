@@ -76,3 +76,17 @@ test('a correct tap on a Tell-the-time answer is scored', async ({ page }) => {
   await expect(page.locator('#streak')).toContainText('1');
   await expect(page.locator(`#options button[data-time="${target}"]`)).toHaveClass(/correct/);
 });
+
+test('the printed page shows the certificate', async ({ page }) => {
+  await createLearner(page, { lang: 'en', grade: 1 });
+  await page.evaluate(() => {
+    learner().completedLevels = [0, 1, 2, 3, 4];
+    journeySave();
+    $('certificateButton').disabled = false;
+    $('certificateButton').click();
+  });
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#certificatePaper')).toBeVisible();
+  await expect(page.locator('#certificateName')).toHaveText('Kai');
+  await expect(page.locator('main')).toBeHidden();
+});
