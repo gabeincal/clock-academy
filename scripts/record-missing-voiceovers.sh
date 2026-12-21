@@ -9,8 +9,8 @@ cd "$(dirname "$0")/.."
 # Find the Python environment that has Kokoro installed.
 if ! python3 -c "import kokoro" 2>/dev/null; then
   found=""
-  for dir in "$HOME/clock-academy-audio" "$HOME/kokoro" "$HOME/.venvs" "$HOME"; do
-    for act in "$dir"/*/bin/activate "$dir"/bin/activate; do
+  for dir in "$HOME/Claude Projects/clock-academy-voice" "$HOME/kokoro" "$HOME/.venvs" "$HOME"; do
+    for act in "$dir"/.venv/bin/activate "$dir"/*/bin/activate "$dir"/bin/activate; do
       [ -f "$act" ] || continue
       # shellcheck disable=SC1090
       if (source "$act" && python3 -c "import kokoro") 2>/dev/null; then found="$act"; break 2; fi
