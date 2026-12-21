@@ -482,7 +482,7 @@ function durationNarrationPlan({ durationKind, estimateIndex, art, start, durati
 }
 
 // Calendar audio is enabled only when all bilingual recordings have been generated.
-const CALENDAR_RECORDINGS_READY = false;
+const CALENDAR_RECORDINGS_READY = true;
 const CALENDAR_NARRATION_TEXT = {
   'calendar-season-clue-0': {
     en: 'In our story, flowers are blooming after winter. Which season is it?',
