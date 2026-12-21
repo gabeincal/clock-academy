@@ -1,0 +1,78 @@
+// Plays a full daily mission in each language and checks every game mode renders cleanly.
+const { test, expect } = require('@playwright/test');
+
+async function createLearner(page, { lang, grade }) {
+  await page.goto('/index.html');
+  await expect(page.locator('#profileDialog')).toBeVisible();
+  if (lang === 'es') await page.evaluate(() => selectLanguage('es'));
+  await page.fill('#profileName', 'Kai');
+  await page.locator('#profileCharacters button').first().click();
+  await page.locator('#profileGrades button').nth(grade).click();
+  await page
+    .locator('#profileForm button:not(#profileCancel)')
+    .filter({ visible: true })
+    .last()
+    .click();
+  await expect(page.locator('#profileDialog')).toBeHidden();
+}
+
+for (const { lang, grade, startButton } of [
+  { lang: 'en', grade: 1, startButton: 'Start mission' },
+  { lang: 'es', grade: 3, startButton: 'misión' },
+]) {
+  test(`full mission in ${lang} (grade group ${grade})`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+    });
+
+    await createLearner(page, { lang, grade });
+    await page.locator('main button').filter({ hasText: startButton }).first().click();
+
+    const modes = [];
+    for (let i = 0; i < 10; i++) {
+      await expect(page.locator('#gameScreen')).toBeVisible();
+      modes.push(await page.locator('#gameScreen').getAttribute('data-active-mode'));
+      // Something to answer must be on screen: option buttons, a mini-game board or the check button.
+      await expect(
+        page
+          .locator('#options button, #miniBoard button, #action')
+          .filter({ visible: true })
+          .first(),
+      ).toBeVisible();
+      // Answer the first nine correctly and the last one wrong.
+      await page.evaluate((ok) => answer(ok), i < 9);
+      await page.evaluate(() => advance());
+    }
+
+    await expect(page.locator('#roundOverlay')).toBeVisible();
+    await expect(page.locator('#roundScore')).toContainText('9');
+    expect(new Set(modes).size).toBeGreaterThanOrEqual(6);
+    expect(modes).toContain('calendar');
+    expect(modes).toContain('duration');
+
+    // Progress survives a reload.
+    const saved = await page.evaluate(() => localStorage.getItem('clock-academy-journey-v1'));
+    await page.reload();
+    expect(await page.evaluate(() => localStorage.getItem('clock-academy-journey-v1'))).toBe(saved);
+    expect(JSON.parse(saved).profiles[0].completedLevels.length).toBe(1);
+
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a correct tap on a Tell-the-time answer is scored', async ({ page }) => {
+  await createLearner(page, { lang: 'en', grade: 1 });
+  await page.locator('main button').filter({ hasText: 'Start mission' }).first().click();
+  // Force a plain "read the clock" question so the test can tap a real button.
+  await page.evaluate(() => {
+    mode = 'read';
+    dailyRun = false;
+    question();
+  });
+  const target = await page.evaluate(() => target);
+  await page.locator(`#options button[data-time="${target}"]`).click();
+  await expect(page.locator('#streak')).toContainText('1');
+  await expect(page.locator(`#options button[data-time="${target}"]`)).toHaveClass(/correct/);
+});

@@ -1,0 +1,10 @@
+node_modules/
+www/
+dist-web/
+ios/
+audio/
+quest-art/*.webp
+package-lock.json
+test-results/
+playwright-report/
+*.md

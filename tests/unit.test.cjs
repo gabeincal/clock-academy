@@ -1,0 +1,209 @@
+'use strict';
+// Unit tests for the game logic. Run with `npm test`.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { load } = require('./helpers/extract.cjs');
+
+const tr = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const repeat = (n, fn) => {
+  for (let i = 0; i < n; i++) fn(i);
+};
+// Deterministic random source so failures can be reproduced.
+const seeded =
+  (seed = 1) =>
+  () =>
+    ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+const app = load(
+  'app.js',
+  [
+    'steps',
+    'names',
+    'mod',
+    'pick',
+    'fmt',
+    'clockAnswerMatches',
+    'snapMinuteValue',
+    'passCount',
+    'questionsFor',
+    'mixedPlan',
+    'gameShuffle',
+    'clockChoices',
+    'ELAPSED_SHORT',
+    'ELAPSED_LONG',
+    'elapsedPuzzle',
+    'foodPuzzle',
+    'ageGroups',
+    'journeyModes',
+    'gradeStart',
+    'validLevel',
+    'eligibleModes',
+    'skillKey',
+    'makeMission',
+    'missionComplete',
+    'addMissionAnswer',
+    'markMissionComplete',
+    'calendarStage',
+    'calendarPuzzle',
+    'durationStage',
+    'DURATION_STORIES',
+    'durationStory',
+  ],
+  { tr, Math, Intl, Date },
+);
+const audio = load('audio.js', ['audioFile']);
+const quests = load('quests.js', ['TIME_QUESTS', 'QUEST_HOURS', 'questTargets']);
+
+test('fmt formats 12-hour, 24-hour and AM/PM times', () => {
+  assert.equal(app.fmt(0), '12:00');
+  assert.equal(app.fmt(0, true), '00:00');
+  assert.equal(app.fmt(165), '2:45');
+  assert.equal(app.fmt(720, false, true), '12:00 PM');
+  assert.equal(app.fmt(0, false, true), '12:00 AM');
+  assert.equal(app.fmt(780, false, true), '1:00 PM');
+  assert.equal(app.fmt(1439, true), '23:59');
+  assert.equal(app.fmt(-1, true), '23:59');
+});
+
+test('every clock time maps to its own recording', () => {
+  assert.equal(audio.audioFile(165), './audio/0245.mp3');
+  assert.equal(audio.audioFile(0), './audio/1200.mp3');
+  assert.equal(audio.audioFile(165, 'es'), './audio/es/0245.mp3');
+  const files = new Set(Array.from({ length: 720 }, (_, t) => audio.audioFile(t)));
+  assert.equal(files.size, 720);
+});
+
+test('analog answers ignore AM/PM and minute snapping follows the level step', () => {
+  assert.ok(app.clockAnswerMatches(780, 60));
+  assert.ok(!app.clockAnswerMatches(785, 60));
+  assert.equal(app.snapMinuteValue(17, 15), 15);
+  assert.equal(app.snapMinuteValue(23, 15), 30);
+  assert.equal(app.snapMinuteValue(-2, 5), 0);
+});
+
+test('a mission is 10 questions and needs 8 correct to pass', () => {
+  assert.equal(app.questionsFor(0), 10);
+  assert.equal(app.passCount(10), 8);
+});
+
+test('every story quest has valid target times at every level', () => {
+  for (const [id] of quests.TIME_QUESTS)
+    for (const step of app.steps)
+      for (const digital of [false, true]) {
+        const targets = quests.questTargets(id, step, digital);
+        assert.ok(targets.length > 0, `${id} has no times at step ${step}`);
+        for (const t of targets) {
+          assert.equal(t % step, 0, `${id} target ${t} not on step ${step}`);
+          assert.ok(t >= 0 && t < (digital ? 1440 : 720));
+        }
+      }
+});
+
+test('learners see the right game modes for their grade and level', () => {
+  const p = (group) => ({ group });
+  assert.ok(!app.eligibleModes(p('explorer'), 0).includes('digital'));
+  assert.ok(app.eligibleModes(p('scout'), 0).includes('digital'));
+  assert.ok(app.eligibleModes(p('scout'), 0).includes('routine'));
+  assert.ok(!app.eligibleModes(p('scout'), 3).includes('routine'));
+  assert.ok(app.eligibleModes(p('adventurer'), 3).includes('food'));
+  assert.ok(!app.eligibleModes(p('scout'), 3).includes('food'));
+});
+
+test('mission plans have 10 questions and always include duration and calendar', () => {
+  for (const group of ['explorer', 'scout', 'adventurer', 'grownup'])
+    for (let level = 0; level < 5; level++)
+      repeat(50, () => {
+        const modes = app.eligibleModes({ group }, level);
+        const plan = app.mixedPlan(modes, 10);
+        assert.equal(plan.length, 10);
+        for (const m of plan) assert.ok(modes.includes(m));
+        for (const m of ['duration', 'calendar'])
+          assert.ok(plan.includes(m), `${group} L${level} missing ${m}`);
+      });
+});
+
+test('passing a mission (8/10) unlocks the next level; 7/10 does not', () => {
+  for (const [right, advances] of [
+    [8, true],
+    [7, false],
+  ]) {
+    const learner = { group: 'scout', currentLevel: 2, completedLevels: [] };
+    const m = app.makeMission(learner, 2);
+    m.plan.forEach((mode, i) => assert.ok(app.addMissionAnswer(m, mode, i < right)));
+    assert.ok(app.missionComplete(m));
+    app.markMissionComplete(learner, m);
+    assert.equal(learner.currentLevel, advances ? 3 : 2);
+    assert.equal(learner.completedLevels.includes(2), advances);
+  }
+});
+
+test('answers for the wrong mode or after completion are ignored', () => {
+  const m = app.makeMission({ group: 'scout' }, 0);
+  const wrong = m.plan[0] === 'read' ? 'set' : 'read';
+  assert.ok(!app.addMissionAnswer(m, wrong, true));
+  m.plan.forEach((mode) => app.addMissionAnswer(m, mode, true));
+  assert.ok(!app.addMissionAnswer(m, m.plan[0], true));
+  assert.equal(m.answers.length, 10);
+});
+
+test('clock choice cards include the answer once, with no duplicates', () => {
+  for (const step of app.steps)
+    repeat(200, () => {
+      const t = app.pick(Array.from({ length: 720 / step }, (_, i) => i * step));
+      const choices = app.clockChoices(t, step, 3);
+      assert.equal(choices.length, 3);
+      assert.equal(new Set(choices).size, 3);
+      assert.ok(choices.includes(t));
+      for (const c of choices) assert.equal(c % step, 0);
+    });
+});
+
+test('elapsed-time and food-stand puzzles are internally consistent', () => {
+  for (const step of app.steps)
+    repeat(200, () => {
+      const e = app.elapsedPuzzle(step);
+      assert.equal(e.finish - e.start, e.duration);
+      assert.ok(e.choices.includes(e.duration));
+      assert.equal(new Set(e.choices).size, e.choices.length);
+      const f = app.foodPuzzle(step);
+      assert.equal(f.finish, app.mod(f.start + f.wait, 720));
+      assert.equal(f.start % step, 0);
+    });
+});
+
+test('calendar puzzles always contain their own answer', () => {
+  for (const lang of ['en', 'es'])
+    for (let level = 0; level < 5; level++)
+      for (let count = 0; count < 8; count++) {
+        const random = seeded(level * 100 + count + 1);
+        repeat(25, () => {
+          const q = app.calendarPuzzle(level, count, lang, random);
+          assert.equal(q.kind, app.calendarStage(level, count));
+          assert.ok(typeof q.prompt === 'string' && q.prompt.length > 0);
+          if (q.choices) {
+            const labels = q.choices.map((c) => (typeof c === 'object' ? c.label : c));
+            assert.equal(new Set(labels).size, labels.length, 'duplicate choices: ' + labels);
+            // q.correct is the index of the right choice.
+            assert.ok(
+              Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.choices.length,
+              `${lang} L${level} ${q.kind}: answer index ${q.correct} outside ${JSON.stringify(labels)}`,
+            );
+          } else {
+            // Tap-the-date questions: the answer must be a day shown on the calendar.
+            assert.ok(q.calendar, `${q.kind} has neither choices nor a calendar`);
+            assert.ok(Number.isInteger(q.correct) && q.correct >= 1 && q.correct <= 31);
+          }
+        });
+      }
+});
+
+test('duration stories have a correct finish time among the choices', () => {
+  for (const level of [2, 3, 4])
+    repeat(300, () => {
+      const d = app.durationStory(level);
+      assert.equal(d.finish, d.start + d.duration);
+      assert.ok(d.choices.includes(d.finish));
+      assert.ok(d.choices.length >= 2, 'only one choice offered');
+      assert.equal(new Set(d.choices).size, d.choices.length);
+    });
+});

@@ -2,6 +2,6 @@
   "name": "kailuna-academy",
   "compatibility_date": "2026-12-12",
   "assets": {
-    "directory": "./dist-web"
-  }
+    "directory": "./dist-web",
+  },
 }

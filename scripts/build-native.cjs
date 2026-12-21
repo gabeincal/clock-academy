@@ -1,25 +1,80 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'www');
-const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const version=JSON.parse(read('version.json')).version;
-const assets=['index.html','style.css','app.js','quests.js','i18n.js','audio.js','instruction-assets.js'];
-for(const lang of ['','es/'])for(let h=1;h<=12;h++)for(let m=0;m<60;m++){const p='audio/'+lang+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'.mp3';assert.ok(fs.statSync(path.join(root,p)).size>0,p)}
-for(const lang of ['en','es'])for(const name of ['round-complete','mission-complete'])assert.ok(fs.statSync(path.join(root,'audio/feedback',lang,name+'.mp3')).size>0);
-for(const lang of ['en','es'])for(let i=1;i<=20;i++)assert.ok(fs.statSync(path.join(root,'audio/feedback',lang,'fun-'+String(i).padStart(2,'0')+'.mp3')).size>0);
-const instructionIds=require('node:vm').runInNewContext(read('instruction-assets.js')+';INSTRUCTION_IDS');
-for(const lang of ['en','es'])for(const id of instructionIds)assert.ok(fs.statSync(path.join(root,'audio/instructions',lang,id+'.mp3')).size>0);
-const contextFiles=require('node:vm').runInNewContext(read('instruction-assets.js')+';CONTEXT_TIME_FILES');
-for(const file of contextFiles)assert.ok(fs.statSync(path.join(root,file)).size>0,file);
-for(const name of ['ambient','english','espanol','calm-1','calm-2'])assert.ok(fs.statSync(path.join(root,'audio/welcome',name+'.mp3')).size>0);
-fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
-for(const p of assets)fs.copyFileSync(path.join(root,p),path.join(out,p));
-fs.cpSync(path.join(root,'audio'),path.join(out,'audio'),{recursive:true});
-const vm=require('node:vm');const ids=vm.runInNewContext(read('quest-art/manifest.js')+';STORYBOOK_ASSET_IDS');fs.mkdirSync(path.join(out,'quest-art'));for(const p of ['manifest.js',...ids.map(id=>id+'.webp')])fs.copyFileSync(path.join(root,'quest-art',p),path.join(out,'quest-art',p));
-let app=read('app.js');const start=app.indexOf('let checkingUpdate=false'),end=app.indexOf("document.addEventListener('visibilitychange',()=>{if(document.hidden&&locked)cancelAdvance()});",start);
-assert.ok(start>=0&&end>start,'Native update stripping anchors changed; review build script.');
-app=app.slice(0,start)+"$('versionCheck').disabled=true;$('versionCheck').setAttribute('aria-label','v'+APP_VERSION);\n"+app.slice(end);
-new Function(app);fs.writeFileSync(path.join(out,'app.js'),app);
-let html=read('index.html').replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>/g,'').replace(/<div id="updateNotice"[\s\S]*?<\/div>/,'');assert.ok(!html.includes('id="updateNotice"'));assert.ok(html.includes('</head>'),'Native touch style insertion anchor missing');
-html=html.replace('</head>','<style>html,body{touch-action:manipulation}</style>\n</head>');
-fs.writeFileSync(path.join(out,'index.html'),html);
-console.log('Native bundle '+version+': 1440 standalone time recordings, 720 contextual Spanish recordings and '+(instructionIds.length*2)+' instruction recordings; website updater and service worker removed.');
+'use strict';
+// Builds the bundled web app for the iOS (Capacitor) build into www/.
+// The website's update checker and service worker are removed, because the App Store
+// delivers native updates. They are marked with web-only:start / web-only:end comments
+// in app.js and index.html.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {
+  root,
+  read,
+  assertMediaPresent,
+  storybookAssetIds,
+  instructionCatalog,
+} = require('./lib/assets.cjs');
+
+const out = path.join(root, 'www');
+const version = JSON.parse(read('version.json')).version;
+const scripts = [
+  'index.html',
+  'style.css',
+  'app.js',
+  'quests.js',
+  'i18n.js',
+  'audio.js',
+  'instruction-assets.js',
+];
+
+/** Removes every block between start/end markers and returns the result. */
+function stripWebOnly(source, start, end, replacement = '') {
+  const pattern = new RegExp(escape(start) + '[\\s\\S]*?' + escape(end) + '\\n?', 'g');
+  const matches = source.match(pattern) || [];
+  assert.ok(matches.length > 0, 'No ' + start + ' block found; review build-native.cjs.');
+  const result = source.replace(pattern, replacement);
+  assert.ok(!result.includes(start) && !result.includes(end), 'Unbalanced web-only markers.');
+  return result;
+}
+function escape(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+assertMediaPresent();
+
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(path.join(out, 'quest-art'), { recursive: true });
+for (const file of scripts) fs.copyFileSync(path.join(root, file), path.join(out, file));
+fs.cpSync(path.join(root, 'audio'), path.join(out, 'audio'), { recursive: true });
+for (const file of ['manifest.js', ...storybookAssetIds().map((id) => id + '.webp')])
+  fs.copyFileSync(path.join(root, 'quest-art', file), path.join(out, 'quest-art', file));
+
+let app = stripWebOnly(
+  read('app.js'),
+  '// web-only:start',
+  '// web-only:end',
+  "$('versionCheck').disabled = true;\n$('versionCheck').setAttribute('aria-label', 'v' + APP_VERSION);\n",
+);
+assert.ok(
+  !/serviceWorker\.register|function checkUpdate/.test(app),
+  'Web updater left in native app.js',
+);
+new Function(app); // syntax check
+fs.writeFileSync(path.join(out, 'app.js'), app);
+
+let html = stripWebOnly(
+  read('index.html'),
+  '<!-- web-only:start -->',
+  '<!-- web-only:end -->',
+).replace(/<link\s+rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\s*/g, '');
+assert.ok(!html.includes('id="updateNotice"'), 'Update notice left in native index.html');
+assert.ok(html.includes('</head>'), 'Native touch style insertion anchor missing');
+html = html.replace('</head>', '<style>html,body{touch-action:manipulation}</style>\n</head>');
+fs.writeFileSync(path.join(out, 'index.html'), html);
+
+console.log(
+  'Native bundle ' +
+    version +
+    ': ' +
+    instructionCatalog().ids.length * 2 +
+    ' instruction recordings plus clock, feedback and welcome audio; website updater and service worker removed.',
+);

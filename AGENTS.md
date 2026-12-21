@@ -1,5 +1,7 @@
 # Kailuna Academy — agent deployment and artwork handoff
 
+> **Since December 2026 (branch `claude/takeover`):** the source is formatted with Prettier, `npm test` and `npm run test:e2e` replace the old string-matching `tests/smoke.cjs`, and version bumps use `npm run version:bump -- <next>`. Code changes go through a branch and pull request rather than direct commits to `main`. Keep web-only code inside the `web-only:start` / `web-only:end` markers. The artwork transfer process below is unchanged.
+
 Read this file before performing artwork uploads, commits, or releases. The owner has explicitly asked that future sessions reuse the working Base64 transfer process instead of repeatedly asking them to upload or run commands.
 
 ## Repository and deployment
@@ -28,8 +30,8 @@ If the text attachment is not visible, inspect available conversation attachment
 - Story art: `quest-art/*.webp`; use the correct existing asset path and preserve any separate art used in other modes.
 - `QUEST_NOTICE_LAYOUTS` in `quests.js`: measure source image dimensions and the safe board interior; normalize x/y/w/h and use width/height for the scene ratio. Keep bilingual labels and dynamic SVG clock/digital display. Verify title, clock and zoom controls fit without overlap or clipping.
 - For new asset IDs, check `quest-art/manifest.js`, offline caching in `sw.js`, and native bundle inclusion.
-- For an app release, increment the current version consistently in `index.html` (visible version and all cache-busting query strings), `version.json`, `package.json`, `package-lock.json`, and `sw.js` (shell cache and version references). Keep package SemVer patch suffix intact. Do not reset the audio cache unnecessarily. Documentation-only changes do not require a version bump.
-- Run `npm test` (or `node tests/smoke.cjs`) when a runnable checkout is available. Test portrait iPhone and iPad, Safari/PWA, all four modes, both languages, and offline/update behavior as relevant. Do not claim local, visual, device or deployment checks that were not performed.
+- For an app release, run `npm run version:bump -- <next>`, which updates `index.html` (visible version and all cache-busting query strings), `version.json`, `package.json`, `package-lock.json`, and `sw.js` (shell cache and version references), keeps the package SemVer patch suffix, and leaves the audio cache alone. Documentation-only changes do not require a version bump.
+- Run `npm test` and `npm run test:e2e` when a runnable checkout is available. Test portrait iPhone and iPad, Safari/PWA, all four modes, both languages, and offline/update behavior as relevant. Do not claim local, visual, device or deployment checks that were not performed.
 - Keep artwork, placement and release changes in one atomic commit whenever possible. Report exact remaining blockers rather than repeatedly asking the owner to perform the already-proven transfer.
 
 ## Duration narration generation

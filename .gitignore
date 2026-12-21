@@ -12,3 +12,7 @@ DerivedData/
 ios/App/CapApp-SPM/.build/
 dist-web/
 .wrangler/
+
+# Test output
+test-results/
+playwright-report/
