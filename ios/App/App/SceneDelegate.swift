@@ -27,6 +27,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /* Local Capacitor bridge: tactile feedback without a third-party dependency. */
 class ClockViewController: CAPBridgeViewController {
+    /* One shared audio session for the whole app. Without this, WebKit's click sounds and
+       narration keep switching the session, which mutes the native music and obeys the
+       silent switch. Playback + mix lets music, clicks and voice play together, even when
+       the ring/silent switch is on, without stopping the user's own music apps. */
+    private func configureAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+    }
+
+    override func viewDidLoad() {
+        configureAudioSession()
+        super.viewDidLoad()
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.configureAudioSession()
+        }
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ClockHapticsPlugin())
         bridge?.registerPluginInstance(ClockWelcomeAudioPlugin())
@@ -276,7 +294,7 @@ public class ClockStoragePlugin: CAPPlugin, CAPBridgedPlugin {
         return folder.appendingPathComponent("saved-progress.json")
     }
 
-    private func load() -> [String: String] {
+    private func readValues() -> [String: String] {
         guard let url = fileURL,
               let data = try? Data(contentsOf: url),
               let values = (try? JSONSerialization.jsonObject(with: data)) as? [String: String] else { return [:] }
@@ -285,7 +303,7 @@ public class ClockStoragePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getAll(_ call: CAPPluginCall) {
         queue.async {
-            call.resolve(["values": self.load()])
+            call.resolve(["values": self.readValues()])
         }
     }
 
@@ -297,7 +315,7 @@ public class ClockStoragePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let value = call.getString("value")
         queue.async {
-            var values = self.load()
+            var values = self.readValues()
             if let value = value { values[key] = value } else { values.removeValue(forKey: key) }
             do {
                 guard let url = self.fileURL else { throw CocoaError(.fileNoSuchFile) }
