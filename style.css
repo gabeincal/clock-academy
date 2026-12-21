@@ -6027,8 +6027,9 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   width: 100%;
   max-width: 650px;
   display: grid;
-  grid-template-columns: clamp(78px, 24vw, 126px) minmax(0, 1fr) 44px;
-  gap: 8px;
+  grid-template-columns: clamp(78px, 24vw, 126px) 44px;
+  justify-content: center;
+  gap: 16px;
   align-items: center;
   padding: 8px;
   border-radius: 16px;

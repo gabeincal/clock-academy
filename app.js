@@ -2101,13 +2101,6 @@ function renderFoodStand(board) {
   const starts = document.createElement('strong');
   starts.textContent = tr('Starts');
   reference.append(starts, referenceClock);
-  const copy = document.createElement('div');
-  copy.className = 'foodZoomCopy';
-  const title = document.createElement('strong');
-  title.textContent = tr('Food stand');
-  const question = document.createElement('p');
-  question.textContent = prompt;
-  copy.append(title, question);
   const replay = document.createElement('button');
   replay.type = 'button';
   replay.className = 'foodZoomReplay';
@@ -2117,7 +2110,7 @@ function renderFoodStand(board) {
   replay.onclick = () => {
     $('instructionReplay').click();
   };
-  context.append(reference, copy, replay);
+  context.append(reference, replay);
   const faceSpace = document.createElement('div');
   faceSpace.className = 'foodFaceSpace';
   faceSpace.append(face);
