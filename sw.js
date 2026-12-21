@@ -9,6 +9,7 @@ const shell = [
   'native-storage.js?v=1.177',
   'i18n.js?v=1.177',
   'quests.js?v=1.177',
+  'maptrail.js?v=1.177',
   'quest-art/manifest.js?v=1.177',
   ...(globalThis.STORYBOOK_ASSET_IDS || []).map((id) => 'quest-art/' + id + '.webp'),
   'instruction-assets.js?v=1.177',

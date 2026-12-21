@@ -90,3 +90,34 @@ test('the printed page shows the certificate', async ({ page }) => {
   await expect(page.locator('#certificateName')).toHaveText('Kai');
   await expect(page.locator('main')).toBeHidden();
 });
+
+for (const lang of ['en', 'es']) {
+  test(`Map Trail works at every level in ${lang}`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await createLearner(page, { lang, grade: 1 });
+    const start = lang === 'es' ? 'misión' : 'Start mission';
+    await page.locator('main button').filter({ hasText: start }).first().click();
+    for (let l = 0; l < 5; l++) {
+      for (let n = 0; n < 4; n++) {
+        await page.evaluate(
+          ([lv, count]) => {
+            level = lv;
+            mode = 'map';
+            dailyRun = false;
+            learner().mapPractice = { [lv]: count };
+            question();
+          },
+          [l, n],
+        );
+        await expect(page.locator('#miniBoard .mapSvg')).toBeVisible();
+        const correct = page.locator('#options button[data-map-correct="true"]');
+        await expect(correct).toHaveCount(1);
+        await correct.click();
+        await expect(correct).toHaveClass(/correct/);
+        await expect(page.locator('#feedback')).not.toContainText(/Good try|Buen intento/);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}

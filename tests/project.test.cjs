@@ -13,6 +13,7 @@ const SOURCES = [
   'audio.js',
   'i18n.js',
   'quests.js',
+  'maptrail.js',
   'instruction-assets.js',
   'native-storage.js',
   'sw.js',

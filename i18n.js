@@ -6,6 +6,7 @@ const locales = {
     '1 star': '1 estrella',
     '{n} stars': '{n} estrellas',
     'Calendar adventures': 'Aventuras del calendario',
+    'Map trail': 'Ruta del mapa',
     Today: 'Hoy',
     'Background music': 'Música de fondo',
     'How long does it take?': '¿Cuánto tiempo tarda?',

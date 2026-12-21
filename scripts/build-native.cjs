@@ -21,6 +21,7 @@ const scripts = [
   'style.css',
   'app.js',
   'quests.js',
+  'maptrail.js',
   'i18n.js',
   'audio.js',
   'instruction-assets.js',

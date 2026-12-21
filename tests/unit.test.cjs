@@ -51,6 +51,25 @@ const app = load(
   ],
   { tr, Math, Intl, Date },
 );
+const maps = load(
+  'maptrail.js',
+  [
+    'MAP_NAMES',
+    'MAP_PLACES',
+    'MAP_DIRS',
+    'MAP_ROUTE_COLORS',
+    'MAP_STAGES',
+    'mapStage',
+    'mapGridLabel',
+    'mapTimeText',
+    'mapShuffle',
+    'mapTimeChoices',
+    'mapTextChoices',
+    'mapPuzzle',
+    'mapSceneSvg',
+  ],
+  {},
+);
 const audio = load('audio.js', ['audioFile']);
 const quests = load('quests.js', [
   'TIME_QUESTS',
@@ -243,4 +262,61 @@ test('duration stories have a correct finish time among the choices', () => {
       assert.ok(d.choices.length >= 2, 'only one choice offered');
       assert.equal(new Set(d.choices).size, d.choices.length);
     });
+});
+
+test('map trail questions are well formed and the marked answer is right', () => {
+  for (const lang of ['en', 'es'])
+    for (let level = 0; level < 5; level++)
+      for (let count = 0; count < 8; count++)
+        repeat(30, (i) => {
+          const q = maps.mapPuzzle(level, count, lang, seeded(i + 1));
+          assert.ok(q.prompt.length > 10 && !q.prompt.includes('undefined'), q.prompt);
+          assert.ok(q.choices.length >= 3 && q.choices.length <= 4);
+          assert.ok(q.correct >= 0 && q.correct < q.choices.length);
+          const keys = q.choices.map((c) => c.time ?? c.text);
+          assert.equal(new Set(keys).size, keys.length, 'duplicate answers: ' + keys);
+          if (q.answerTime !== undefined) assert.equal(q.choices[q.correct].time, q.answerTime);
+          if (q.answerText !== undefined) assert.equal(q.choices[q.correct].text, q.answerText);
+          for (const c of q.choices)
+            if (c.time !== undefined) assert.ok(c.time >= 60 && c.time <= 720);
+          const svg = maps.mapSceneSvg(q.scene, lang);
+          assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'));
+        });
+});
+
+test('map trail arithmetic: quarter-hour pieces, 5-minute squares, deadlines', () => {
+  repeat(60, (i) => {
+    const r = seeded(i + 7);
+    const q2 = maps.mapPuzzle(2, 1, 'en', r);
+    assert.equal(q2.kind, 'routeTime');
+    const m = q2.prompt.match(/at (\d+):(\d+)\./);
+    assert.ok(m);
+    const start = +m[1] * 60 + +m[2];
+    assert.equal(q2.answerTime, start + 15 * q2.scene.pieces);
+    const q3 = maps.mapPuzzle(3, 1, 'en', r);
+    assert.equal(q3.kind, 'quickest');
+    assert.ok(q3.shortN < q3.longN);
+    const fast = q3.scene.routes[1].pts;
+    assert.equal(
+      fast
+        .slice(1)
+        .reduce((n, p, k) => n + Math.abs(p[0] - fast[k][0]) + Math.abs(p[1] - fast[k][1]), 0) / 30,
+      q3.shortN,
+    );
+  });
+});
+
+test('map trail uses the Spanish compass and article-safe place names', () => {
+  const q = maps.mapPuzzle(1, 0, 'es', seeded(3));
+  assert.ok(maps.mapSceneSvg(q.scene, 'es').includes('>O<'));
+  assert.ok(maps.mapSceneSvg(q.scene, 'en').includes('>W<'));
+  for (let level = 0; level < 5; level++)
+    repeat(40, (i) =>
+      assert.ok(!/\b(a el|de el)\b/.test(maps.mapPuzzle(level, i, 'es', seeded(i + 2)).prompt)),
+    );
+});
+
+test('map trail is part of every learner mission', () => {
+  for (const group of ['explorer', 'scout', 'adventurer', 'grownup'])
+    assert.ok(app.eligibleModes({ group }, 0).includes('map'));
 });

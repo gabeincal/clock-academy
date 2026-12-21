@@ -1016,6 +1016,7 @@ function eligibleModes(p, l = p.currentLevel ?? gradeStart(p)) {
     'quick',
     'duration',
     'calendar',
+    'map',
     ...(l < 3 ? ['routine'] : []),
     ...(['adventurer', 'grownup'].includes(p.group) ? ['elapsed', 'speed', 'food'] : []),
   ];
@@ -1196,7 +1197,11 @@ function recordJourneyAnswer(ok) {
         ? ((p.calendarPractice = p.calendarPractice || {}),
           (p.calendarPractice[level] = (p.calendarPractice[level] || 0) + 1),
           true)
-        : true) &&
+        : mode === 'map'
+          ? ((p.mapPractice = p.mapPractice || {}),
+            (p.mapPractice[level] = (p.mapPractice[level] || 0) + 1),
+            true)
+          : true) &&
     missionComplete(m)
   ) {
     markMissionComplete(p, m);
@@ -1643,6 +1648,7 @@ const miniModes = [
   'food',
   'duration',
   'calendar',
+  'map',
 ];
 function gameShuffle(a) {
   const b = a.slice();
@@ -1815,7 +1821,7 @@ function playQuestionInstructions() {
   const question = currentInstruction;
   const clips = instructionPlan(question);
   const play =
-    ['calendar', 'duration'].includes(question.mode) && !clips.length
+    ['calendar', 'duration', 'map'].includes(question.mode) && !clips.length
       ? (done) => playDurationNarration(question.text, done)
       : (done) => playInstructionClips(clips, done);
   play(() => {
@@ -2887,6 +2893,83 @@ function renderCalendarChallenge(board) {
   }
 }
 
+/* Map Trail: map reading that also practises the clock. Logic and drawing live in maptrail.js. */
+function renderMapChallenge(board) {
+  const p = learner(),
+    count = p?.mapPractice?.[level] || 0,
+    q = mapPuzzle(level, count, language);
+  miniBoardTitle('Map trail', q.prompt);
+  setInstruction({ text: q.prompt });
+  const panel = document.createElement('div');
+  panel.className = 'mapPanel';
+  const scene = document.createElement('div');
+  scene.className = 'mapScene';
+  scene.innerHTML = mapSceneSvg(q.scene, language);
+  scene.setAttribute('role', 'img');
+  scene.setAttribute('aria-label', q.prompt);
+  panel.append(scene);
+  if (q.scene.plan || q.watch !== undefined) {
+    const row = document.createElement('div');
+    row.className = 'mapPlanRow';
+    if (q.watch !== undefined) {
+      const watch = document.createElement('div');
+      watch.className = 'mapWatch';
+      watch.innerHTML = smallClock(q.watch);
+      watch.setAttribute('role', 'img');
+      watch.setAttribute('aria-label', fmt(q.watch));
+      row.append(watch);
+    }
+    if (q.scene.plan) {
+      const strip = document.createElement('div');
+      strip.className = 'mapPlan';
+      q.scene.plan.forEach((stop) => {
+        const card = document.createElement('div');
+        card.className = 'mapPlanStop';
+        card.innerHTML = smallClock(stop.time);
+        card.append(textNode('span', q.scene.places[stop.place].icon));
+        strip.append(card);
+      });
+      row.append(strip);
+    }
+    panel.append(row);
+  }
+  if (q.table) {
+    const table = document.createElement('div');
+    table.className = 'mapTable';
+    table.append(textNode('strong', q.table.title));
+    q.table.rows.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = 'mapTableRow' + (r.closed ? ' closed' : '');
+      row.append(textNode('span', r.label), textNode('b', r.value));
+      table.append(row);
+    });
+    panel.append(table);
+  }
+  board.append(panel);
+  const grid = document.createElement('div');
+  grid.className = 'durationChoices mapChoices';
+  const label = (c) =>
+    c.time !== undefined ? fmt(c.time) : c.icon ? c.icon + ' ' + c.text : c.text;
+  const correctLabel = label(q.choices[q.correct]);
+  const buttons = q.choices.map((c, i) => {
+    const b = miniButton(label(c), null, (btn) => {
+      miniCorrection = correctLabel;
+      answer(i === q.correct, btn);
+    });
+    b.dataset.mapCorrect = String(i === q.correct);
+    if (c.time !== undefined) b.dataset.time = c.time;
+    grid.append(b);
+    return b;
+  });
+  // Places on the map are tappable when the question asks "where?".
+  if (q.tap)
+    scene.querySelectorAll('[data-place]').forEach((g) => {
+      g.style.cursor = 'pointer';
+      g.addEventListener('click', () => buttons[+g.dataset.place]?.click());
+    });
+  $('options').append(grid);
+}
+
 function renderMiniGame() {
   const board = $('miniBoard');
   board.replaceChildren();
@@ -2901,6 +2984,10 @@ function renderMiniGame() {
   }
   if (mode === 'duration') {
     renderDurationChallenge(board);
+    return;
+  }
+  if (mode === 'map') {
+    renderMapChallenge(board);
     return;
   }
   if (mode === 'food') {
@@ -3103,7 +3190,8 @@ function finishMiniGame(ok) {
       ((mode === 'quick' || mode === 'speed') && +b.dataset.time === target) ||
       (mode === 'elapsed' && +b.dataset.duration === miniCorrectValue) ||
       (mode === 'duration' && b.dataset.durationCorrect === 'true') ||
-      (mode === 'calendar' && b.dataset.calendarCorrect === 'true')
+      (mode === 'calendar' && b.dataset.calendarCorrect === 'true') ||
+      (mode === 'map' && b.dataset.mapCorrect === 'true')
     )
       b.classList.add('correct');
   }
