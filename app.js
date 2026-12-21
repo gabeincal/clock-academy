@@ -2181,8 +2181,23 @@ function renderFoodStand(board) {
       paint();
     }
   };
+  // Stop the zoomed overlay above the footer so "Check my time" stays visible and tappable.
+  function fitZoomAboveFooter() {
+    if (!right.classList.contains('foodZoomed')) return;
+    const footer = document.querySelector('#gameScreen .gameFooter');
+    const top = footer ? footer.getBoundingClientRect().top : window.innerHeight;
+    const gap = Math.max(0, Math.round(window.innerHeight - top));
+    right.style.bottom = gap > 0 && gap < window.innerHeight / 2 ? gap + 'px' : '';
+  }
   function setZoom(open) {
     right.classList.toggle('foodZoomed', open);
+    if (open) {
+      fitZoomAboveFooter();
+      window.addEventListener('resize', fitZoomAboveFooter);
+    } else {
+      right.style.bottom = '';
+      window.removeEventListener('resize', fitZoomAboveFooter);
+    }
     context.hidden = !open;
     zoom.setAttribute('aria-expanded', String(open));
     zoom.textContent = open ? '⊖' : '⊕';
@@ -3069,6 +3084,7 @@ function finishMiniGame(ok) {
     const zoomed = $('miniBoard').querySelector('.foodRight.foodZoomed');
     if (zoomed) {
       zoomed.classList.remove('foodZoomed');
+      zoomed.style.bottom = '';
       zoomed.removeAttribute('role');
       zoomed.removeAttribute('aria-label');
       zoomed.querySelector('.foodZoomContext').hidden = true;
