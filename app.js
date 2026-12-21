@@ -3282,16 +3282,26 @@ document.addEventListener('visibilitychange', () => {
   window.addEventListener('pageshow', queue);
 })();
 
-// iPhone web sessions use a modal instead of relying on Safari orientation locking.
-function isIPhoneWeb(userAgent, platform, native) {
-  return !native && (/iPhone|iPod/i.test(userAgent) || /^(iPhone|iPod)$/i.test(platform));
+// Phone web sessions (iPhone and Android) use a modal when held sideways, because
+// Safari cannot lock orientation. Tablets are left free to rotate.
+function isPhoneWeb(userAgent, platform, native) {
+  return (
+    !native &&
+    (/iPhone|iPod/i.test(userAgent) ||
+      /^(iPhone|iPod)$/i.test(platform) ||
+      (/Android/i.test(userAgent) && /Mobile/i.test(userAgent)))
+  );
 }
 function portraitNoticeOpen() {
   return !!$('portraitNotice')?.open;
 }
 function initPortraitNotice() {
-  if (!isIPhoneWeb(navigator.userAgent, navigator.platform, window.Capacitor?.isNativePlatform?.()))
+  if (!isPhoneWeb(navigator.userAgent, navigator.platform, window.Capacitor?.isNativePlatform?.()))
     return;
+  // Where the browser allows it (installed Android apps), lock rotation outright.
+  try {
+    screen.orientation?.lock?.('portrait')?.catch(() => {});
+  } catch (e) {}
   const dialog = $('portraitNotice'),
     mq = matchMedia('(orientation: landscape)');
   dialog.addEventListener('cancel', (e) => e.preventDefault());

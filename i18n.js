@@ -63,8 +63,8 @@ const locales = {
     'Hear instructions again': 'Volver a escuchar las instrucciones',
     "Time\'s up!": '¡Se acabó el tiempo!',
     'Turn your phone upright': 'Pon tu teléfono en vertical',
-    'Kailuna Academy works in portrait on iPhone. Your adventure will be right here.':
-      'Kailuna Academy funciona en vertical en el iPhone. Tu aventura te espera aquí.',
+    'Kailuna Academy works in portrait on phones. Your adventure will be right here.':
+      'Kailuna Academy funciona en vertical en los teléfonos. Tu aventura te espera aquí.',
     Read: 'Leer',
     Set: 'Ajustar',
     Listen: 'Escuchar',
