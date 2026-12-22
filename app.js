@@ -3123,7 +3123,11 @@ function renderStopwatchChallenge(board) {
   if (q.scene) {
     const scene = document.createElement('div');
     scene.className = 'swScene';
-    scene.innerHTML = swSceneSvg(q.scene, language);
+    scene.innerHTML = swSceneSvg(
+      q.scene,
+      language,
+      !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+    );
     scene.setAttribute('role', 'img');
     scene.setAttribute('aria-label', q.prompt);
     panel.append(scene);
@@ -3152,6 +3156,7 @@ function renderStopwatchChallenge(board) {
       if (ok) $('feedback').textContent = tr('You stopped at {x} seconds!', { x: took.toFixed(1) });
     });
     b.dataset.swTap = 'start';
+    if (SW_ART_READY) b.classList.add('swArt');
     b.classList.add('swTapButton');
     grid.append(b);
     $('options').append(grid);
@@ -3163,6 +3168,14 @@ function renderStopwatchChallenge(board) {
       miniCorrection = correctLabel;
       answer(i === q.correct, btn);
     });
+    if (c.art && SW_ART_READY) {
+      const pic = document.createElement('img');
+      pic.src = 'quest-art/' + c.art + '.webp';
+      pic.alt = '';
+      pic.className = 'swChoiceArt';
+      b.replaceChildren(pic, document.createTextNode(c.text));
+      b.classList.add('swChoiceWithArt');
+    }
     b.dataset.swCorrect = String(i === q.correct);
     grid.append(b);
   });

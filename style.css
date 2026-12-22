@@ -6311,6 +6311,35 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   box-sizing: border-box;
 }
 
+.swChoiceWithArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.swChoiceArt {
+  width: clamp(36px, 11vw, 56px);
+  height: clamp(36px, 11vw, 56px);
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.swTapButton.swArt {
+  width: min(42vw, 150px);
+  min-height: 0 !important;
+  aspect-ratio: 1;
+  justify-self: center;
+  border: 0;
+  background: transparent center / contain no-repeat;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+}
+.swTapButton.swArt[data-sw-tap='start'] {
+  background-image: url('quest-art/sw-start.webp');
+}
+.swTapButton.swArt[data-sw-tap='stop'] {
+  background-image: url('quest-art/sw-stop.webp');
+}
 /* Map Trail — map reading mini-game. */
 #gameScreen.storybookGame:is([data-active-mode='map'], [data-active-mode='world']) #miniBoard {
   width: 100%;

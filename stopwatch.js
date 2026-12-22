@@ -15,7 +15,7 @@
  * ARTWORK: until painted artwork arrives, SW_ART_READY stays false and the stopwatch, timer and
  * activity pictures are drawn with flat colours and emoji. See STOPWATCH-ARTWORK.md for the brief.
  */
-const SW_ART_READY = false;
+const SW_ART_READY = true;
 const SW_STAGES = [
   ['feel', 'readHand', 'countdown', 'feelTap'],
   ['readHand', 'estimate', 'countdown', 'feelTap'],
@@ -129,8 +129,10 @@ function swPuzzle(level, count, lang = 'en', random = Math.random) {
     const longest = random() < 0.5,
       answer = longest ? trio[2] : trio[0],
       c = swTextChoices(
-        { icon: answer.icon, text: L(answer.en, answer.es) },
-        trio.filter((a) => a !== answer).map((a) => ({ icon: a.icon, text: L(a.en, a.es) })),
+        { icon: answer.icon, art: answer.art, text: L(answer.en, answer.es) },
+        trio
+          .filter((a) => a !== answer)
+          .map((a) => ({ icon: a.icon, art: a.art, text: L(a.en, a.es) })),
         random,
       );
     return out({
@@ -155,7 +157,7 @@ function swPuzzle(level, count, lang = 'en', random = Math.random) {
       scene: {
         type: 'digital',
         lines: [
-          { text: a.icon, size: 64 },
+          { text: a.icon, art: a.art, size: 64 },
           { text: L(a.en, a.es), size: 20 },
         ],
       },
@@ -469,7 +471,11 @@ function swPuzzle(level, count, lang = 'en', random = Math.random) {
       scene: {
         type: 'rows',
         rows: [
-          { label: '🍰 ' + L('Bake', 'Hornear'), value: swLabel(total * 60, lang, true) },
+          {
+            label: (SW_ART_READY ? '' : '🍰 ') + L('Bake', 'Hornear'),
+            art: 'act-oven',
+            value: swLabel(total * 60, lang, true),
+          },
           { label: L('Passed', 'Pasado'), value: passed + ' min' },
         ],
       },
@@ -480,7 +486,13 @@ function swPuzzle(level, count, lang = 'en', random = Math.random) {
   throw new Error('Unknown stopwatch question ' + kind);
 }
 
-function swSceneSvg(scene, lang = 'en') {
+/*
+ * Drawing. The board is 300 x 240 (the painted boards are 1200 x 960, so divide their pixel
+ * positions by four). Painted boards: sw-face(-minutes/-night) dial centre (150,120) radius 74.5,
+ * minute inset centre (150,164.75) radius 19.4; sw-timer ring centre (150,112.75) between radius
+ * 64.75 and 79.25; sw-lcd screen 240 x 144 centred. Without art, flat shapes are drawn instead.
+ */
+function swSceneSvg(scene, lang = 'en', dark = false) {
   if (!scene) return '';
   const esc = (s) =>
     String(s).replace(
@@ -490,80 +502,122 @@ function swSceneSvg(scene, lang = 'en') {
   const W = 300,
     H = 240,
     cx = 150,
-    cy = 122;
+    cy = 120,
+    art = SW_ART_READY,
+    img = (id, x, y, w, h, slice = false) =>
+      `<image href="quest-art/${id}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid ${slice ? 'slice' : 'meet'}"/>`;
   const pt = (r, deg, x = cx, y = cy) => [
     +(x + r * Math.sin((deg * Math.PI) / 180)).toFixed(2),
     +(y - r * Math.cos((deg * Math.PI) / 180)).toFixed(2),
   ];
   let s = `<svg class="swSvg" viewBox="0 0 ${W} ${H}" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
-  s += `<rect width="${W}" height="${H}" rx="14" fill="#f3e9d2"/>`;
-  if (scene.type === 'hand' || scene.type === 'tap') {
-    // Crown and side button, then the face.
-    s += `<rect x="${cx - 14}" y="3" width="28" height="16" rx="5" fill="#8a7a5c"/><rect x="${cx - 6}" y="16" width="12" height="12" fill="#8a7a5c"/>`;
-    s += `<circle cx="${cx}" cy="${cy}" r="92" fill="#fffdf6" stroke="#6a4a2f" stroke-width="8"/>`;
+  const isFace = scene.type === 'hand' || scene.type === 'tap';
+  if (art && isFace) {
+    const face = dark
+      ? 'sw-face-night'
+      : scene.minutes !== undefined
+        ? 'sw-face-minutes'
+        : 'sw-face';
+    s += img(face, 0, 0, W, H, true);
+  } else if (art && scene.type === 'timer') s += img('sw-timer', 0, 0, W, H, true);
+  else if (art) s += img('sw-lcd', 0, 0, W, H, true);
+  else s += `<rect width="${W}" height="${H}" rx="14" fill="#f3e9d2"/>`;
+  const ink = art && dark && isFace ? '#f4f1e6' : '#344d40',
+    handColor = art && dark && isFace ? '#ff8a78' : '#c0392b';
+  if (isFace) {
+    if (!art) {
+      s += `<rect x="${cx - 14}" y="3" width="28" height="16" rx="5" fill="#8a7a5c"/><rect x="${cx - 6}" y="16" width="12" height="12" fill="#8a7a5c"/>`;
+      s += `<circle cx="${cx}" cy="${cy + 2}" r="92" fill="#fffdf6" stroke="#6a4a2f" stroke-width="8"/>`;
+    }
+    const R = art ? 72.5 : 86, // outer end of the ticks
+      numR = art ? 62 : 63,
+      fs = art ? 11 : 15;
     if (scene.type === 'hand') {
       for (let i = 0; i < 60; i++) {
         const major = i % 5 === 0,
-          a = pt(major ? 76 : 82, i * 6),
-          b = pt(86, i * 6);
-        s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#344d40" stroke-width="${major ? 2.5 : 1}"/>`;
+          a = pt(R - (major ? (art ? 5 : 10) : art ? 2.5 : 4), i * 6),
+          b = pt(R, i * 6);
+        s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${ink}" stroke-width="${major ? 2 : 0.9}"/>`;
       }
       for (let n = 1; n <= 12; n++) {
-        const p = pt(63, n * 30);
-        s += `<text x="${p[0]}" y="${p[1] + 5}" font-size="15" font-weight="800" text-anchor="middle" fill="#344d40">${n * 5}</text>`;
+        const p = pt(numR, n * 30);
+        s += `<text x="${p[0]}" y="${p[1] + fs / 3}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${ink}">${n * 5}</text>`;
       }
       if (scene.minutes !== undefined) {
         // Small minute dial, 0–9, below the centre.
         const mx = cx,
-          my = cy + 30;
-        s += `<circle cx="${mx}" cy="${my}" r="21" fill="#f6efe0" stroke="#8a7a5c" stroke-width="2"/>`;
+          my = art ? 164.75 : cy + 30,
+          mr = art ? 19.4 : 21;
+        if (!art || dark)
+          s += `<circle cx="${mx}" cy="${my}" r="${mr}" fill="${dark ? '#4f6f9c' : '#f6efe0'}" stroke="${dark ? '#f4f1e6' : '#8a7a5c'}" stroke-width="1.5"/>`;
         for (let n = 0; n < 10; n++) {
-          const p = pt(14, n * 36, mx, my);
-          s += `<text x="${p[0]}" y="${p[1] + 3}" font-size="9" font-weight="800" text-anchor="middle" fill="#344d40">${n}</text>`;
+          const p = pt(mr * 0.68, n * 36, mx, my);
+          s += `<text x="${p[0]}" y="${p[1] + 2.7}" font-size="8.5" font-weight="800" text-anchor="middle" fill="${ink}">${n}</text>`;
         }
         const mAngle = (scene.minutes + scene.seconds / 60) * 36,
-          mp = pt(16, mAngle, mx, my);
-        s += `<line x1="${mx}" y1="${my}" x2="${mp[0]}" y2="${mp[1]}" stroke="#2f6d9c" stroke-width="3" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="3" fill="#2f6d9c"/>`;
+          mp = pt(mr * 0.8, mAngle, mx, my);
+        s += `<line x1="${mx}" y1="${my}" x2="${mp[0]}" y2="${mp[1]}" stroke="${dark ? '#8fc4f0' : '#2f6d9c'}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="2.5" fill="${dark ? '#8fc4f0' : '#2f6d9c'}"/>`;
       }
-      const tip = pt(80, scene.seconds * 6),
+      const tip = pt(art ? 64 : 80, scene.seconds * 6),
         tail = pt(-14, scene.seconds * 6);
-      s += `<line x1="${tail[0]}" y1="${tail[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#c0392b"/>`;
+      s += `<line x1="${tail[0]}" y1="${tail[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="${handColor}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${handColor}"/>`;
     } else {
-      s += `<text x="${cx}" y="${cy + 28}" font-size="84" font-weight="800" text-anchor="middle" fill="#8a7a5c">?</text>`;
+      s += `<text x="${cx}" y="${cy + 28}" font-size="84" font-weight="800" text-anchor="middle" fill="${art ? (dark ? '#f4f1e6' : '#b58a2f') : '#8a7a5c'}">?</text>`;
     }
   } else if (scene.type === 'timer') {
-    const r = 80,
+    const cyT = art ? 112.75 : cy - 6,
+      r = art ? 72 : 80,
+      sw = art ? 12 : 16,
       C = 2 * Math.PI * r,
       used = scene.total ? Math.min(1, (scene.passed || 0) / scene.total) : 0;
-    s += `<circle cx="${cx}" cy="${cy - 6}" r="${r}" fill="#fffdf6" stroke="#2f7d55" stroke-width="16"/>`;
+    if (!art)
+      s += `<circle cx="${cx}" cy="${cyT}" r="${r}" fill="#fffdf6" stroke="#2f7d55" stroke-width="${sw}"/>`;
+    else
+      s += `<circle cx="${cx}" cy="${cyT}" r="${r}" fill="none" stroke="#2f7d55" stroke-width="${sw}" stroke-opacity=".85"/>`;
     if (used > 0)
-      s += `<circle cx="${cx}" cy="${cy - 6}" r="${r}" fill="none" stroke="#e6a04b" stroke-width="16" stroke-dasharray="${(C * used).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy - 6})"/>`;
-    s += `<text x="${cx}" y="${cy - 2}" font-size="46" font-weight="800" text-anchor="middle" fill="#344d40">${esc(scene.center ?? '')}</text>`;
+      s += `<circle cx="${cx}" cy="${cyT}" r="${r}" fill="none" stroke="#e6a04b" stroke-width="${sw}" stroke-dasharray="${(C * used).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cyT})"/>`;
+    s += `<text x="${cx}" y="${cyT + 8}" font-size="${art ? 40 : 46}" font-weight="800" text-anchor="middle" fill="#344d40">${esc(scene.center ?? '')}</text>`;
     if (scene.sub)
-      s += `<text x="${cx}" y="${cy + 24}" font-size="16" font-weight="700" text-anchor="middle" fill="#6b6b6b">${esc(scene.sub)}</text>`;
+      s += `<text x="${cx}" y="${cyT + 28}" font-size="14" font-weight="700" text-anchor="middle" fill="#6b6b6b">${esc(scene.sub)}</text>`;
     if (scene.caption)
-      s += `<text x="${cx}" y="${H - 10}" font-size="17" font-weight="800" text-anchor="middle" fill="#9a5b13">${esc(scene.caption)}</text>`;
+      s += `<text x="${cx}" y="${H - 12}" font-size="17" font-weight="800" text-anchor="middle" fill="#7a4309" stroke="#fff6e0" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(scene.caption)}</text>`;
   } else if (scene.type === 'digital') {
-    s += `<rect x="20" y="40" width="${W - 40}" height="${H - 80}" rx="16" fill="#2b3a32"/>`;
+    if (!art)
+      s += `<rect x="20" y="40" width="${W - 40}" height="${H - 80}" rx="16" fill="#2b3a32"/>`;
     const lines = scene.lines || [],
       total = lines.reduce((n, l) => n + (l.size || 30) * 1.25, 0);
     let y = H / 2 - total / 2;
     for (const l of lines) {
       const size = l.size || 30;
+      if (art && l.art) {
+        s += img(l.art, cx - size * 0.6, y - 2, size * 1.2, size * 1.2);
+        y += size * 1.25;
+        continue;
+      }
       y += size * 1.05;
       s += `<text x="${cx}" y="${y.toFixed(1)}" font-size="${size}" font-weight="800" text-anchor="middle" fill="#c7f7d8" font-family="ui-monospace, Menlo, monospace">${esc(l.text)}</text>`;
       y += size * 0.2;
     }
   } else if (scene.type === 'rows') {
     const rows = scene.rows || [],
-      h = 48,
-      gap = 12,
-      top = H / 2 - (rows.length * (h + gap) - gap) / 2;
+      h = art ? 40 : 48,
+      gap = art ? 4 : 12,
+      top = H / 2 - (rows.length * (h + gap) - gap) / 2,
+      x0 = art ? 44 : 16,
+      x1 = art ? W - 44 : W - 16;
     rows.forEach((row, i) => {
       const y = top + i * (h + gap);
-      s += `<rect x="16" y="${y}" width="${W - 32}" height="${h}" rx="12" fill="#2b3a32"/>`;
-      s += `<text x="32" y="${y + 31}" font-size="19" font-weight="700" fill="#f3e9d2">${esc(row.label)}</text>`;
-      s += `<text x="${W - 32}" y="${y + 33}" font-size="26" font-weight="800" text-anchor="end" fill="#c7f7d8" font-family="ui-monospace, Menlo, monospace">${esc(row.value)}</text>`;
+      if (!art)
+        s += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" rx="12" fill="#2b3a32"/>`;
+      else if (i > 0)
+        s += `<line x1="${x0}" y1="${y - gap / 2}" x2="${x1}" y2="${y - gap / 2}" stroke="#c7f7d8" stroke-opacity=".25"/>`;
+      let lx = x0 + 14;
+      if (art && row.art) {
+        s += img(row.art, lx - 6, y + 4, h - 8, h - 8);
+        lx += h - 4;
+      }
+      s += `<text x="${lx}" y="${y + h * 0.65}" font-size="${art ? 16 : 19}" font-weight="700" fill="#f3e9d2">${esc(row.label)}</text>`;
+      s += `<text x="${x1 - 14}" y="${y + h * 0.7}" font-size="${row.value.length > 7 ? 17 : art ? 24 : 26}" font-weight="800" text-anchor="end" fill="#c7f7d8" font-family="ui-monospace, Menlo, monospace">${esc(row.value)}</text>`;
     });
   }
   return s + '</svg>';

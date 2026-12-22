@@ -105,6 +105,7 @@ const swText = require('node:vm').runInNewContext(
 const sw = load(
   'stopwatch.js',
   [
+    'SW_ART_READY',
     'SW_STAGES',
     'SW_UNIT_SECONDS',
     'SW_UNIT_WORDS',
@@ -558,4 +559,27 @@ test('map trail picks a light and a dark painted map for every level', () => {
     assert.match(maps.mapArtFile(l), /^map-[a-z]+$/);
     assert.equal(maps.mapArtFile(l, true), maps.mapArtFile(l) + '-dark');
   }
+});
+
+test('every picture the stopwatch scenes use is in the artwork manifest', () => {
+  const ids = new Set(
+    require('node:vm').runInNewContext(
+      require('node:fs').readFileSync(
+        require('node:path').join(__dirname, '..', 'quest-art', 'manifest.js'),
+        'utf8',
+      ) + ';globalThis.STORYBOOK_ASSET_IDS',
+      { globalThis: {} },
+    ),
+  );
+  for (const a of swText.SW_ACTIVITIES) assert.ok(ids.has(a.art), a.art);
+  for (const level of [0, 2, 3, 4])
+    for (let count = 0; count < 6; count++)
+      repeat(10, (i) => {
+        const q = sw.swPuzzle(level, count, 'en', seeded(i + 1));
+        for (const dark of [false, true])
+          for (const [, id] of sw
+            .swSceneSvg(q.scene, 'en', dark)
+            .matchAll(/quest-art\/([\w-]+)\.webp/g))
+            assert.ok(ids.has(id), id);
+      });
 });

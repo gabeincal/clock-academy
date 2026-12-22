@@ -1376,6 +1376,7 @@ const STOPWATCH_RECORDINGS_READY = true;
 const SW_ACTIVITIES = [
   {
     icon: '👁️',
+    art: 'act-blink',
     n: 1,
     unit: 's',
     en: 'Blink once',
@@ -1385,6 +1386,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '👟',
+    art: 'act-shoes',
     n: 15,
     unit: 's',
     en: 'Tie your shoes',
@@ -1394,6 +1396,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🧼',
+    art: 'act-wash',
     n: 20,
     unit: 's',
     en: 'Wash your hands',
@@ -1403,6 +1406,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🎶',
+    art: 'act-birthday',
     n: 30,
     unit: 's',
     en: 'Sing Happy Birthday',
@@ -1412,6 +1416,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🪥',
+    art: 'act-teeth',
     n: 2,
     unit: 'm',
     en: 'Brush your teeth',
@@ -1421,6 +1426,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🚿',
+    art: 'act-shower',
     n: 10,
     unit: 'm',
     en: 'Take a shower',
@@ -1430,6 +1436,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🥪',
+    art: 'act-lunch',
     n: 20,
     unit: 'm',
     en: 'Eat lunch',
@@ -1439,6 +1446,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🎬',
+    art: 'act-movie',
     n: 2,
     unit: 'h',
     en: 'Watch a movie',
@@ -1448,6 +1456,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '🏫',
+    art: 'act-school',
     n: 6,
     unit: 'h',
     en: 'A school day',
@@ -1457,6 +1466,7 @@ const SW_ACTIVITIES = [
   },
   {
     icon: '😴',
+    art: 'act-sleep',
     n: 10,
     unit: 'h',
     en: 'Sleep at night',
