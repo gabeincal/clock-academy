@@ -1564,5 +1564,5 @@ const STOPWATCH_RECORDING_IDS = Object.keys(STOPWATCH_NARRATION_TEXT);
 // "The answer was" clip, spoken before the recorded time after a wrong answer.
 // Record with: git pull && bash scripts/record-answer-was.sh
 const ANSWER_NARRATION_TEXT = { 'answer-was': ['The answer was', 'La respuesta era'] };
-const ANSWER_RECORDINGS_READY = false;
+const ANSWER_RECORDINGS_READY = true;
 if (ANSWER_RECORDINGS_READY) INSTRUCTION_IDS.push('answer-was');
