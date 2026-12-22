@@ -13,7 +13,7 @@
  * ARTWORK: until the painted maps and icons arrive, MAP_ART_READY stays false and the map is
  * drawn with flat colours and emoji. See MAP-TRAIL-ARTWORK.md for the art brief.
  */
-const MAP_ART_READY = false;
+const MAP_ART_READY = true;
 // Painted base map per level; each has a '-dark' twin for dark mode.
 const MAP_ART_FILES = ['map-village', 'map-valley', 'map-island', 'map-town', 'map-region'];
 function mapArtFile(level, dark = false) {
@@ -36,6 +36,9 @@ const MAP_PLACES = [
   ['farm', '🚜', 'Farm', 'Granja', 'the farm', 'la granja'],
   ['castle', '🏰', 'Castle', 'Castillo', 'the castle', 'el castillo'],
   ['beach', '🏖️', 'Beach', 'Playa', 'the beach', 'la playa'],
+  ['lighthouse', '🗼', 'Lighthouse', 'Faro', 'the lighthouse', 'el faro'],
+  ['camp', '⛺', 'Campsite', 'Campamento', 'the campsite', 'el campamento'],
+  ['cinema', '🎬', 'Cinema', 'Cine', 'the cinema', 'el cine'],
 ];
 const MAP_DIRS = [
   { id: 'N', dx: 0, dy: -1, en: 'north', es: 'norte' },
@@ -280,10 +283,14 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       cw = 75,
       ch = 80,
       grid = { cols, rows, cw, ch, labels: true },
-      centre = (c, r) => [c * cw + cw / 2, r * ch + ch / 2];
+      centre = (c, r) => [c * cw + cw / 2, r * ch + ch / 2],
+      // The painted island has sea in its four corner squares, so places stay on land.
+      isLand = (c, r) => !((c === 0 || c === cols - 1) && (r === 0 || r === rows - 1));
     if (kind === 'gridRead') {
       const cells = mapShuffle(
-          Array.from({ length: cols * rows }, (_, i) => [i % cols, Math.floor(i / cols)]),
+          Array.from({ length: cols * rows }, (_, i) => [i % cols, Math.floor(i / cols)]).filter(
+            (c) => isLand(...c),
+          ),
           random,
         ),
         ps = pickPlaces(4).map((p, i) => ({ ...place(p, ...centre(...cells[i])), cell: cells[i] })),
@@ -309,12 +316,19 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
     let walk;
     for (;;) {
       const len = int(2, 4);
-      let cell = [int(0, cols - 1), int(0, rows - 1)];
+      let cell;
+      do cell = [int(0, cols - 1), int(0, rows - 1)];
+      while (!isLand(...cell));
       walk = [cell];
       for (let s = 0; s < len; s++) {
         const options = MAP_DIRS.map((d) => [cell[0] + d.dx, cell[1] + d.dy]).filter(
           ([c, r]) =>
-            c >= 0 && r >= 0 && c < cols && r < rows && !walk.some((w) => w[0] === c && w[1] === r),
+            c >= 0 &&
+            r >= 0 &&
+            c < cols &&
+            r < rows &&
+            isLand(c, r) &&
+            !walk.some((w) => w[0] === c && w[1] === r),
         );
         if (!options.length) break;
         cell = choose(options);
@@ -587,9 +601,9 @@ function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
       s += `<line x1="0" y1="${i * g.ch}" x2="${w}" y2="${i * g.ch}" stroke="#fff" stroke-opacity="${g.labels ? 0.8 : 0.5}" stroke-width="${g.labels ? 1.6 : 1}"/>`;
     if (g.labels) {
       for (let i = 0; i < g.cols; i++)
-        s += `<text x="${i * g.cw + g.cw / 2}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="${ink}">${'ABCDEFGH'[i]}</text>`;
+        s += `<text x="${i * g.cw + g.cw / 2}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="${ink}" stroke="${halo}" stroke-width="3" paint-order="stroke">${'ABCDEFGH'[i]}</text>`;
       for (let i = 0; i < g.rows; i++)
-        s += `<text x="7" y="${i * g.ch + g.ch / 2 + 5}" font-size="13" font-weight="800" fill="${ink}">${i + 1}</text>`;
+        s += `<text x="7" y="${i * g.ch + g.ch / 2 + 5}" font-size="13" font-weight="800" fill="${ink}" stroke="${halo}" stroke-width="3" paint-order="stroke">${i + 1}</text>`;
     }
   }
   for (const r of scene.routes || []) {
@@ -610,24 +624,42 @@ function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
   for (const m of scene.marks || [])
     s += `<circle cx="${m[0]}" cy="${m[1]}" r="6" fill="#fff4cf" stroke="#b5532f" stroke-width="2.5"/>`;
   for (const c of scene.closed || [])
-    s += `<g stroke="#c0392b" stroke-width="6" stroke-linecap="round"><line x1="${c.x - 11}" y1="${c.y - 11}" x2="${c.x + 11}" y2="${c.y + 11}"/><line x1="${c.x + 11}" y1="${c.y - 11}" x2="${c.x - 11}" y2="${c.y + 11}"/></g>`;
+    if (MAP_ART_READY)
+      s += `<image href="quest-art/road-closed.webp" x="${c.x - 18}" y="${c.y - 18}" width="36" height="36"/>`;
+    else
+      s += `<g stroke="#c0392b" stroke-width="6" stroke-linecap="round"><line x1="${c.x - 11}" y1="${c.y - 11}" x2="${c.x + 11}" y2="${c.y + 11}"/><line x1="${c.x + 11}" y1="${c.y - 11}" x2="${c.x - 11}" y2="${c.y + 11}"/></g>`;
   (scene.places || []).forEach((p, i) => {
     const hl = scene.highlight === i;
     s += `<g class="mapPlace" data-place="${i}">`;
-    if (hl)
-      s += `<circle cx="${p.x}" cy="${p.y}" r="24" fill="none" stroke="#e0a526" stroke-width="4" stroke-dasharray="5 4"/>`;
     if (dark) s += `<circle cx="${p.x}" cy="${p.y}" r="23" fill="#f4f1dc" opacity=".35"/>`;
-    s += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="#fffdf6" stroke="#8a7a5c" stroke-width="2"/><text x="${p.x}" y="${p.y + 8}" font-size="22" text-anchor="middle">${p.icon}</text>`;
+    if (MAP_ART_READY) {
+      s += `<image href="quest-art/icon-${p.id}.webp" x="${p.x - 21}" y="${p.y - 21}" width="42" height="42"/>`;
+      if (hl)
+        s += `<image href="quest-art/pin-ring.webp" x="${p.x - 29}" y="${p.y - 29}" width="58" height="58"/>`;
+    } else {
+      if (hl)
+        s += `<circle cx="${p.x}" cy="${p.y}" r="24" fill="none" stroke="#e0a526" stroke-width="4" stroke-dasharray="5 4"/>`;
+      s += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="#fffdf6" stroke="#8a7a5c" stroke-width="2"/><text x="${p.x}" y="${p.y + 8}" font-size="22" text-anchor="middle">${p.icon}</text>`;
+    }
     if (labels)
-      s += `<text x="${p.x}" y="${p.y + 33}" font-size="12" font-weight="800" text-anchor="middle" fill="#344d40" stroke="${halo}" stroke-width="3.5" paint-order="stroke">${esc(p.label)}</text>`;
+      s += `<text x="${p.x}" y="${p.y + 33}" font-size="12" font-weight="800" text-anchor="middle" fill="${ink}" stroke="${halo}" stroke-width="3.5" paint-order="stroke">${esc(p.label)}</text>`;
     s += '</g>';
   });
   if (scene.compass) {
     const x = 36,
       y = 44,
       west = lang === 'es' ? 'O' : 'W';
-    s += `<g><circle cx="${x}" cy="${y}" r="17" fill="#fffdf6" stroke="#8a7a5c" stroke-width="1.5"/><polygon points="${x},${y - 13} ${x - 5},${y} ${x + 5},${y}" fill="#b5532f"/><polygon points="${x},${y + 13} ${x - 5},${y} ${x + 5},${y}" fill="#8a7a5c"/>`;
-    s += `<text x="${x}" y="${y - 21}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">N</text><text x="${x}" y="${y + 30}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">S</text><text x="${x + 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">E</text><text x="${x - 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">${west}</text></g>`;
+    const lt = (tx, ty, t) =>
+      `<text x="${tx}" y="${ty}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}" stroke="${halo}" stroke-width="3" paint-order="stroke">${t}</text>`;
+    s += MAP_ART_READY
+      ? `<g><image href="quest-art/compass-rose.webp" x="${x - 22}" y="${y - 22}" width="44" height="44"/>`
+      : `<g><circle cx="${x}" cy="${y}" r="17" fill="#fffdf6" stroke="#8a7a5c" stroke-width="1.5"/><polygon points="${x},${y - 13} ${x - 5},${y} ${x + 5},${y}" fill="#b5532f"/><polygon points="${x},${y + 13} ${x - 5},${y} ${x + 5},${y}" fill="#8a7a5c"/>`;
+    s +=
+      lt(x, y - 25, 'N') +
+      lt(x, y + 34, 'S') +
+      lt(x + 30, y + 4, 'E') +
+      lt(x - 30, y + 4, west) +
+      '</g>';
   }
   if (scene.scale)
     s += `<g><rect x="8" y="${h - 28}" width="${60 + scene.scale.length * 6.8}" height="20" rx="9" fill="#fffdf6" opacity=".95" stroke="#8a7a5c"/><rect x="15" y="${h - 15}" width="30" height="4" fill="#344d40"/><text x="52" y="${h - 14}" font-size="11" font-weight="800" fill="${ink}">${esc(scene.scale)}</text></g>`;
