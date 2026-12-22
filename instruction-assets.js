@@ -152,7 +152,38 @@ const INSTRUCTION_IDS = [
 // Extra story quests (quests.js MORE_QUESTS / NEW_SCENE_QUESTS) that are fully ready: narration
 // recorded and, for new scenes, painting added. scripts/record-quests.py and
 // scripts/enable-scene.cjs maintain this list; never list an id whose files are missing.
-const MORE_QUESTS_READY = [];
+const MORE_QUESTS_READY = [
+  'train-2',
+  'plane-2',
+  'rocket-2',
+  'bus-2',
+  'sail-2',
+  'balloon-2',
+  'cookies-2',
+  'pizza-2',
+  'pancakes-2',
+  'icecream-2',
+  'cake-2',
+  'picnic-2',
+  'penguins-2',
+  'dog-2',
+  'bunny-2',
+  'giraffe-2',
+  'flowers-2',
+  'chickens-2',
+  'pirate-2',
+  'dino-2',
+  'potion-2',
+  'robot-2',
+  'dragon-2',
+  'fairy-2',
+  'soccer-2',
+  'movie-2',
+  'carnival-2',
+  'books-2',
+  'stars-2',
+  'bubbles-2',
+];
 INSTRUCTION_IDS.push(...MORE_QUESTS_READY.flatMap((id) => [id + '-at', id + '-read']));
 // Contextual Spanish time recordings use "a la/a las" instead of "es la/son las".
 const CONTEXT_TIME_FILES = Array.from(
