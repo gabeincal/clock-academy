@@ -918,9 +918,9 @@ const QUEST_NOTICE_LAYOUTS = {
     [1101 / 1428, 0.53, 0.09, 0.41, 0.43],
   ],
 };
-// New scenes: board position is a first estimate from the art brief. Re-measure it against
-// the real painting (see AGENTS.md) before adding the id to MORE_QUESTS_READY.
-const NEW_SCENE_BOARD = [1086 / 1448, 0.45, 0.06, 0.45, 0.38];
+// The 12 new scenes share one painted noticeboard, measured on the real paintings (parchment spans
+// x 0.39-0.90, y 0.06-0.47). Same inset as the train scene, so the clock clears the frame and bolts.
+const NEW_SCENE_BOARD = [1086 / 1448, 0.41, 0.09, 0.47, 0.36];
 function questSceneLayout(id) {
   const row =
     QUEST_NOTICE_LAYOUTS[questSceneId(id)] ||

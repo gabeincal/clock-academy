@@ -183,6 +183,18 @@ const MORE_QUESTS_READY = [
   'books-2',
   'stars-2',
   'bubbles-2',
+  'lighthouse',
+  'farmmarket',
+  'swimming',
+  'campfire',
+  'puppets',
+  'snowman',
+  'firestation',
+  'bakery',
+  'aquarium',
+  'band',
+  'beach',
+  'spacewalk',
 ];
 INSTRUCTION_IDS.push(...MORE_QUESTS_READY.flatMap((id) => [id + '-at', id + '-read']));
 // Contextual Spanish time recordings use "a la/a las" instead of "es la/son las".
