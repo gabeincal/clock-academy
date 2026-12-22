@@ -14,6 +14,11 @@
  * drawn with flat colours and emoji. See MAP-TRAIL-ARTWORK.md for the art brief.
  */
 const MAP_ART_READY = false;
+// Painted base map per level; each has a '-dark' twin for dark mode.
+const MAP_ART_FILES = ['map-village', 'map-valley', 'map-island', 'map-town', 'map-region'];
+function mapArtFile(level, dark = false) {
+  return (MAP_ART_FILES[level] || MAP_ART_FILES[0]) + (dark ? '-dark' : '');
+}
 const MAP_NAMES = ['Mia', 'Leo', 'Sofia', 'Max', 'Luna', 'Noah'];
 // id, icon, English name, Spanish name, "the" form in English, "the" form in Spanish
 const MAP_PLACES = [
@@ -111,7 +116,7 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
     const h = int(1, 8) * 60;
     return step >= 60 ? h : h + int(0, Math.floor(59 / step)) * step;
   };
-  const base = { kind, level, name, scene: { w: 300, h: 240, places: [], routes: [] } };
+  const base = { kind, level, name, scene: { w: 300, h: 240, level, places: [], routes: [] } };
   const place = (p, x, y) => ({ ...p, x, y });
 
   /* ---- Level 1: pictures and a path ---- */
@@ -558,7 +563,9 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
 }
 
 /* ---- Drawing: returns an SVG string for a puzzle's scene ---- */
-function mapSceneSvg(scene, lang = 'en', labels = true) {
+function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
+  const ink = dark ? '#edf3e9' : '#344d40',
+    halo = dark ? '#1f2c25' : '#fffdf6';
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
@@ -566,8 +573,12 @@ function mapSceneSvg(scene, lang = 'en', labels = true) {
     );
   const { w, h } = scene;
   let s = `<svg class="mapSvg" viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
-  s += `<rect width="${w}" height="${h}" rx="14" fill="#cfe3b4"/>`;
-  s += `<ellipse cx="${w * 0.2}" cy="${h * 0.3}" rx="60" ry="35" fill="#bfd9a0" opacity=".8"/><ellipse cx="${w * 0.75}" cy="${h * 0.75}" rx="70" ry="30" fill="#bfd9a0" opacity=".8"/>`;
+  if (MAP_ART_READY)
+    s += `<image href="quest-art/${mapArtFile(scene.level, dark)}.webp" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
+  else {
+    s += `<rect width="${w}" height="${h}" rx="14" fill="${dark ? '#2f4638' : '#cfe3b4'}"/>`;
+    s += `<ellipse cx="${w * 0.2}" cy="${h * 0.3}" rx="60" ry="35" fill="${dark ? '#3a5443' : '#bfd9a0'}" opacity=".8"/><ellipse cx="${w * 0.75}" cy="${h * 0.75}" rx="70" ry="30" fill="${dark ? '#3a5443' : '#bfd9a0'}" opacity=".8"/>`;
+  }
   const g = scene.grid;
   if (g) {
     for (let i = 0; i <= g.cols; i++)
@@ -576,9 +587,9 @@ function mapSceneSvg(scene, lang = 'en', labels = true) {
       s += `<line x1="0" y1="${i * g.ch}" x2="${w}" y2="${i * g.ch}" stroke="#fff" stroke-opacity="${g.labels ? 0.8 : 0.5}" stroke-width="${g.labels ? 1.6 : 1}"/>`;
     if (g.labels) {
       for (let i = 0; i < g.cols; i++)
-        s += `<text x="${i * g.cw + g.cw / 2}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="#344d40">${'ABCDEFGH'[i]}</text>`;
+        s += `<text x="${i * g.cw + g.cw / 2}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="${ink}">${'ABCDEFGH'[i]}</text>`;
       for (let i = 0; i < g.rows; i++)
-        s += `<text x="7" y="${i * g.ch + g.ch / 2 + 5}" font-size="13" font-weight="800" fill="#344d40">${i + 1}</text>`;
+        s += `<text x="7" y="${i * g.ch + g.ch / 2 + 5}" font-size="13" font-weight="800" fill="${ink}">${i + 1}</text>`;
     }
   }
   for (const r of scene.routes || []) {
@@ -605,9 +616,10 @@ function mapSceneSvg(scene, lang = 'en', labels = true) {
     s += `<g class="mapPlace" data-place="${i}">`;
     if (hl)
       s += `<circle cx="${p.x}" cy="${p.y}" r="24" fill="none" stroke="#e0a526" stroke-width="4" stroke-dasharray="5 4"/>`;
+    if (dark) s += `<circle cx="${p.x}" cy="${p.y}" r="23" fill="#f4f1dc" opacity=".35"/>`;
     s += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="#fffdf6" stroke="#8a7a5c" stroke-width="2"/><text x="${p.x}" y="${p.y + 8}" font-size="22" text-anchor="middle">${p.icon}</text>`;
     if (labels)
-      s += `<text x="${p.x}" y="${p.y + 33}" font-size="12" font-weight="800" text-anchor="middle" fill="#344d40" stroke="#fffdf6" stroke-width="3.5" paint-order="stroke">${esc(p.label)}</text>`;
+      s += `<text x="${p.x}" y="${p.y + 33}" font-size="12" font-weight="800" text-anchor="middle" fill="#344d40" stroke="${halo}" stroke-width="3.5" paint-order="stroke">${esc(p.label)}</text>`;
     s += '</g>';
   });
   if (scene.compass) {
@@ -615,9 +627,9 @@ function mapSceneSvg(scene, lang = 'en', labels = true) {
       y = 44,
       west = lang === 'es' ? 'O' : 'W';
     s += `<g><circle cx="${x}" cy="${y}" r="17" fill="#fffdf6" stroke="#8a7a5c" stroke-width="1.5"/><polygon points="${x},${y - 13} ${x - 5},${y} ${x + 5},${y}" fill="#b5532f"/><polygon points="${x},${y + 13} ${x - 5},${y} ${x + 5},${y}" fill="#8a7a5c"/>`;
-    s += `<text x="${x}" y="${y - 21}" font-size="11" font-weight="800" text-anchor="middle" fill="#344d40">N</text><text x="${x}" y="${y + 30}" font-size="11" font-weight="800" text-anchor="middle" fill="#344d40">S</text><text x="${x + 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="#344d40">E</text><text x="${x - 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="#344d40">${west}</text></g>`;
+    s += `<text x="${x}" y="${y - 21}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">N</text><text x="${x}" y="${y + 30}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">S</text><text x="${x + 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">E</text><text x="${x - 26}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="${ink}">${west}</text></g>`;
   }
   if (scene.scale)
-    s += `<g><rect x="8" y="${h - 28}" width="${60 + scene.scale.length * 6.8}" height="20" rx="9" fill="#fffdf6" opacity=".95" stroke="#8a7a5c"/><rect x="15" y="${h - 15}" width="30" height="4" fill="#344d40"/><text x="52" y="${h - 14}" font-size="11" font-weight="800" fill="#344d40">${esc(scene.scale)}</text></g>`;
+    s += `<g><rect x="8" y="${h - 28}" width="${60 + scene.scale.length * 6.8}" height="20" rx="9" fill="#fffdf6" opacity=".95" stroke="#8a7a5c"/><rect x="15" y="${h - 15}" width="30" height="4" fill="#344d40"/><text x="52" y="${h - 14}" font-size="11" font-weight="800" fill="${ink}">${esc(scene.scale)}</text></g>`;
   return s + '</svg>';
 }

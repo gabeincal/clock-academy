@@ -2974,7 +2974,12 @@ function renderMapChallenge(board) {
   panel.className = 'mapPanel';
   const scene = document.createElement('div');
   scene.className = 'mapScene';
-  scene.innerHTML = mapSceneSvg(q.scene, language);
+  scene.innerHTML = mapSceneSvg(
+    q.scene,
+    language,
+    true,
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+  );
   scene.setAttribute('role', 'img');
   scene.setAttribute('aria-label', q.prompt);
   panel.append(scene);

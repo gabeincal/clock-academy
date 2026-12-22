@@ -76,6 +76,9 @@ const world = load(
 const maps = load(
   'maptrail.js',
   [
+    'MAP_ART_READY',
+    'MAP_ART_FILES',
+    'mapArtFile',
     'MAP_NAMES',
     'MAP_PLACES',
     'MAP_DIRS',
@@ -330,6 +333,7 @@ test('map trail questions are well formed and the marked answer is right', () =>
           for (const c of q.choices)
             if (c.time !== undefined) assert.ok(c.time >= 60 && c.time <= 720);
           const svg = maps.mapSceneSvg(q.scene, lang);
+          assert.ok(!maps.mapSceneSvg(q.scene, lang, true, true).includes('NaN'));
           assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'));
         });
 });
@@ -547,4 +551,11 @@ test('every stopwatch sentence has English and Spanish text', () => {
 test('stopwatch is part of every learner mission', () => {
   for (const group of ['explorer', 'scout', 'adventurer', 'grownup'])
     assert.ok(app.eligibleModes({ group }, 0).includes('stopwatch'));
+});
+
+test('map trail picks a light and a dark painted map for every level', () => {
+  for (let l = 0; l < 5; l++) {
+    assert.match(maps.mapArtFile(l), /^map-[a-z]+$/);
+    assert.equal(maps.mapArtFile(l, true), maps.mapArtFile(l) + '-dark');
+  }
 });
