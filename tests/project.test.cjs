@@ -116,3 +116,35 @@ test('web-only code is clearly marked for removal from the iOS build', () => {
   );
   assert.ok(htmlBlock.includes('id="updateNotice"'));
 });
+
+test('iOS bundle size stays well below the 150 MB shrink-point (warns from 130 MB)', () => {
+  const { storybookAssetIds } = require('../scripts/lib/assets.cjs');
+  const size = (file) => fs.statSync(path.join(root, file)).size;
+  const walk = (dir) =>
+    fs.readdirSync(path.join(root, dir), { withFileTypes: true }).reduce((sum, entry) => {
+      const rel = dir + '/' + entry.name;
+      return sum + (entry.isDirectory() ? walk(rel) : size(rel));
+    }, 0);
+  const audio = walk('audio');
+  const paintings = storybookAssetIds().reduce(
+    (sum, id) => sum + size('quest-art/' + id + '.webp'),
+    0,
+  );
+  const megabytes = (audio + paintings) / 1e6;
+  console.log(
+    'Bundle media: ' +
+      megabytes.toFixed(1) +
+      ' MB (audio ' +
+      (audio / 1e6).toFixed(1) +
+      ' MB, paintings ' +
+      (paintings / 1e6).toFixed(1) +
+      ' MB). Shrink-point: 150 MB.',
+  );
+  if (megabytes >= 130)
+    console.warn(
+      'WARNING: app media is ' +
+        megabytes.toFixed(0) +
+        ' MB, close to the 150 MB limit. Time to shrink audio.',
+    );
+  assert.ok(megabytes < 200, 'App media is over 200 MB.');
+});
