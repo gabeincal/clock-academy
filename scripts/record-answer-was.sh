@@ -33,6 +33,6 @@ npm test
 
 version=$(node -p "require('./version.json').version")
 git add -A
-git commit -m "v$version Add "The answer was" clip (English and Spanish)"
+git commit -m "v$version Add 'The answer was' clip (English and Spanish)"
 git push origin main
-echo "Done. "The answer was" voice clip is recorded and published as v$version."
+echo "Done. The answer-was voice clip is recorded and published as v$version."
