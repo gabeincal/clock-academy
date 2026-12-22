@@ -1371,7 +1371,7 @@ function worldNarrationPlan({ worldClips }) {
  * exist (STOPWATCH_RECORDINGS_READY), the app speaks the same sentences with the device voice.
  * stopwatch.js builds its questions from this table, so the text and the audio cannot drift apart.
  */
-const STOPWATCH_RECORDINGS_READY = false;
+const STOPWATCH_RECORDINGS_READY = true;
 // Everyday activities: icon, typical length (n and unit s/m/h), short label, and the question.
 const SW_ACTIVITIES = [
   {
