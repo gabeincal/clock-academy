@@ -14,6 +14,11 @@ const locales = {
       'Pídele a un adulto que desbloquee todos los niveles y todos los juegos nuevos, para siempre.',
     'Not now': 'Ahora no',
     'Ask a grown-up': 'Pedir a un adulto',
+    'Levels 2 to 5: half hours, quarter hours, five minutes, every minute':
+      'Niveles 2 a 5: medias horas, cuartos de hora, cinco minutos, cada minuto',
+    'Pass a mission with 8 out of 10 to move up a level':
+      'Pasa una misión con 8 de 10 para subir de nivel',
+    'A certificate for finishing all five levels': 'Un certificado por terminar los cinco niveles',
     'Every level, now and in the future': 'Todos los niveles, ahora y en el futuro',
     'All new games and challenges': 'Todos los juegos y desafíos nuevos',
     'One payment, no subscription': 'Un solo pago, sin suscripción',
