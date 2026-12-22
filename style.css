@@ -6262,7 +6262,7 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
 }
 
 /* Map Trail — map reading mini-game. */
-#gameScreen.storybookGame[data-active-mode='map'] #miniBoard {
+#gameScreen.storybookGame:is([data-active-mode='map'], [data-active-mode='world']) #miniBoard {
   width: 100%;
   height: 100%;
   max-width: 600px;
@@ -6270,10 +6270,10 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   padding: 4px;
   box-sizing: border-box;
 }
-#gameScreen[data-active-mode='map'] #options {
+#gameScreen:is([data-active-mode='map'], [data-active-mode='world']) #options {
   display: block;
 }
-#gameScreen[data-active-mode='map'] .mapChoices button {
+#gameScreen:is([data-active-mode='map'], [data-active-mode='world']) .mapChoices button {
   min-height: 48px;
   font-size: clamp(15px, 4vw, 21px);
   padding: 4px 2px;
@@ -6448,4 +6448,51 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
     color: #e7ede3;
     border-color: #405449;
   }
+}
+
+/* World Clocks */
+.worldScene .worldSvg {
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 5 / 2;
+  border: 3px solid #8a7a5c;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.worldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.worldCity {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fffdf6;
+  border: 2px solid #8a7a5c;
+  border-radius: 12px;
+  padding: 2px 4px;
+  font-size: clamp(12px, 3.3vw, 16px);
+  color: #344d40;
+}
+.worldCity b {
+  font-size: clamp(28px, 9vw, 44px);
+}
+.worldClock {
+  width: min(22vw, 11dvh, 90px);
+}
+.worldClock svg {
+  width: 100%;
+  display: block;
+}
+.worldArrow {
+  font-weight: 800;
+  font-size: clamp(14px, 4vw, 20px);
+  color: #7a2f14;
+}
+.worldNote {
+  text-align: center;
+  opacity: 0.8;
 }

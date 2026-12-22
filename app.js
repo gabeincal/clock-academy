@@ -191,7 +191,9 @@ function question() {
     old = target,
     review = chooseReviewTarget(old);
   const allowed = questTargets(quest[0], step, mode === 'digital');
-  const usesTime = !['calendar', 'duration', 'map', 'food', 'elapsed', 'routine'].includes(mode),
+  const usesTime = !['calendar', 'duration', 'map', 'world', 'food', 'elapsed', 'routine'].includes(
+      mode,
+    ),
     seenTime = (t) => seenNow.includes('time:' + t),
     fresh = allowed.filter((t) => t !== old && !seenTime(t)),
     fallback = allowed.filter((t) => t !== old);
@@ -1036,6 +1038,7 @@ function eligibleModes(p, l = p.currentLevel ?? gradeStart(p)) {
     'duration',
     'calendar',
     'map',
+    ...(l === 4 ? ['world'] : []),
     ...(l < 3 ? ['routine'] : []),
     ...(['adventurer', 'grownup'].includes(p.group) ? ['elapsed', 'speed', 'food'] : []),
   ];
@@ -1087,7 +1090,7 @@ function mixedPlan(modes, n = 10) {
     plan.push(...bag);
   }
   const selected = plan.slice(0, n);
-  const required = ['duration', 'calendar', 'routine'].filter((m) => modes.includes(m));
+  const required = ['duration', 'calendar', 'routine', 'world'].filter((m) => modes.includes(m));
   for (const m of required) {
     if (selected.includes(m)) continue;
     const i = selected.findLastIndex((v) => !required.includes(v));
@@ -1216,11 +1219,13 @@ function recordJourneyAnswer(ok) {
         ? ((p.calendarPractice = p.calendarPractice || {}),
           (p.calendarPractice[level] = (p.calendarPractice[level] || 0) + 1),
           true)
-        : mode === 'map'
-          ? ((p.mapPractice = p.mapPractice || {}),
-            (p.mapPractice[level] = (p.mapPractice[level] || 0) + 1),
-            true)
-          : true) &&
+        : mode === 'world'
+          ? ((p.worldPractice = (p.worldPractice || 0) + 1), true)
+          : mode === 'map'
+            ? ((p.mapPractice = p.mapPractice || {}),
+              (p.mapPractice[level] = (p.mapPractice[level] || 0) + 1),
+              true)
+            : true) &&
     missionComplete(m)
   ) {
     markMissionComplete(p, m);
@@ -1674,6 +1679,7 @@ const miniModes = [
   'duration',
   'calendar',
   'map',
+  'world',
 ];
 function gameShuffle(a) {
   const b = a.slice();
@@ -1846,7 +1852,7 @@ function playQuestionInstructions() {
   const question = currentInstruction;
   const clips = instructionPlan(question);
   const play =
-    ['calendar', 'duration', 'map'].includes(question.mode) && !clips.length
+    ['calendar', 'duration', 'map', 'world'].includes(question.mode) && !clips.length
       ? (done) => playDurationNarration(question.text, done)
       : (done) => playInstructionClips(clips, done);
   play(() => {
@@ -3017,6 +3023,69 @@ function renderMapChallenge(board) {
   $('options').append(grid);
 }
 
+/* World Clocks (Level 5): time zones, day changes and flights. Logic lives in worldclock.js. */
+function renderWorldChallenge(board) {
+  const p = learner(),
+    count = p?.worldPractice || 0,
+    q = freshForMission(
+      (v) => 'world:' + v.prompt,
+      () => worldPuzzle(count, language),
+    );
+  miniBoardTitle('World clocks', q.prompt);
+  setInstruction({ text: q.prompt, worldClips: q.clips });
+  const panel = document.createElement('div');
+  panel.className = 'mapPanel worldPanel';
+  const scene = document.createElement('div');
+  scene.className = 'mapScene worldScene';
+  scene.innerHTML = worldSceneSvg(q.scene, language);
+  scene.setAttribute('role', 'img');
+  scene.setAttribute('aria-label', q.prompt);
+  panel.append(scene);
+  const row = document.createElement('div');
+  row.className = 'worldRow';
+  const card = (city, name, clockHtml, extra) => {
+    const c = document.createElement('div');
+    c.className = 'worldCity';
+    c.append(textNode('strong', city.icon + ' ' + name));
+    if (extra) c.append(textNode('span', extra));
+    if (clockHtml) {
+      const w = document.createElement('div');
+      w.className = 'worldClock';
+      w.innerHTML = clockHtml;
+      c.append(w);
+    } else c.append(textNode('b', '?'));
+    return c;
+  };
+  row.append(
+    card(q.a, q.scene.aName, smallClock(q.aTime), q.day !== undefined ? dayName(q.day) : ''),
+    textNode(
+      'span',
+      (q.flight ? '✈ ' : '') + (q.d > 0 ? '+' : '−') + q.n + ' ' + tr('h'),
+      'worldArrow',
+    ),
+    card(q.b, q.scene.bName, null, ''),
+  );
+  panel.append(row);
+  panel.append(textNode('small', tr('Standard time, no daylight saving.'), 'worldNote'));
+  board.append(panel);
+  const grid = document.createElement('div');
+  grid.className = 'durationChoices mapChoices';
+  const correctLabel = q.choices[q.correct].text;
+  q.choices.forEach((c, i) => {
+    const b = miniButton(c.text, null, (btn) => {
+      miniCorrection = correctLabel;
+      answer(i === q.correct, btn);
+    });
+    b.dataset.worldCorrect = String(i === q.correct);
+    grid.append(b);
+  });
+  $('options').append(grid);
+}
+function dayName(i) {
+  const d = WORLD_DAYS[language === 'es' ? 'es' : 'en'][i];
+  return d.charAt(0).toUpperCase() + d.slice(1);
+}
+
 function renderMiniGame() {
   const board = $('miniBoard');
   board.replaceChildren();
@@ -3035,6 +3104,10 @@ function renderMiniGame() {
   }
   if (mode === 'map') {
     renderMapChallenge(board);
+    return;
+  }
+  if (mode === 'world') {
+    renderWorldChallenge(board);
     return;
   }
   if (mode === 'food') {
@@ -3244,7 +3317,8 @@ function finishMiniGame(ok) {
       (mode === 'elapsed' && +b.dataset.duration === miniCorrectValue) ||
       (mode === 'duration' && b.dataset.durationCorrect === 'true') ||
       (mode === 'calendar' && b.dataset.calendarCorrect === 'true') ||
-      (mode === 'map' && b.dataset.mapCorrect === 'true')
+      (mode === 'map' && b.dataset.mapCorrect === 'true') ||
+      (mode === 'world' && b.dataset.worldCorrect === 'true')
     )
       b.classList.add('correct');
   }

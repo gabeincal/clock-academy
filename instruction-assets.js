@@ -242,6 +242,8 @@ function instructionPlan({
       return ['food-' + String(wait).padStart(3, '0')];
     case 'calendar':
       return CALENDAR_RECORDINGS_READY ? calendarNarrationPlan(details) : [];
+    case 'world':
+      return worldNarrationPlan(details);
     case 'duration':
       return DURATION_RECORDINGS_READY ? durationNarrationPlan({ start, ...details }) : [];
     case 'elapsed':
@@ -1190,4 +1192,173 @@ if (CALENDAR_RECORDINGS_READY) INSTRUCTION_IDS.push(...CALENDAR_RECORDING_IDS);
 function calendarNarrationPlan({ calendarClips }) {
   const ids = (calendarClips || []).map((id) => 'calendar-' + id);
   return ids.length && ids.every((id) => Object.hasOwn(CALENDAR_NARRATION_TEXT, id)) ? ids : [];
+}
+
+/*
+ * World Clocks (Level 5 only). The cities, their plain "standard time" offsets from London, and
+ * the narration clips. Questions always state the difference in hours, so nothing here depends
+ * on daylight saving. Recordings are switched on by scripts/record-worldclock.py --enable.
+ */
+const WORLD_CITIES = [
+  { id: 'la', icon: '🌴', offset: -8, en: 'Los Angeles', es: 'Los Ángeles' },
+  { id: 'mexico', icon: '🌮', offset: -6, en: 'Mexico City', es: 'Ciudad de México' },
+  { id: 'ny', icon: '🗽', offset: -5, en: 'New York', es: 'Nueva York' },
+  { id: 'bogota', icon: '☕', offset: -5, en: 'Bogotá', es: 'Bogotá' },
+  { id: 'buenos', icon: '💃', offset: -3, en: 'Buenos Aires', es: 'Buenos Aires' },
+  { id: 'london', icon: '🎡', offset: 0, en: 'London', es: 'Londres' },
+  { id: 'madrid', icon: '🥘', offset: 1, en: 'Madrid', es: 'Madrid' },
+  { id: 'cairo', icon: '🐪', offset: 2, en: 'Cairo', es: 'El Cairo' },
+  { id: 'moscow', icon: '❄️', offset: 3, en: 'Moscow', es: 'Moscú' },
+  { id: 'dubai', icon: '🏙️', offset: 4, en: 'Dubai', es: 'Dubái' },
+  { id: 'bangkok', icon: '🛕', offset: 7, en: 'Bangkok', es: 'Bangkok' },
+  { id: 'beijing', icon: '🐼', offset: 8, en: 'Beijing', es: 'Pekín' },
+  { id: 'tokyo', icon: '🗼', offset: 9, en: 'Tokyo', es: 'Tokio' },
+  { id: 'sydney', icon: '🦘', offset: 10, en: 'Sydney', es: 'Sídney' },
+  { id: 'auckland', icon: '🥝', offset: 12, en: 'Auckland', es: 'Auckland' },
+];
+const WORLD_DAYS = {
+  en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  es: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+};
+const WORLD_NUMBERS = {
+  en: [
+    'zero',
+    'one',
+    'two',
+    'three',
+    'four',
+    'five',
+    'six',
+    'seven',
+    'eight',
+    'nine',
+    'ten',
+  ].concat(['eleven', 'twelve', 'thirteen', 'fourteen']),
+  es: [
+    'cero',
+    'una',
+    'dos',
+    'tres',
+    'cuatro',
+    'cinco',
+    'seis',
+    'siete',
+    'ocho',
+    'nueve',
+    'diez',
+  ].concat(['once', 'doce', 'trece', 'catorce']),
+};
+// Clock time for a world question, in minutes since midnight (a multiple of 15), as 12-hour text.
+function worldTimeText(t, lang = 'en') {
+  const m = ((Math.round(t) % 1440) + 1440) % 1440,
+    h = Math.floor(m / 60);
+  return (
+    (h % 12 || 12) +
+    ':' +
+    String(m % 60).padStart(2, '0') +
+    (lang === 'es' ? (h < 12 ? ' a. m.' : ' p. m.') : h < 12 ? ' AM' : ' PM')
+  );
+}
+function worldTimeId(t) {
+  const m = ((Math.round(t) % 1440) + 1440) % 1440;
+  return (
+    'world-time-' + String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0')
+  );
+}
+// Spanish, spoken: "las tres y cuarto de la tarde", "la una menos cuarto de la tarde".
+function worldTimeSpoken(t, lang) {
+  const m = ((Math.round(t) % 1440) + 1440) % 1440,
+    h = Math.floor(m / 60),
+    min = m % 60;
+  if (lang === 'en') return worldTimeText(m, 'en');
+  const shown = min === 45 ? (h + 1) % 24 : h,
+    h12 = shown % 12 || 12,
+    article = h12 === 1 ? 'la' : 'las',
+    word = WORLD_NUMBERS.es[h12],
+    tail = min === 0 ? '' : min === 15 ? ' y cuarto' : min === 30 ? ' y media' : ' menos cuarto',
+    period =
+      m === 0
+        ? 'de la noche'
+        : m === 720
+          ? 'del mediodía'
+          : h < 6
+            ? 'de la madrugada'
+            : h < 12
+              ? 'de la mañana'
+              : h < 20
+                ? 'de la tarde'
+                : 'de la noche';
+  return article + ' ' + word + tail + ' ' + period;
+}
+function worldDurationText(minutes, lang) {
+  const h = Math.floor(minutes / 60),
+    half = minutes % 60 === 30;
+  if (lang === 'es')
+    return WORLD_NUMBERS.es[h] === 'una' && !half
+      ? 'una hora'
+      : WORLD_NUMBERS.es[h] + ' horas' + (half ? ' y media' : '');
+  return WORLD_NUMBERS.en[h] + (half ? ' and a half hours' : h === 1 ? ' hour' : ' hours');
+}
+function worldHoursText(n, lang) {
+  if (lang === 'es') return n === 1 ? 'una hora' : WORLD_NUMBERS.es[n] + ' horas';
+  return WORLD_NUMBERS.en[n] + (n === 1 ? ' hour' : ' hours');
+}
+const WORLD_FLIGHT_MINUTES = Array.from({ length: 25 }, (_, i) => 120 + i * 30); // 2 h .. 14 h
+function buildWorldNarration() {
+  const text = {},
+    add = (id, en, es) => (text['world-' + id] = { en, es });
+  for (const c of WORLD_CITIES) {
+    add('in-' + c.id, 'In ' + c.en + ',', 'En ' + c.es + ',');
+    add('name-' + c.id, c.en, c.es);
+    add('end-' + c.id, c.en + '.', c.es + '.');
+    add('ask-' + c.id, c.en + '?', c.es + '?');
+  }
+  add('verb-1', 'it is', 'es');
+  add('verb-n', 'it is', 'son');
+  add('verb-day', 'it is', 'es');
+  add('and-1', 'at', 'es');
+  add('and-n', 'at', 'son');
+  WORLD_DAYS.en.forEach((d, i) => add('day-' + i, d + ',', WORLD_DAYS.es[i] + ' y'));
+  for (let t = 0; t < 1440; t += 15) {
+    const id = worldTimeId(t).slice(6);
+    text['world-' + id] = { en: worldTimeText(t, 'en') + '.', es: worldTimeSpoken(t, 'es') + '.' };
+  }
+  for (let n = 1; n <= 12; n++) {
+    add(
+      'ahead-' + n,
+      'is ' + worldHoursText(n, 'en') + ' ahead of',
+      'va ' + worldHoursText(n, 'es') + ' por delante de',
+    );
+    add(
+      'behind-' + n,
+      'is ' + worldHoursText(n, 'en') + ' behind',
+      'va ' + worldHoursText(n, 'es') + ' por detrás de',
+    );
+  }
+  add('takeoff', 'and a plane takes off.', 'y despega un avión.');
+  for (const m of WORLD_FLIGHT_MINUTES)
+    add(
+      'flight-' + m,
+      'The flight lasts ' + worldDurationText(m, 'en') + '.',
+      'El vuelo dura ' + worldDurationText(m, 'es') + '.',
+    );
+  add('q-time', 'What time is it in', '¿Qué hora es en');
+  add('q-day', 'What day and time is it in', '¿Qué día y qué hora es en');
+  add(
+    'q-land',
+    'When the plane lands, what time is it in',
+    'Cuando el avión aterriza, ¿qué hora es en',
+  );
+  return text;
+}
+const WORLD_NARRATION_TEXT = buildWorldNarration();
+const WORLD_RECORDINGS_READY = false;
+if (WORLD_RECORDINGS_READY) INSTRUCTION_IDS.push(...Object.keys(WORLD_NARRATION_TEXT));
+function worldNarrationPlan({ worldClips }) {
+  const ids = worldClips || [];
+  return WORLD_RECORDINGS_READY &&
+    ids.length &&
+    ids.every((id) => Object.hasOwn(WORLD_NARRATION_TEXT, id))
+    ? ids
+    : [];
 }

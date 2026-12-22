@@ -51,6 +51,28 @@ const app = load(
   ],
   { tr, Math, Intl, Date },
 );
+const worldData = load(
+  'instruction-assets.js',
+  [
+    'WORLD_CITIES',
+    'WORLD_DAYS',
+    'WORLD_NUMBERS',
+    'worldTimeText',
+    'worldTimeId',
+    'worldTimeSpoken',
+    'worldDurationText',
+    'worldHoursText',
+    'WORLD_FLIGHT_MINUTES',
+    'buildWorldNarration',
+    'WORLD_NARRATION_TEXT',
+  ],
+  {},
+);
+const world = load(
+  'worldclock.js',
+  ['WORLD_STAGES', 'worldStage', 'worldShuffle', 'worldMod', 'worldPuzzle', 'worldSceneSvg'],
+  { ...worldData, Math, Object },
+);
 const maps = load(
   'maptrail.js',
   [
@@ -373,4 +395,57 @@ test('nextQuest never repeats a story within a mission', () => {
     for (let i = 0; i < 10; i++) used.push(q.nextQuest(used.slice())[0]);
     assert.equal(new Set(used).size, 10);
   }
+});
+
+test('world clocks are well formed, correct and fully narratable in both languages', () => {
+  for (const lang of ['en', 'es'])
+    for (let count = 0; count < 8; count++)
+      repeat(60, (i) => {
+        const q = world.worldPuzzle(count, lang, seeded(i + 3));
+        assert.ok(q.prompt.length > 20 && !q.prompt.includes('undefined'), q.prompt);
+        assert.equal(q.choices.length, 4);
+        assert.equal(new Set(q.choices.map((c) => c.text)).size, 4, 'duplicates: ' + q.prompt);
+        assert.equal(q.choices[q.correct].text, q.answerText);
+        assert.ok(q.n >= 1 && q.n <= 12);
+        assert.equal(q.d, q.b.offset - q.a.offset);
+        assert.ok(q.prompt.includes(String(q.d > 0 ? 'ahead' : 'behind')) || lang === 'es');
+        for (const id of q.clips)
+          assert.ok(Object.hasOwn(worldData.WORLD_NARRATION_TEXT, id), 'missing clip ' + id);
+        const svg = world.worldSceneSvg(q.scene, lang);
+        assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'));
+        assert.ok(!/\b(a el|de el)\b/.test(q.prompt));
+      });
+});
+
+test('world clock arithmetic: zones, day changes and flights', () => {
+  repeat(80, (i) => {
+    const r = seeded(i + 11);
+    const same = world.worldPuzzle(0, 'en', r);
+    assert.equal(same.answerTime, same.aTime + same.d * 60);
+    assert.ok(same.answerTime >= 0 && same.answerTime < 1440);
+    const day = world.worldPuzzle(2, 'en', r);
+    const raw = day.aTime + day.d * 60;
+    assert.ok(raw < 0 || raw >= 1440);
+    assert.equal(day.answerDay, (day.day + (raw >= 1440 ? 1 : -1) + 7) % 7);
+    const fl = world.worldPuzzle(3, 'en', r);
+    assert.equal(fl.answerTime, (((fl.aTime + fl.flight + fl.d * 60) % 1440) + 1440) % 1440);
+  });
+});
+
+test('world clocks appear only at Level 5 and are always in a Level 5 mission', () => {
+  for (const group of ['explorer', 'scout', 'adventurer', 'grownup']) {
+    for (let level = 0; level < 4; level++)
+      assert.ok(!app.eligibleModes({ group }, level).includes('world'));
+    const modes = app.eligibleModes({ group }, 4);
+    assert.ok(modes.includes('world'));
+    repeat(40, () => assert.ok(app.mixedPlan(modes, 10).includes('world')));
+  }
+});
+
+test('Spanish world clock narration reads naturally', () => {
+  const t = worldData.WORLD_NARRATION_TEXT;
+  assert.equal(t['world-time-1245'].es, 'la una menos cuarto de la tarde.');
+  assert.equal(t['world-time-1530'].es, 'las tres y media de la tarde.');
+  assert.equal(t['world-time-0000'].es, 'las doce de la noche.');
+  assert.equal(t['world-ahead-1'].es, 'va una hora por delante de');
 });

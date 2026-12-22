@@ -121,3 +121,29 @@ for (const lang of ['en', 'es']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const lang of ['en', 'es']) {
+  test(`World Clocks work at Level 5 in ${lang}`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await createLearner(page, { lang, grade: 1 });
+    const start = lang === 'es' ? 'misión' : 'Start mission';
+    await page.locator('main button').filter({ hasText: start }).first().click();
+    for (let n = 0; n < 8; n++) {
+      await page.evaluate((count) => {
+        level = 4;
+        mode = 'world';
+        dailyRun = false;
+        learner().worldPractice = count;
+        question();
+      }, n);
+      await expect(page.locator('#miniBoard .worldSvg')).toBeVisible();
+      const correct = page.locator('#options button[data-world-correct="true"]');
+      await expect(correct).toHaveCount(1);
+      await correct.click();
+      await expect(correct).toHaveClass(/correct/);
+      await expect(page.locator('#feedback')).not.toContainText(/Good try|Buen intento/);
+    }
+    expect(errors).toEqual([]);
+  });
+}

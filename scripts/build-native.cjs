@@ -22,6 +22,7 @@ const scripts = [
   'app.js',
   'quests.js',
   'maptrail.js',
+  'worldclock.js',
   'i18n.js',
   'audio.js',
   'instruction-assets.js',
