@@ -592,6 +592,11 @@ initWelcomeAudio();
 /* Dynamic duration stories: device narration until dedicated recordings are available. */
 function playDurationNarration(text, after) {
   stopSpeech();
+  // Once every line is recorded, the app never uses the device voice.
+  if (ANSWER_LABELS_READY) {
+    after?.();
+    return;
+  }
   const token = speechToken,
     button = $('instructionReplay');
   let done = false;

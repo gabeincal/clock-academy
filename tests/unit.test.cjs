@@ -628,3 +628,26 @@ test('map trail narration: every clip exists, and the Spanish side is complete',
 test('map trail ids are only added to the offline list once recorded', () => {
   assert.ok(!mapData.INSTRUCTION_IDS.some((id) => String(id).startsWith('map-')));
 });
+
+test('every answer label has a spoken form, and clock times reuse the time clips', () => {
+  const vm = require('node:vm'),
+    fs = require('node:fs'),
+    path = require('node:path');
+  const a = vm.runInNewContext(
+    fs.readFileSync(path.join(__dirname, '..', 'instruction-assets.js'), 'utf8') +
+      ';({ labels: ANSWER_LABELS, spoken: ANSWER_SPOKEN, ids: ANSWER_RECORDING_IDS, clips: answerLabelClips })',
+  );
+  const clips = (text, lang) => JSON.parse(JSON.stringify(a.clips(text, lang)));
+  assert.equal(a.labels.en.length, a.labels.es.length);
+  assert.equal(new Set(a.ids).size, a.ids.length);
+  for (const lang of ['en', 'es'])
+    for (const [i, text] of a.spoken[lang].entries())
+      assert.ok(/[\p{L}\d]/u.test(text) && !/[→|]/.test(text), `${lang} #${i}: "${text}"`);
+  assert.deepEqual(clips('Friday', 'en'), [a.ids[a.labels.en.indexOf('Friday')]]);
+  assert.deepEqual(clips('viernes', 'es'), [a.ids[a.labels.es.indexOf('viernes')]]);
+  assert.deepEqual(clips('11:45 p. m.', 'es'), [705, 'pm']);
+  assert.deepEqual(clips('3:43', 'en'), [223]);
+  assert.deepEqual(clips('Aim for 10 seconds. You stopped at 7.3.', 'en'), [
+    a.ids[a.labels.en.indexOf('Aim for 10 seconds.')],
+  ]);
+});

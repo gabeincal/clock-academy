@@ -45,12 +45,30 @@ for (const { lang, grade, startButton, phrase } of [
       const mode = await page.locator('#gameScreen').getAttribute('data-active-mode');
       await page.evaluate(() => ((window.__spoken.length = 0), instructionBuffers.clear()));
       await page.evaluate(() => {
-        miniCorrection = /^(quick|speed)$/.test(mode) ? fmt(target) : 'Friday';
+        miniCorrection = /^(quick|speed)$/.test(mode)
+          ? fmt(target)
+          : ANSWER_LABELS_READY && language === 'es'
+            ? 'viernes'
+            : 'Friday';
         answer(false);
       });
       await page.waitForTimeout(500);
       const spoken = await page.evaluate(() => window.__spoken);
       const last = spoken[spoken.length - 1] || '';
+      // Once the answer recordings are switched on, the device voice is never used.
+      const recorded = await page.evaluate(() => ANSWER_LABELS_READY);
+      if (recorded) {
+        expect(
+          spoken.filter((x) => !x.startsWith('clip:')),
+          `${mode}: device voice used`,
+        ).toEqual([]);
+        expect(
+          spoken.some((x) => x.startsWith('clip:')),
+          `${mode}: nothing spoken`,
+        ).toBe(true);
+        await page.evaluate(() => advance());
+        continue;
+      }
       if (mode === 'memory' || mode === 'stopwatch') {
         expect(last, mode).toBe('Friday');
         await page.evaluate(() => advance());

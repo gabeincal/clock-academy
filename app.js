@@ -3429,21 +3429,31 @@ function finishMiniGame(ok) {
     $('feedback').textContent =
       (plain ? tr('Good try!') + ' ' : tr('Good try! The answer was ')) + miniCorrection;
     const timeClip = typeof target === 'number' && miniCorrection === fmt(target) ? target : null;
-    speakAnswerWas(miniCorrection.replaceAll('→', ','), timeClip, plain);
+    speakAnswerWas(miniCorrection, timeClip, plain);
   }
 }
-/* After a miss, say "The answer was …": recorded clips for clock times, device voice otherwise. */
+/* After a miss, say "The answer was …" from recordings: clock times reuse the time clips, every other
+   answer (days, places, durations, routines…) has its own clip. Until those are recorded
+   (ANSWER_LABELS_READY), anything without a clip falls back to the device voice. */
 function speakAnswerWas(text, timeClip, plain = false) {
   if (!text) return;
+  const lead = plain ? [] : ['answer-was'];
   if (typeof timeClip === 'number' && ANSWER_RECORDINGS_READY) {
-    playInstructionClips(['answer-was', timeClip]);
+    playInstructionClips([...lead, timeClip]);
     return;
   }
+  const clips = ANSWER_LABELS_READY ? answerLabelClips(text, language) : [];
+  if (clips.length && ANSWER_RECORDINGS_READY) {
+    playInstructionClips([...lead, ...clips]);
+    return;
+  }
+  if (ANSWER_LABELS_READY) return; // recorded voice only; never the device voice
   // iOS drops a voice that starts the instant after another was cancelled, so wait a moment.
   stopSpeech();
   const token = speechToken;
   setTimeout(() => {
-    if (token === speechToken) playDurationNarration((plain ? '' : tr('The answer was ')) + text);
+    if (token === speechToken)
+      playDurationNarration((plain ? '' : tr('The answer was ')) + text.replaceAll('→', ','));
   }, 150);
 }
 
