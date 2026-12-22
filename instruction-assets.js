@@ -1354,7 +1354,7 @@ function buildWorldNarration() {
   return text;
 }
 const WORLD_NARRATION_TEXT = buildWorldNarration();
-const WORLD_RECORDINGS_READY = false;
+const WORLD_RECORDINGS_READY = true;
 if (WORLD_RECORDINGS_READY) INSTRUCTION_IDS.push(...Object.keys(WORLD_NARRATION_TEXT));
 function worldNarrationPlan({ worldClips }) {
   const ids = worldClips || [];
