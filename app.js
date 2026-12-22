@@ -373,7 +373,7 @@ function answer(ok, b) {
       if (+x.dataset.time === target) x.classList.add('correct');
     });
   if (b && !ok) b.classList.add('wrong');
-  if (!ok) speakAnswerWas(fmt(target), target);
+  if (!ok && !miniModes.includes(mode)) speakAnswerWas(fmt(target), target);
   if (miniModes.includes(mode)) finishMiniGame(ok);
   if (setting()) {
     if (!ok) $('feedback').textContent = clockCorrectionText(shown, target);
@@ -3424,19 +3424,27 @@ function finishMiniGame(ok) {
       b.classList.add('correct');
   }
   if (!ok) {
-    $('feedback').textContent = tr('Good try! The answer was ') + miniCorrection;
+    // Memory and stopwatch explain what happened; they don't have a single "answer".
+    const plain = mode === 'memory' || mode === 'stopwatch';
+    $('feedback').textContent =
+      (plain ? tr('Good try!') + ' ' : tr('Good try! The answer was ')) + miniCorrection;
     const timeClip = typeof target === 'number' && miniCorrection === fmt(target) ? target : null;
-    speakAnswerWas(miniCorrection.replaceAll('→', ','), timeClip);
+    speakAnswerWas(miniCorrection.replaceAll('→', ','), timeClip, plain);
   }
 }
 /* After a miss, say "The answer was …": recorded clips for clock times, device voice otherwise. */
-function speakAnswerWas(text, timeClip) {
+function speakAnswerWas(text, timeClip, plain = false) {
   if (!text) return;
   if (typeof timeClip === 'number' && ANSWER_RECORDINGS_READY) {
     playInstructionClips(['answer-was', timeClip]);
     return;
   }
-  playDurationNarration(tr('The answer was ') + text);
+  // iOS drops a voice that starts the instant after another was cancelled, so wait a moment.
+  stopSpeech();
+  const token = speechToken;
+  setTimeout(() => {
+    if (token === speechToken) playDurationNarration((plain ? '' : tr('The answer was ')) + text);
+  }, 150);
 }
 
 const APP_VERSION = document.getElementById('versionCheck').textContent.trim().slice(1);
