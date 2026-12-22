@@ -363,7 +363,7 @@ function answer(ok, b) {
   $('feedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('feedback').textContent = ok
     ? ''
-    : tr('Good try! The answer is ') +
+    : tr('Good try! The answer was ') +
       fmt(target, mode === 'digital' && variant === 0, mode === 'digital' && variant === 1) +
       '.';
   $('options')
@@ -373,6 +373,7 @@ function answer(ok, b) {
       if (+x.dataset.time === target) x.classList.add('correct');
     });
   if (b && !ok) b.classList.add('wrong');
+  if (!ok) speakAnswerWas(fmt(target), target);
   if (miniModes.includes(mode)) finishMiniGame(ok);
   if (setting()) {
     if (!ok) $('feedback').textContent = clockCorrectionText(shown, target);
@@ -3401,7 +3402,20 @@ function finishMiniGame(ok) {
     )
       b.classList.add('correct');
   }
-  if (!ok) $('feedback').textContent = tr('Good try!') + ' ' + miniCorrection;
+  if (!ok) {
+    $('feedback').textContent = tr('Good try! The answer was ') + miniCorrection;
+    const timeClip = typeof target === 'number' && miniCorrection === fmt(target) ? target : null;
+    speakAnswerWas(miniCorrection.replaceAll('→', ','), timeClip);
+  }
+}
+/* After a miss, say "The answer was …": recorded clips for clock times, device voice otherwise. */
+function speakAnswerWas(text, timeClip) {
+  if (!text) return;
+  if (typeof timeClip === 'number' && ANSWER_RECORDINGS_READY) {
+    playInstructionClips(['answer-was', timeClip]);
+    return;
+  }
+  playDurationNarration(tr('The answer was ') + text);
 }
 
 const APP_VERSION = document.getElementById('versionCheck').textContent.trim().slice(1);

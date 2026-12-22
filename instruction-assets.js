@@ -1365,6 +1365,7 @@ function worldNarrationPlan({ worldClips }) {
     : [];
 }
 
+<<<<<<< Updated upstream
 /*
  * Stopwatch & Timer narration. Every spoken question is one recorded sentence, listed here so
  * scripts/record-stopwatch.py can record them all with the usual voices. Until the recordings
@@ -1562,3 +1563,10 @@ const STOPWATCH_NARRATION_TEXT = (() => {
 })();
 const STOPWATCH_RECORDING_IDS = Object.keys(STOPWATCH_NARRATION_TEXT);
 if (STOPWATCH_RECORDINGS_READY) INSTRUCTION_IDS.push(...STOPWATCH_RECORDING_IDS);
+=======
+// "The answer was" clip, spoken before the recorded time after a wrong answer.
+// Record with: git pull && bash scripts/record-answer-was.sh
+const ANSWER_NARRATION_TEXT = { 'answer-was': ['The answer was', 'La respuesta era'] };
+const ANSWER_RECORDINGS_READY = false;
+if (ANSWER_RECORDINGS_READY) INSTRUCTION_IDS.push('answer-was');
+>>>>>>> Stashed changes
