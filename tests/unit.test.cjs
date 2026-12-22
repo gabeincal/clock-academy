@@ -320,3 +320,39 @@ test('map trail is part of every learner mission', () => {
   for (const group of ['explorer', 'scout', 'adventurer', 'grownup'])
     assert.ok(app.eligibleModes({ group }, 0).includes('map'));
 });
+
+// Free trial and lifetime unlock (purchase.js)
+const purchase = load('purchase.js', [
+  'TRIAL_DAYS',
+  'DAY_MS',
+  'trialDaysLeft',
+  'accessFor',
+  'levelAllowed',
+  'earliestOpen',
+]);
+test('trial lasts 14 days from the first open', () => {
+  const t0 = 1_700_000_000_000,
+    day = purchase.DAY_MS;
+  assert.equal(purchase.trialDaysLeft(t0, t0), 14);
+  assert.equal(purchase.trialDaysLeft(t0, t0 + 13.5 * day), 1);
+  assert.equal(purchase.trialDaysLeft(t0, t0 + 14 * day), 0);
+  assert.equal(purchase.trialDaysLeft(t0, t0 - 5 * day), 14, 'a clock set back adds nothing');
+  assert.equal(purchase.trialDaysLeft(null, t0), 14);
+});
+test('access: website open, trial full, then only Level 1 until unlocked', () => {
+  const t0 = 1_700_000_000_000,
+    late = t0 + 20 * purchase.DAY_MS;
+  const web = purchase.accessFor({ enforced: false, paid: false, firstOpen: t0, now: late });
+  assert.ok(purchase.levelAllowed(web, 4));
+  const trial = purchase.accessFor({ enforced: true, paid: false, firstOpen: t0, now: t0 });
+  assert.ok(purchase.levelAllowed(trial, 4));
+  const locked = purchase.accessFor({ enforced: true, paid: false, firstOpen: t0, now: late });
+  assert.ok(purchase.levelAllowed(locked, 0));
+  assert.ok(!purchase.levelAllowed(locked, 1));
+  const paid = purchase.accessFor({ enforced: true, paid: true, firstOpen: t0, now: late });
+  assert.ok(purchase.levelAllowed(paid, 4));
+});
+test('earliest known first-open date wins; bad values are ignored', () => {
+  assert.equal(purchase.earliestOpen(500, 300, NaN, null), 300);
+  assert.equal(purchase.earliestOpen(NaN, 0), null);
+});

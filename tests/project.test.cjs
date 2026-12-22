@@ -17,6 +17,7 @@ const SOURCES = [
   'instruction-assets.js',
   'native-storage.js',
   'grownup-gate.js',
+  'purchase.js',
   'sw.js',
   'quest-art/manifest.js',
 ];
@@ -81,7 +82,7 @@ test('every on-screen text has a Spanish translation', () => {
   vm.runInContext(read('i18n.js') + ';globalThis.__es = locales.es;', context);
   const es = context.__es;
   const used = new Set();
-  for (const file of ['app.js', 'quests.js', 'audio.js'])
+  for (const file of ['app.js', 'quests.js', 'audio.js', 'purchase.js'])
     for (const m of read(file).matchAll(/\btr\((['"`])((?:\\.|(?!\1).)*)\1/g))
       used.add(m[2].replace(/\\(['"])/g, '$1'));
   for (const m of html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g))

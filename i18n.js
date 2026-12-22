@@ -1,6 +1,32 @@
 'use strict';
 const locales = {
   es: {
+    'Free trial ended · Level 1 stays free': 'Prueba gratis terminada · El Nivel 1 sigue gratis',
+    'Free trial: 1 day left': 'Prueba gratis: queda 1 día',
+    'Free trial: {n} days left': 'Prueba gratis: quedan {n} días',
+    Unlock: 'Desbloquear',
+    'Unlock for {price}': 'Desbloquear por {price}',
+    'Your free trial has ended': 'Tu prueba gratis ha terminado',
+    'Unlock Kailuna Academy': 'Desbloquear Kailuna Academy',
+    'Level 1 stays free. To keep playing every level and every new game, ask a grown-up.':
+      'El Nivel 1 sigue gratis. Para seguir jugando todos los niveles y todos los juegos nuevos, pídeselo a un adulto.',
+    'Ask a grown-up to unlock every level and every new game, for good.':
+      'Pídele a un adulto que desbloquee todos los niveles y todos los juegos nuevos, para siempre.',
+    'Not now': 'Ahora no',
+    'Ask a grown-up': 'Pedir a un adulto',
+    'Every level, now and in the future': 'Todos los niveles, ahora y en el futuro',
+    'All new games and challenges': 'Todos los juegos y desafíos nuevos',
+    'One payment, no subscription': 'Un solo pago, sin suscripción',
+    'Works with Family Sharing': 'Funciona con Compartir en familia',
+    'Restore purchase': 'Restaurar compra',
+    'Thank you! Kailuna Academy is unlocked.': '¡Gracias! Kailuna Academy está desbloqueada.',
+    'Purchases are not available right now.': 'Las compras no están disponibles ahora mismo.',
+    'Waiting for approval. Kailuna Academy will unlock when it is approved.':
+      'Esperando aprobación. Kailuna Academy se desbloqueará cuando se apruebe.',
+    'No earlier purchase was found for this Apple account.':
+      'No se encontró ninguna compra anterior en esta cuenta de Apple.',
+    'The purchase could not be completed. Please try again.':
+      'No se pudo completar la compra. Inténtalo de nuevo.',
     'How was your mission?': '¿Qué te pareció tu misión?',
     'Thanks for your feedback!': '¡Gracias por tu opinión!',
     '1 star': '1 estrella',

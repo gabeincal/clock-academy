@@ -15,6 +15,7 @@ const SAVED_KEYS = [
   'clock-academy-scores',
   'clock-academy-language',
   'clock-academy-welcome-music',
+  'clock-academy-first-open',
 ];
 
 const nativeBackup = (() => {

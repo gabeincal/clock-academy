@@ -144,6 +144,10 @@
             ><button id="journeyProfiles" data-i18n="Profiles">Profiles</button>
           </div>
         </header>
+        <div id="accessNote" class="accessNote hidden">
+          <span id="accessNoteText"></span
+          ><button id="accessNoteButton" type="button" data-i18n="Unlock">Unlock</button>
+        </div>
         <article class="journeyCard">
           <h2 data-i18n="Today's mission">Today's mission</h2>
           <div class="missionArtwork" aria-hidden="true">
@@ -522,6 +526,35 @@
           </div>
         </form>
       </dialog>
+      <dialog id="paywallDialog" class="journeyDialog" aria-labelledby="paywallIntroTitle">
+        <section id="paywallIntro">
+          <h2 id="paywallIntroTitle"></h2>
+          <p id="paywallIntroText"></p>
+          <div class="dialogActions">
+            <button id="paywallLater" type="button" data-i18n="Not now">Not now</button
+            ><button id="paywallAsk" type="button" class="primary" data-i18n="Ask a grown-up">
+              Ask a grown-up
+            </button>
+          </div>
+        </section>
+        <section id="paywallBuy" class="hidden">
+          <h2 data-i18n="Unlock Kailuna Academy">Unlock Kailuna Academy</h2>
+          <ul class="paywallList">
+            <li data-i18n="Every level, now and in the future">
+              Every level, now and in the future
+            </li>
+            <li data-i18n="All new games and challenges">All new games and challenges</li>
+            <li data-i18n="One payment, no subscription">One payment, no subscription</li>
+            <li data-i18n="Works with Family Sharing">Works with Family Sharing</li>
+          </ul>
+          <button id="paywallBuyButton" type="button" class="primary"></button>
+          <button id="paywallRestore" type="button" data-i18n="Restore purchase">
+            Restore purchase
+          </button>
+          <button id="paywallClose" type="button" data-i18n="Not now">Not now</button>
+        </section>
+        <p id="paywallMessage" class="paywallMessage hidden" role="status"></p>
+      </dialog>
       <dialog id="levelDialog">
         <h2 data-i18n="Choose your level">Choose your level</h2>
         <nav class="levels" aria-label="Difficulty" data-i18n-aria="Difficulty"></nav>
@@ -647,6 +680,7 @@
     <script src="quests.js?v=1.180"></script>
     <script src="maptrail.js?v=1.180"></script>
     <script src="instruction-assets.js?v=1.180"></script>
+    <script src="purchase.js?v=1.180"></script>
     <script src="app.js?v=1.180"></script>
     <script src="audio.js?v=1.180"></script>
   </body>

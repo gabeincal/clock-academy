@@ -23,6 +23,7 @@ const shell = [
     (n) => 'audio/welcome/' + n + '.mp3?v=1.180',
   ),
   ...CONTEXT_TIME_FILES,
+  'purchase.js?v=1.180',
   'app.js?v=1.180',
   'audio.js?v=1.180',
   'manifest.webmanifest?v=3',

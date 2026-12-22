@@ -27,6 +27,7 @@ const scripts = [
   'instruction-assets.js',
   'native-storage.js',
   'grownup-gate.js',
+  'purchase.js',
 ];
 
 /** Removes every block between start/end markers and returns the result. */

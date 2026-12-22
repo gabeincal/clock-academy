@@ -51,6 +51,7 @@ class ClockViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ClockReviewPlugin())
         bridge?.registerPluginInstance(ClockStoragePlugin())
         bridge?.registerPluginInstance(ClockPrintPlugin())
+        bridge?.registerPluginInstance(ClockPurchasePlugin())
     }
 }
 
@@ -384,6 +385,101 @@ public class ClockPrintPlugin: CAPPlugin, CAPBridgedPlugin {
                                    in: webView, animated: true, completionHandler: completion)
             } else {
                 controller.present(animated: true, completionHandler: completion)
+            }
+        }
+    }
+}
+
+
+/* Lifetime unlock (StoreKit 2). One non-consumable product; its price lives in App Store
+   Connect. The web app (purchase.js) decides what is locked; this only talks to the App Store.
+   status()   -> { entitled, price?, installDate? }  installDate = first download, in ms
+   purchase() -> { status: success | pending | cancelled | failed }
+   restore()  -> { entitled }  (asks the App Store to sync, which may ask for the Apple ID) */
+@objc(ClockPurchasePlugin)
+public class ClockPurchasePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ClockPurchasePlugin"
+    public let jsName = "ClockPurchase"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise)
+    ]
+    private static let productId = "com.kailuna.clockacademy.lifetime"
+    private var updates: Task<Void, Never>?
+
+    /* Finish purchases that complete outside the app (Ask to Buy approvals, other devices). */
+    override public func load() {
+        updates = Task.detached {
+            for await result in Transaction.updates {
+                if case .verified(let transaction) = result { await transaction.finish() }
+            }
+        }
+    }
+
+    deinit { updates?.cancel() }
+
+    private func isUnlocked() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == Self.productId,
+               transaction.revocationDate == nil {
+                return true
+            }
+        }
+        return false
+    }
+
+    @objc func status(_ call: CAPPluginCall) {
+        Task {
+            var out: [String: Any] = ["entitled": await self.isUnlocked()]
+            if let product = try? await Product.products(for: [Self.productId]).first {
+                out["price"] = product.displayPrice
+            }
+            if #available(iOS 16.0, *) {
+                if let result = try? await AppTransaction.shared, case .verified(let app) = result {
+                    out["installDate"] = app.originalPurchaseDate.timeIntervalSince1970 * 1000
+                }
+            }
+            call.resolve(out)
+        }
+    }
+
+    @objc func purchase(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let product = try await Product.products(for: [Self.productId]).first else {
+                    call.reject("The unlock is not available right now")
+                    return
+                }
+                switch try await product.purchase() {
+                case .success(let verification):
+                    if case .verified(let transaction) = verification {
+                        await transaction.finish()
+                        call.resolve(["status": "success"])
+                    } else {
+                        call.resolve(["status": "failed"])
+                    }
+                case .pending:
+                    call.resolve(["status": "pending"])
+                case .userCancelled:
+                    call.resolve(["status": "cancelled"])
+                @unknown default:
+                    call.resolve(["status": "failed"])
+                }
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    @objc func restore(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await AppStore.sync()
+                call.resolve(["entitled": await self.isUnlocked()])
+            } catch {
+                call.reject(error.localizedDescription)
             }
         }
     }

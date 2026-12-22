@@ -1320,6 +1320,10 @@ function startPractice(l, run) {
   const p = learner(),
     m = activeRunMission(p, run);
   if (!p || !m || missionComplete(m)) return;
+  if (!mayPlayLevel(l)) {
+    showPaywall();
+    return;
+  }
   dailyRun = run;
   player = p.id;
   level = l;
@@ -1348,6 +1352,7 @@ function renderJourney() {
     done = missionAnswered(mission);
   const total = names.filter((_, i) => levelMastered(p, i)).length;
   $('journeyName').textContent = p.name;
+  renderAccessNote();
   $('dailySummary').textContent = tr('{n} of 10 questions complete', { n: done });
   $('dailyBar').style.width = (done / 10) * 100 + '%';
   $('dailyStart').textContent = tr(
@@ -3199,6 +3204,8 @@ const APP_VERSION = document.getElementById('versionCheck').textContent.trim().s
 applyLocale();
 renderLanguageChoices();
 initJourney();
+initPaywall();
+refreshPurchase();
 document.querySelectorAll('[data-lang]').forEach(
   (b) =>
     (b.onclick = () => {

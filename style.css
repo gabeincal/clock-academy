@@ -6389,22 +6389,44 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   font-size: 1.4rem;
   text-align: center;
   letter-spacing: 0.3em;
-  padding: 12px;
-  border: 1px solid #bfa47e;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
+.accessNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #e6ddcc;
+  border-radius: 14px;
+  background: #fffdf6;
+  color: #344d40;
+  font-weight: 600;
 }
-.grownupGateError:empty {
-  display: none;
+.accessNote button {
+  min-height: 40px;
+  padding: 6px 16px;
 }
-.grownupsLink {
-  background: none;
-  border: 0;
-  color: inherit;
-  opacity: 0.75;
-  text-decoration: underline;
-  font: inherit;
-  font-size: 0.9rem;
-  min-height: 44px;
+#paywallDialog section {
+  display: grid;
+  gap: 12px;
+}
+#paywallDialog h2,
+#paywallDialog p {
+  margin: 0;
+}
+#paywallDialog .paywallList {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.6;
+}
+.paywallMessage {
+  margin-top: 12px;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .accessNote {
+    background: #25332c;
+    color: #e7ede3;
+    border-color: #405449;
+  }
 }
