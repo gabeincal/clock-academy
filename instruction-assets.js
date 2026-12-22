@@ -1475,7 +1475,7 @@ function buildMapNarration() {
   return text;
 }
 const MAP_NARRATION_TEXT = buildMapNarration();
-const MAP_RECORDINGS_READY = false;
+const MAP_RECORDINGS_READY = true;
 if (MAP_RECORDINGS_READY) INSTRUCTION_IDS.push(...Object.keys(MAP_NARRATION_TEXT));
 // Clips are clip ids, or numbers for the recorded clock times (minutes since midnight).
 function mapNarrationPlan({ mapClips }) {

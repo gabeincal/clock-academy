@@ -1,0 +1,10 @@
+Kailuna Academy Stopwatch & Timer
+Coordinates in source pixels on 1200 × 960 boards. Divide by four for the 300 × 240 SVG viewBox.
+
+Stopwatch faces — centre (600, 480), dial diameter about 596. Keep ticks inside radius 290. Use light ticks on the night dial.
+Minute inset — centre (600, 659), diameter 155. Leave clearance around the bottom numeral on the main dial.
+Timer — centre (600, 451), outer diameter 634, inner diameter about 518.
+LCD — centre (600, 480), screen 960 × 576. Inset text for rounded corners.
+Buttons — centre text at (256, 256).
+
+The current app draws its own backgrounds and uses different dial geometry. Wire in the images and adjust overlays before enabling them. No app changes included.
