@@ -2969,7 +2969,7 @@ function renderMapChallenge(board) {
       () => mapPuzzle(level, count, language),
     );
   miniBoardTitle('Map trail', q.prompt);
-  setInstruction({ text: q.prompt });
+  setInstruction({ text: q.prompt, mapClips: q.clips });
   const panel = document.createElement('div');
   panel.className = 'mapPanel';
   const scene = document.createElement('div');

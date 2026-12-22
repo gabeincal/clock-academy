@@ -244,6 +244,8 @@ function instructionPlan({
       return CALENDAR_RECORDINGS_READY ? calendarNarrationPlan(details) : [];
     case 'world':
       return worldNarrationPlan(details);
+    case 'map':
+      return mapNarrationPlan(details);
     case 'duration':
       return DURATION_RECORDINGS_READY ? durationNarrationPlan({ start, ...details }) : [];
     case 'stopwatch':
@@ -1361,6 +1363,126 @@ function worldNarrationPlan({ worldClips }) {
   return WORLD_RECORDINGS_READY &&
     ids.length &&
     ids.every((id) => Object.hasOwn(WORLD_NARRATION_TEXT, id))
+    ? ids
+    : [];
+}
+
+/*
+ * Map Trail narration. Every Map Trail question is built from short recorded pieces (a name, a place,
+ * a direction, a sentence fragment, a clock time), so ~70 clips per language cover every possible
+ * question. maptrail.js builds the question text and the clip list from the same pieces, so the words
+ * and the audio cannot drift apart. Recordings are switched on by scripts/record-maptrail.py --enable;
+ * until then the app speaks the question with the device voice.
+ */
+const MAP_NAMES = ['Mia', 'Leo', 'Sofia', 'Max', 'Luna', 'Noah'];
+// id, icon, English name, Spanish name, "the" form in English, "the" form in Spanish
+const MAP_PLACES = [
+  ['home', '🏠', 'Home', 'Casa', 'home', 'casa'],
+  ['park', '🌳', 'Park', 'Parque', 'the park', 'el parque'],
+  ['library', '📚', 'Library', 'Biblioteca', 'the library', 'la biblioteca'],
+  ['bakery', '🥐', 'Bakery', 'Panadería', 'the bakery', 'la panadería'],
+  ['school', '🏫', 'School', 'Escuela', 'the school', 'la escuela'],
+  ['pond', '🛶', 'Pond', 'Estanque', 'the pond', 'el estanque'],
+  ['mill', '🌾', 'Mill', 'Molino', 'the mill', 'el molino'],
+  ['hill', '⛰️', 'Hill', 'Colina', 'the hill', 'la colina'],
+  ['museum', '🏛️', 'Museum', 'Museo', 'the museum', 'el museo'],
+  ['market', '🛒', 'Market', 'Mercado', 'the market', 'el mercado'],
+  ['station', '🚉', 'Station', 'Estación', 'the station', 'la estación'],
+  ['farm', '🚜', 'Farm', 'Granja', 'the farm', 'la granja'],
+  ['castle', '🏰', 'Castle', 'Castillo', 'the castle', 'el castillo'],
+  ['beach', '🏖️', 'Beach', 'Playa', 'the beach', 'la playa'],
+  ['lighthouse', '🗼', 'Lighthouse', 'Faro', 'the lighthouse', 'el faro'],
+  ['camp', '⛺', 'Campsite', 'Campamento', 'the campsite', 'el campamento'],
+  ['cinema', '🎬', 'Cinema', 'Cine', 'the cinema', 'el cine'],
+];
+const MAP_DIRS = [
+  { id: 'N', dx: 0, dy: -1, en: 'north', es: 'norte' },
+  { id: 'E', dx: 1, dy: 0, en: 'east', es: 'este' },
+  { id: 'S', dx: 0, dy: 1, en: 'south', es: 'sur' },
+  { id: 'W', dx: -1, dy: 0, en: 'west', es: 'oeste' },
+];
+// Phrases: id -> [spoken English, spoken Spanish, shown English?, shown Spanish?]
+const MAP_PHRASES = {
+  'where-plan': ['follows the day plan along the path.', 'sigue su plan del día por el camino.'],
+  'where-q': ['Where is', '¿Dónde está'],
+  visits: ['visits', 'visita'],
+  'find-plan': ['Find it in the day plan.', 'Búscalo en el plan del día.'],
+  'time-q': ['What time is', '¿A qué hora está'],
+  there: ['there?', 'allí?'],
+  leaves: ['leaves', 'sale desde'],
+  'and-walks': ['and walks', 'y camina hacia el'],
+  'half-hour': [
+    'for half an hour. Use the compass. Where does',
+    'durante media hora. Usa la brújula. ¿Hasta dónde llega',
+  ],
+  // The Spanish sentence ends on the name, so these have no Spanish recording (only a "?" is shown).
+  'arrive-q': ['arrive?', '', null, '?'],
+  'leave-end': ['leave?', '', null, '?'],
+  'dir-q': ['In which direction is', '¿En qué dirección está'],
+  from: ['from', 'desde'],
+  to: ['to', 'hasta'],
+  'leg-q': [
+    'Each leg takes half an hour. When does',
+    'Cada tramo dura media hora. ¿A qué hora llega',
+  ],
+  'grid-a': ['Where is', '¿Dónde está'],
+  'grid-b': [
+    'on the map? Use the letters and numbers.',
+    'en el mapa? Usa las letras y los números.',
+  ],
+  'road-piece': [
+    'Each piece of road takes a quarter of an hour.',
+    'Cada trozo de camino dura un cuarto de hora.',
+  ],
+  'red-route': ['follows the red route to', 'sigue la ruta roja hasta'],
+  'when-q': ['When does', '¿A qué hora llega'],
+  quickest: ['and takes the quickest route to', 'y toma el camino más rápido hasta'],
+  count: ['Count the squares.', 'Cuenta los cuadros.'],
+  scale: [
+    'One square equals five minutes.',
+    'Un cuadro son cinco minutos.',
+    '1 square = 5 minutes.',
+    '1 cuadro = 5 minutos.',
+  ],
+  'scale-look': ['Look at the scale:', 'Mira la escala:'],
+  'how-long': ['How long does', '¿Cuánto tarda'],
+  'walk-from': ['take to walk from', 'en caminar desde'],
+  'must-be': ['must be at', 'debe estar en'],
+  'walk-from-the': ['The walk from', 'El paseo desde'],
+  'follows-red': ['follows the red route.', 'sigue la ruta roja.'],
+  'leave-q': ['What time must', '¿A qué hora debe salir'],
+  bridge: [
+    'The bridge is closed, so use the hill road. What is the latest time',
+    'El puente está cerrado, así que usa el camino de la colina. ¿A qué hora es lo más tarde que',
+  ],
+  'can-leave': ['can leave', 'puede salir desde'],
+  'bus-1': ['Bus 1 goes to', 'El autobús 1 va hasta'],
+  'bus-1b': ['and then', 'y luego'],
+  'bus-2': ['changes to bus 2. When does', 'cambia al autobús 2. ¿A qué hora llega'],
+  'arrive-at': ['arrive at', 'hasta'],
+  // English only: before a clock time ("at 2:45"). Spanish uses the "a las …" time recordings.
+  at: ['at', 'a las'],
+  by: ['by', 'a las'],
+};
+function buildMapNarration() {
+  const text = {};
+  // Phrases with no Spanish words get the English words as a placeholder that is never played.
+  for (const [id, p] of Object.entries(MAP_PHRASES))
+    text['map-' + id] = { en: p[0], es: p[1] || p[0] };
+  for (const n of MAP_NAMES) text['map-n-' + n] = { en: n, es: n };
+  for (const p of MAP_PLACES) text['map-p-' + p[0]] = { en: p[4], es: p[5] };
+  for (const d of MAP_DIRS) text['map-d-' + d.id] = { en: d.en, es: d.es };
+  return text;
+}
+const MAP_NARRATION_TEXT = buildMapNarration();
+const MAP_RECORDINGS_READY = false;
+if (MAP_RECORDINGS_READY) INSTRUCTION_IDS.push(...Object.keys(MAP_NARRATION_TEXT));
+// Clips are clip ids, or numbers for the recorded clock times (minutes since midnight).
+function mapNarrationPlan({ mapClips }) {
+  const ids = mapClips || [];
+  return MAP_RECORDINGS_READY &&
+    ids.length &&
+    ids.every((id) => typeof id === 'number' || Object.hasOwn(MAP_NARRATION_TEXT, id))
     ? ids
     : [];
 }

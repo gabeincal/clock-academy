@@ -177,7 +177,8 @@ function playInstructionClips(clips, after) {
   const token = speechToken,
     lang = language,
     button = $('instructionReplay');
-  const contextual = clips.at(-1) === 'set-this-time' || clips[0] === 'quick';
+  const contextual =
+    clips.at(-1) === 'set-this-time' || clips[0] === 'quick' || String(clips[0]).startsWith('map-'); // Map Trail uses the Spanish "a las …" times
   const urls = clips.map(
     (c) => new URL(instructionClipFile(c, lang, contextual), location.href).href,
   );

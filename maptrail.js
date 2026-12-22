@@ -14,38 +14,12 @@
  * drawn with flat colours and emoji. See MAP-TRAIL-ARTWORK.md for the art brief.
  */
 const MAP_ART_READY = true;
+// Names, places, directions and phrases live in instruction-assets.js (shared with the narration list).
 // Painted base map per level; each has a '-dark' twin for dark mode.
 const MAP_ART_FILES = ['map-village', 'map-valley', 'map-island', 'map-town', 'map-region'];
 function mapArtFile(level, dark = false) {
   return (MAP_ART_FILES[level] || MAP_ART_FILES[0]) + (dark ? '-dark' : '');
 }
-const MAP_NAMES = ['Mia', 'Leo', 'Sofia', 'Max', 'Luna', 'Noah'];
-// id, icon, English name, Spanish name, "the" form in English, "the" form in Spanish
-const MAP_PLACES = [
-  ['home', '🏠', 'Home', 'Casa', 'home', 'casa'],
-  ['park', '🌳', 'Park', 'Parque', 'the park', 'el parque'],
-  ['library', '📚', 'Library', 'Biblioteca', 'the library', 'la biblioteca'],
-  ['bakery', '🥐', 'Bakery', 'Panadería', 'the bakery', 'la panadería'],
-  ['school', '🏫', 'School', 'Escuela', 'the school', 'la escuela'],
-  ['pond', '🛶', 'Pond', 'Estanque', 'the pond', 'el estanque'],
-  ['mill', '🌾', 'Mill', 'Molino', 'the mill', 'el molino'],
-  ['hill', '⛰️', 'Hill', 'Colina', 'the hill', 'la colina'],
-  ['museum', '🏛️', 'Museum', 'Museo', 'the museum', 'el museo'],
-  ['market', '🛒', 'Market', 'Mercado', 'the market', 'el mercado'],
-  ['station', '🚉', 'Station', 'Estación', 'the station', 'la estación'],
-  ['farm', '🚜', 'Farm', 'Granja', 'the farm', 'la granja'],
-  ['castle', '🏰', 'Castle', 'Castillo', 'the castle', 'el castillo'],
-  ['beach', '🏖️', 'Beach', 'Playa', 'the beach', 'la playa'],
-  ['lighthouse', '🗼', 'Lighthouse', 'Faro', 'the lighthouse', 'el faro'],
-  ['camp', '⛺', 'Campsite', 'Campamento', 'the campsite', 'el campamento'],
-  ['cinema', '🎬', 'Cinema', 'Cine', 'the cinema', 'el cine'],
-];
-const MAP_DIRS = [
-  { id: 'N', dx: 0, dy: -1, en: 'north', es: 'norte' },
-  { id: 'E', dx: 1, dy: 0, en: 'east', es: 'este' },
-  { id: 'S', dx: 0, dy: 1, en: 'south', es: 'sur' },
-  { id: 'W', dx: -1, dy: 0, en: 'west', es: 'oeste' },
-];
 const MAP_ROUTE_COLORS = { red: '#b5532f', blue: '#537e9f', orange: '#ac784a', green: '#2f7d55' };
 const MAP_STAGES = [
   ['where', 'timeAt', 'where'],
@@ -101,10 +75,34 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
     choose = (a) => a[Math.floor(random() * a.length)],
     kind = mapStage(level, count),
     name = choose(MAP_NAMES),
-    at = (t) =>
-      (es ? (Math.floor(t / 60) % 12 === 1 ? 'a la ' : 'a las ') : 'at ') + mapTimeText(t),
-    by = (t) =>
-      (es ? (Math.floor(t / 60) % 12 === 1 ? 'a la ' : 'a las ') : 'by ') + mapTimeText(t),
+    // Question text and narration clips are built from the same pieces (see MAP_PHRASES).
+    ph = (id, suf = '') => {
+      const p = MAP_PHRASES[id],
+        spoken = p[es ? 1 : 0],
+        shown = (es ? p[3] : p[2]) ?? spoken;
+      return { t: shown ? shown + suf : '', c: spoken ? 'map-' + id : null };
+    },
+    nm = (suf = '') => ({ t: name + suf, c: 'map-n-' + name }),
+    pl = (p, suf = '') => ({ t: p.the + suf, c: 'map-p-' + p.id }),
+    dr = (d) => ({ t: L(d.en, d.es), c: 'map-d-' + d.id }),
+    tm = (kind, t, suf = '') =>
+      es
+        ? [{ t: (Math.floor(t / 60) % 12 === 1 ? 'a la ' : 'a las ') + mapTimeText(t) + suf, c: t }]
+        : [
+            { t: kind, c: 'map-' + kind },
+            { t: mapTimeText(t) + suf, c: t },
+          ],
+    say = (...parts) => {
+      const flat = parts.flat();
+      return {
+        prompt: flat
+          .map((p) => p.t)
+          .filter(Boolean)
+          .join(' ')
+          .replace(/ +([?.!:,])/g, '$1'),
+        clips: flat.filter((p) => p.c !== null).map((p) => p.c),
+      };
+    },
     mins = (n) => n + (es ? ' minutos' : ' minutes'),
     cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const pickPlaces = (n) =>
@@ -151,14 +149,11 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       i = int(0, 3);
     const scene = { ...base.scene, places: ps, routes: [{ pts, color: 'path' }], plan };
     if (kind === 'where') {
-      const prompt = L(
-        `${name} follows the day plan along the path. Look at the watch: it shows ${mapTimeText(plan[i].time)}. Where is ${name}?`,
-        `${name} sigue su plan del día por el camino. Mira el reloj: marca las ${mapTimeText(plan[i].time)}. ¿Dónde está ${name}?`,
-      );
+      const spoken = say(nm(), ph('where-plan'), ph('where-q'), nm(), tm('at', plan[i].time, '?'));
       scene.highlight = null;
       return {
         ...base,
-        prompt,
+        ...spoken,
         scene,
         watch: plan[i].time,
         tap: true,
@@ -167,13 +162,18 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         answerText: ps[i].label,
       };
     }
-    const prompt = L(
-      `${name} visits ${ps[i].the}. Find it in the day plan. What time is ${name} there?`,
-      `${name} visita ${ps[i].the}. Búscalo en el plan del día. ¿A qué hora está ${name} allí?`,
+    const spoken = say(
+      nm(),
+      ph('visits'),
+      pl(ps[i], '.'),
+      ph('find-plan'),
+      ph('time-q'),
+      nm(),
+      ph('there'),
     );
     scene.highlight = i;
     const c = mapTimeChoices(plan[i].time, 60, random);
-    return { ...base, prompt, scene, ...c, answerTime: plan[i].time };
+    return { ...base, ...spoken, scene, ...c, answerTime: plan[i].time };
   }
 
   /* ---- Level 2: compass ---- */
@@ -191,9 +191,15 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         target = around.find((p) => p.dir === d.id);
       return {
         ...base,
-        prompt: L(
-          `${name} leaves ${centre.the} and walks ${d.en} for half an hour. Use the compass. Where does ${name} arrive?`,
-          `${name} sale desde ${centre.the} y camina hacia el ${d.es} durante media hora. Usa la brújula. ¿Hasta dónde llega ${name}?`,
+        ...say(
+          nm(),
+          ph('leaves'),
+          pl(centre),
+          ph('and-walks'),
+          dr(d),
+          ph('half-hour'),
+          nm(),
+          ph('arrive-q'),
         ),
         scene: {
           ...base.scene,
@@ -227,10 +233,7 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         );
       return {
         ...base,
-        prompt: L(
-          `In which direction is ${b.the} from ${a.the}?`,
-          `¿En qué dirección está ${b.the} desde ${a.the}?`,
-        ),
+        ...say(ph('dir-q'), pl(b), ph('from'), pl(a, '?')),
         scene: { ...base.scene, places: [a, b], compass: true },
         ...c,
         answerText: cap(L(d.en, d.es)),
@@ -251,9 +254,18 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       c = mapTimeChoices(arrival, 30, random, [t0 + 30 * (legs === 1 ? 2 : 1)]);
     return {
       ...base,
-      prompt: L(
-        `${name} leaves ${a.the} ${at(t0)} and walks ${d.en} to ${b.the}. Each leg takes half an hour. When does ${name} arrive?`,
-        `${name} sale desde ${a.the} ${at(t0)} y camina hacia el ${d.es} hasta ${b.the}. Cada tramo dura media hora. ¿A qué hora llega ${name}?`,
+      ...say(
+        nm(),
+        ph('leaves'),
+        pl(a),
+        tm('at', t0),
+        ph('and-walks'),
+        dr(d),
+        ph('to'),
+        pl(b, '.'),
+        ph('leg-q'),
+        nm(),
+        ph('arrive-q'),
       ),
       scene: {
         ...base.scene,
@@ -303,10 +315,7 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         c = mapTextChoices(right, wrong, random);
       return {
         ...base,
-        prompt: L(
-          `Where is ${ps[i].the} on the map? Use the letters and numbers.`,
-          `¿Dónde está ${ps[i].the} en el mapa? Usa las letras y los números.`,
-        ),
+        ...say(ph('grid-a'), pl(ps[i]), ph('grid-b')),
         scene: { ...base.scene, grid, places: ps, highlight: i },
         ...c,
         answerText: right,
@@ -345,9 +354,18 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       c = mapTimeChoices(arrival, 15, random, [t0 + 15 * (pieces + 1), t0 + 15 * (pieces - 1)]);
     return {
       ...base,
-      prompt: L(
-        `${name} leaves ${a.the} ${at(t0)}. Each piece of road takes a quarter of an hour. ${name} follows the red route to ${b.the}. When does ${name} arrive?`,
-        `${name} sale desde ${a.the} ${at(t0)}. Cada trozo de camino dura un cuarto de hora. ${name} sigue la ruta roja hasta ${b.the}. ¿A qué hora llega ${name}?`,
+      ...say(
+        nm(),
+        ph('leaves'),
+        pl(a),
+        tm('at', t0, '.'),
+        ph('road-piece'),
+        nm(),
+        ph('red-route'),
+        pl(b, '.'),
+        ph('when-q'),
+        nm(),
+        ph('arrive-q'),
       ),
       scene: {
         ...base.scene,
@@ -395,9 +413,18 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         c = mapTimeChoices(arrival, 5, random, [t0 + 5 * longN, t0 + shortN]);
       return {
         ...base,
-        prompt: L(
-          `${name} leaves ${a.the} ${at(t0)} and takes the quickest route to ${b.the}. Count the squares. ${scaleText}. When does ${name} arrive?`,
-          `${name} sale desde ${a.the} ${at(t0)} y toma el camino más rápido hasta ${b.the}. Cuenta los cuadros. ${scaleText}. ¿A qué hora llega ${name}?`,
+        ...say(
+          nm(),
+          ph('leaves'),
+          pl(a),
+          tm('at', t0),
+          ph('quickest'),
+          pl(b, '.'),
+          ph('count'),
+          ph('scale'),
+          ph('when-q'),
+          nm(),
+          ph('arrive-q'),
         ),
         scene: {
           ...baseScene,
@@ -422,9 +449,15 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
         );
       return {
         ...base,
-        prompt: L(
-          `Look at the scale: ${scaleText}. How long is ${name}'s walk from ${a.the} to ${b.the}?`,
-          `Mira la escala: ${scaleText}. ¿Cuánto dura el paseo de ${name} desde ${a.the} hasta ${b.the}?`,
+        ...say(
+          ph('scale-look'),
+          ph('scale'),
+          ph('how-long'),
+          nm(),
+          ph('walk-from'),
+          pl(a),
+          ph('to'),
+          pl(b, '?'),
         ),
         scene: { ...baseScene, routes: route },
         ...c,
@@ -438,9 +471,18 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       c = mapTimeChoices(leave, 5, random, [due + 5 * shortN, due - shortN]);
     return {
       ...base,
-      prompt: L(
-        `${name} must be at ${b.the} ${by(due)}. The walk from ${a.the} follows the red route. ${scaleText}. What time must ${name} leave?`,
-        `${name} debe estar en ${b.the} ${by(due)}. El paseo desde ${a.the} sigue la ruta roja. ${scaleText}. ¿A qué hora debe salir ${name}?`,
+      ...say(
+        nm(),
+        ph('must-be'),
+        pl(b),
+        tm('by', due, '.'),
+        ph('walk-from-the'),
+        pl(a),
+        ph('follows-red'),
+        ph('scale'),
+        ph('leave-q'),
+        nm(),
+        ph('leave-end'),
       ),
       scene: { ...baseScene, routes: route },
       ...c,
@@ -478,9 +520,15 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
       ]);
     return {
       ...base,
-      prompt: L(
-        `${name} must be at ${D.the} ${by(due)}. The bridge is closed, so use the hill road. What is the latest time ${name} can leave ${S.the}?`,
-        `${name} debe estar en ${D.the} ${by(due)}. El puente está cerrado, así que usa el camino de la colina. ¿A qué hora es lo más tarde que ${name} puede salir desde ${S.the}?`,
+      ...say(
+        nm(),
+        ph('must-be'),
+        pl(D),
+        tm('by', due, '.'),
+        ph('bridge'),
+        nm(),
+        ph('can-leave'),
+        pl(S, '?'),
       ),
       scene: {
         ...base.scene,
@@ -537,9 +585,19 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
     c = mapTimeChoices(arrival, 1, random, [t0 + a + b, arrival + wait, arrival - wait]);
   return {
     ...base,
-    prompt: L(
-      `${name} leaves ${S.the} ${at(t0)}. Bus 1 goes to ${M.the}, then ${name} changes to bus 2. When does ${name} arrive at ${D.the}?`,
-      `${name} sale desde ${S.the} ${at(t0)}. El autobús 1 va hasta ${M.the} y luego ${name} cambia al autobús 2. ¿A qué hora llega ${name} hasta ${D.the}?`,
+    ...say(
+      nm(),
+      ph('leaves'),
+      pl(S),
+      tm('at', t0, '.'),
+      ph('bus-1'),
+      pl(M),
+      ph('bus-1b'),
+      nm(),
+      ph('bus-2'),
+      nm(),
+      ph('arrive-at'),
+      pl(D, '?'),
     ),
     scene: {
       ...base.scene,

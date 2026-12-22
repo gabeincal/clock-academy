@@ -73,15 +73,25 @@ const world = load(
   ['WORLD_STAGES', 'worldStage', 'worldShuffle', 'worldMod', 'worldPuzzle', 'worldSceneSvg'],
   { ...worldData, Math, Object },
 );
+const mapData = load(
+  'instruction-assets.js',
+  [
+    'INSTRUCTION_IDS',
+    'MAP_NAMES',
+    'MAP_PLACES',
+    'MAP_DIRS',
+    'MAP_PHRASES',
+    'buildMapNarration',
+    'MAP_NARRATION_TEXT',
+  ],
+  {},
+);
 const maps = load(
   'maptrail.js',
   [
     'MAP_ART_READY',
     'MAP_ART_FILES',
     'mapArtFile',
-    'MAP_NAMES',
-    'MAP_PLACES',
-    'MAP_DIRS',
     'MAP_ROUTE_COLORS',
     'MAP_STAGES',
     'mapStage',
@@ -93,7 +103,7 @@ const maps = load(
     'mapPuzzle',
     'mapSceneSvg',
   ],
-  {},
+  { ...mapData },
 );
 const swText = require('node:vm').runInNewContext(
   require('node:fs').readFileSync(
@@ -582,4 +592,39 @@ test('every picture the stopwatch scenes use is in the artwork manifest', () => 
             .matchAll(/quest-art\/([\w-]+)\.webp/g))
             assert.ok(ids.has(id), id);
       });
+});
+
+test('map trail narration: every clip exists, and the Spanish side is complete', () => {
+  const cat = mapData.MAP_NARRATION_TEXT;
+  for (const lang of ['en', 'es'])
+    for (let level = 0; level < 5; level++)
+      for (let count = 0; count < 4; count++)
+        repeat(25, (i) => {
+          const q = maps.mapPuzzle(level, count, lang, seeded(i + 11));
+          assert.ok(q.clips.length >= 3);
+          const spoken = [];
+          for (const c of q.clips) {
+            if (typeof c === 'number') {
+              assert.ok(c >= 60 && c <= 720);
+              spoken.push('#');
+            } else {
+              assert.ok(Object.hasOwn(cat, c), 'missing clip ' + c);
+              spoken.push(cat[c][lang]);
+            }
+          }
+          assert.ok(spoken.every((s) => s.length > 0));
+          // The words on screen and the words recorded must agree (apart from numbers).
+          const shown = q.prompt
+            .replace(/\d+:\d\d/g, '#')
+            .replace(/[¿?.!:,]/g, '')
+            .split(/\s+/);
+          for (const name of mapData.MAP_NAMES)
+            if (q.prompt.includes(name)) assert.ok(q.clips.includes('map-n-' + name));
+          assert.ok(shown.length >= spoken.length);
+        });
+  for (const [id, e] of Object.entries(cat)) assert.ok(e.en && e.es, id);
+});
+
+test('map trail ids are only added to the offline list once recorded', () => {
+  assert.ok(!mapData.INSTRUCTION_IDS.some((id) => String(id).startsWith('map-')));
 });
