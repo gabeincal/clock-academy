@@ -6424,7 +6424,53 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
 .grownupGate form,
 #grownupsDialog {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.grownupGate {
+  margin-top: 6dvh;
+}
+.grownupGate h2,
+.grownupGate p,
+#grownupsDialog h2,
+#grownupsDialog p {
+  margin: 0;
+}
+.grownupGate button,
+#grownupsDialog button {
+  width: 100%;
+  min-height: 48px;
+}
+#grownupsDialog h2 {
+  text-align: center;
+}
+#grownupsDialog p {
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+#grownupsExtra:empty {
+  display: none;
+}
+#privacyDialog {
+  display: grid;
+  gap: 12px;
+}
+#privacyDialog:not([open]) {
+  display: none;
+}
+#privacyFrame {
+  width: 100%;
+  height: 62dvh;
+  border: 1px solid #e6ddcc;
+  border-radius: 12px;
+  background: #f9f6ef;
+}
+@media (prefers-color-scheme: dark) {
+  #privacyFrame {
+    border-color: #405449;
+    background: #19221e;
+  }
 }
 #grownupsDialog:not([open]) {
   display: none;
@@ -6435,6 +6481,8 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   text-align: center;
 }
 .grownupGate input {
+  width: 100%;
+  min-width: 0;
   font: inherit;
   font-size: 1.4rem;
   text-align: center;

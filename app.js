@@ -460,7 +460,6 @@ $('missionRating').addEventListener('click', (e) => {
 });
 /* App Store review requests are never automatic: a child could not tell them from a game
    prompt. They only start from the grown-ups area, after the grown-up gate. */
-const PRIVACY_URL = 'https://academy.kailuna.co/privacy.html';
 const askGrownUp = () => window.GrownUpGate.ask({ language, tr });
 function requestNativeReview() {
   const plugin = nativeReviewPlugin();
@@ -474,9 +473,13 @@ function initGrownUps() {
     if (await askGrownUp()) $('grownupsDialog').showModal();
   };
   $('grownupsClose').onclick = () => $('grownupsDialog').close();
-  $('grownupsPrivacy').onclick = async () => {
-    if (await askGrownUp()) window.open(PRIVACY_URL, '_blank', 'noopener');
+  // The grown-up check already happened to open this menu, so the policy opens at once.
+  // It is shown inside the app (bundled copy), so it works offline and needs no outside link.
+  $('grownupsPrivacy').onclick = () => {
+    $('privacyFrame').src = 'privacy.html#' + (language === 'es' ? 'es' : 'en');
+    $('privacyDialog').showModal();
   };
+  $('privacyClose').onclick = () => $('privacyDialog').close();
   $('grownupsRate').onclick = () => {
     $('grownupsDialog').close();
     requestNativeReview();

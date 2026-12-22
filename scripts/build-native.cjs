@@ -30,6 +30,7 @@ const scripts = [
   'native-storage.js',
   'grownup-gate.js',
   'purchase.js',
+  'privacy.html',
 ];
 
 /** Removes every block between start/end markers and returns the result. */

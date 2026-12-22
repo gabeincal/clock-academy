@@ -48,9 +48,11 @@ test('grown-ups area needs the gate', async ({ page }) => {
   await page.locator('#grownupsOpen').click();
   await typeCorrect(page);
   await expect(page.locator('#grownupsDialog')).toBeVisible();
-  // The privacy link asks again before leaving the app.
+  // The policy opens inside the app, with no second gate and no outside link.
   await page.locator('#grownupsPrivacy').click();
+  await expect(page.locator('#privacyDialog')).toBeVisible();
+  await expect(page.locator('#privacyFrame')).toHaveAttribute('src', /privacy\.html#(en|es)/);
   expect(await page.evaluate(() => window.__opened || [])).toEqual([]);
-  await typeCorrect(page);
-  await expect.poll(() => page.evaluate(() => window.__opened?.[0])).toContain('privacy');
+  await page.locator('#privacyClose').click();
+  await expect(page.locator('#privacyDialog')).not.toBeVisible();
 });
