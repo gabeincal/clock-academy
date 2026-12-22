@@ -147,3 +147,42 @@ for (const lang of ['en', 'es']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const lang of ['en', 'es']) {
+  test(`Stopwatch & Timer works at every level in ${lang}`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await createLearner(page, { lang, grade: 1 });
+    const start = lang === 'es' ? 'misión' : 'Start mission';
+    await page.locator('main button').filter({ hasText: start }).first().click();
+    for (let l = 0; l < 5; l++) {
+      for (let n = 0; n < 5; n++) {
+        await page.evaluate(
+          ([lv, count]) => {
+            level = lv;
+            mode = 'stopwatch';
+            dailyRun = false;
+            learner().stopwatchPractice = { [lv]: count };
+            question();
+          },
+          [l, n],
+        );
+        const tap = page.locator('#options button[data-sw-tap]');
+        if (await tap.count()) {
+          await tap.click();
+          await page.waitForTimeout(l === 0 ? 5000 : 10000);
+          await tap.click();
+          await expect(page.locator('#feedback')).not.toContainText(/Good try|Buen intento/);
+          continue;
+        }
+        await expect(page.locator('#miniBoard')).toBeVisible();
+        const correct = page.locator('#options button[data-sw-correct="true"]');
+        await expect(correct).toHaveCount(1);
+        await correct.click();
+        await expect(correct).toHaveClass(/correct/);
+        await expect(page.locator('#feedback')).not.toContainText(/Good try|Buen intento/);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}

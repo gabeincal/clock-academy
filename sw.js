@@ -1,32 +1,33 @@
-importScripts('quest-art/manifest.js?v=1.186', 'instruction-assets.js?v=1.186');
-const CACHE = 'clock-academy-v1.186',
+importScripts('quest-art/manifest.js?v=1.187', 'instruction-assets.js?v=1.187');
+const CACHE = 'clock-academy-v1.187',
   AUDIO = 'clock-academy-audio-v1';
 const root = new URL('./', self.location.href);
 const shell = [
   './',
   'index.html',
-  'style.css?v=1.186',
-  'native-storage.js?v=1.186',
-  'grownup-gate.js?v=1.186',
-  'i18n.js?v=1.186',
-  'quests.js?v=1.186',
-  'maptrail.js?v=1.186',
-  'worldclock.js?v=1.186',
-  'quest-art/manifest.js?v=1.186',
+  'style.css?v=1.187',
+  'native-storage.js?v=1.187',
+  'grownup-gate.js?v=1.187',
+  'i18n.js?v=1.187',
+  'quests.js?v=1.187',
+  'maptrail.js?v=1.187',
+  'worldclock.js?v=1.187',
+  'stopwatch.js?v=1.187',
+  'quest-art/manifest.js?v=1.187',
   ...(globalThis.STORYBOOK_ASSET_IDS || []).map((id) => 'quest-art/' + id + '.webp'),
-  'instruction-assets.js?v=1.186',
+  'instruction-assets.js?v=1.187',
   ...['en', 'es'].flatMap((l) =>
     INSTRUCTION_IDS.map(
       (id) => 'audio/instructions/' + l + '/' + id + '.mp3' + (id === 'quick' ? '?v=2' : ''),
     ),
   ),
   ...['ambient', 'english', 'espanol', 'calm-1', 'calm-2'].map(
-    (n) => 'audio/welcome/' + n + '.mp3?v=1.186',
+    (n) => 'audio/welcome/' + n + '.mp3?v=1.187',
   ),
   ...CONTEXT_TIME_FILES,
-  'purchase.js?v=1.186',
-  'app.js?v=1.186',
-  'audio.js?v=1.186',
+  'purchase.js?v=1.187',
+  'app.js?v=1.187',
+  'audio.js?v=1.187',
   'manifest.webmanifest?v=3',
   'apple-touch-icon.png?v=3',
   'favicon.png?v=3',

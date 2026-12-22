@@ -246,6 +246,8 @@ function instructionPlan({
       return worldNarrationPlan(details);
     case 'duration':
       return DURATION_RECORDINGS_READY ? durationNarrationPlan({ start, ...details }) : [];
+    case 'stopwatch':
+      return STOPWATCH_RECORDINGS_READY && details.clip ? [details.clip] : [];
     case 'elapsed':
       return level === 4
         ? ['elapsed-advanced', 'choose-answer']
@@ -1362,3 +1364,201 @@ function worldNarrationPlan({ worldClips }) {
     ? ids
     : [];
 }
+
+/*
+ * Stopwatch & Timer narration. Every spoken question is one recorded sentence, listed here so
+ * scripts/record-stopwatch.py can record them all with the usual voices. Until the recordings
+ * exist (STOPWATCH_RECORDINGS_READY), the app speaks the same sentences with the device voice.
+ * stopwatch.js builds its questions from this table, so the text and the audio cannot drift apart.
+ */
+const STOPWATCH_RECORDINGS_READY = false;
+// Everyday activities: icon, typical length (n and unit s/m/h), short label, and the question.
+const SW_ACTIVITIES = [
+  {
+    icon: '👁️',
+    n: 1,
+    unit: 's',
+    en: 'Blink once',
+    es: 'Parpadear una vez',
+    askEn: 'About how long does it take to blink once?',
+    askEs: '¿Cuánto tarda aproximadamente en parpadear una vez?',
+  },
+  {
+    icon: '👟',
+    n: 15,
+    unit: 's',
+    en: 'Tie your shoes',
+    es: 'Atarte los zapatos',
+    askEn: 'About how long does it take to tie your shoes?',
+    askEs: '¿Cuánto tarda aproximadamente en atarte los zapatos?',
+  },
+  {
+    icon: '🧼',
+    n: 20,
+    unit: 's',
+    en: 'Wash your hands',
+    es: 'Lavarte las manos',
+    askEn: 'About how long should you wash your hands?',
+    askEs: '¿Cuánto tiempo deberías lavarte las manos, aproximadamente?',
+  },
+  {
+    icon: '🎶',
+    n: 30,
+    unit: 's',
+    en: 'Sing Happy Birthday',
+    es: 'Cantar el cumpleaños feliz',
+    askEn: 'About how long does it take to sing Happy Birthday?',
+    askEs: '¿Cuánto tarda aproximadamente en cantarse el cumpleaños feliz?',
+  },
+  {
+    icon: '🪥',
+    n: 2,
+    unit: 'm',
+    en: 'Brush your teeth',
+    es: 'Cepillarte los dientes',
+    askEn: 'About how long should you brush your teeth?',
+    askEs: '¿Cuánto tiempo deberías cepillarte los dientes, aproximadamente?',
+  },
+  {
+    icon: '🚿',
+    n: 10,
+    unit: 'm',
+    en: 'Take a shower',
+    es: 'Ducharte',
+    askEn: 'About how long does a shower take?',
+    askEs: '¿Cuánto tarda aproximadamente una ducha?',
+  },
+  {
+    icon: '🥪',
+    n: 20,
+    unit: 'm',
+    en: 'Eat lunch',
+    es: 'Almorzar',
+    askEn: 'About how long does it take to eat lunch?',
+    askEs: '¿Cuánto tarda aproximadamente en almorzar?',
+  },
+  {
+    icon: '🎬',
+    n: 2,
+    unit: 'h',
+    en: 'Watch a movie',
+    es: 'Ver una película',
+    askEn: 'About how long is a movie?',
+    askEs: '¿Cuánto dura aproximadamente una película?',
+  },
+  {
+    icon: '🏫',
+    n: 6,
+    unit: 'h',
+    en: 'A school day',
+    es: 'Un día de escuela',
+    askEn: 'About how long is a school day?',
+    askEs: '¿Cuánto dura aproximadamente un día de escuela?',
+  },
+  {
+    icon: '😴',
+    n: 10,
+    unit: 'h',
+    en: 'Sleep at night',
+    es: 'Dormir por la noche',
+    askEn: 'About how long do you sleep at night?',
+    askEs: '¿Cuánto duermes aproximadamente por la noche?',
+  },
+];
+// Countdown questions: [timer start, seconds that pass]. Level 1 is tiny, level 2 uses fives.
+const SW_COUNTDOWN_L1 = [6, 7, 8, 9, 10].flatMap((n) =>
+  [1, 2, 3, 4, 5].filter((k) => k < n).map((k) => [n, k]),
+);
+const SW_COUNTDOWN_L2 = [10, 15, 20, 25, 30].flatMap((n) =>
+  [5, 10, 15].filter((k) => k < n).map((k) => [n, k]),
+);
+// Timer set for 1 or 2 minutes, some seconds pass (level 3).
+const SW_TIMER_SET = [1, 2].flatMap((m) => [10, 15, 20, 30, 40, 45].map((s) => [m, s]));
+const STOPWATCH_NARRATION_TEXT = (() => {
+  const t = {},
+    p2 = (n) => String(n).padStart(2, '0'),
+    add = (id, en, es) => (t['sw-' + id] = { en, es });
+  add('longest', 'Which one takes the longest?', '¿Cuál tarda más?');
+  add('quickest', 'Which one is the quickest?', '¿Cuál es el más rápido?');
+  add(
+    'read-seconds',
+    'How many seconds does the stopwatch show?',
+    '¿Cuántos segundos marca el cronómetro?',
+  );
+  add(
+    'read-minsec',
+    'Read the stopwatch. How many minutes and seconds does it show?',
+    'Lee el cronómetro. ¿Cuántos minutos y segundos marca?',
+  );
+  for (const n of [5, 10])
+    add(
+      'tap-' + p2(n),
+      `Tap Start. Then tap Stop when you think ${n} seconds have passed.`,
+      `Toca Empezar. Luego toca Parar cuando creas que han pasado ${n} segundos.`,
+    );
+  for (const [n, k] of [...SW_COUNTDOWN_L1, ...SW_COUNTDOWN_L2])
+    add(
+      `cd-${p2(n)}-${p2(k)}`,
+      `The timer shows ${n} seconds. ${k} ${k === 1 ? 'second passes' : 'seconds pass'}. What does the timer show now?`,
+      `El temporizador marca ${n} segundos. ${k === 1 ? 'Pasa 1 segundo' : `Pasan ${k} segundos`}. ¿Qué marca ahora?`,
+    );
+  for (let n = 1; n <= 5; n++)
+    add(
+      'to-seconds-' + n,
+      `How many seconds are in ${n} ${n === 1 ? 'minute' : 'minutes'}?`,
+      `¿Cuántos segundos hay en ${n} ${n === 1 ? 'minuto' : 'minutos'}?`,
+    );
+  for (const s of [60, 120, 180, 240, 300])
+    add(
+      'to-minutes-' + s,
+      `How many minutes are ${s} seconds?`,
+      `¿Cuántos minutos son ${s} segundos?`,
+    );
+  for (const [m, s] of SW_TIMER_SET)
+    add(
+      `timer-set-${m}-${p2(s)}`,
+      `The timer is set for ${m} ${m === 1 ? 'minute' : 'minutes'}. ${s} seconds have passed. How many seconds are left?`,
+      `El temporizador está puesto para ${m} ${m === 1 ? 'minuto' : 'minutos'}. Han pasado ${s} segundos. ¿Cuántos segundos quedan?`,
+    );
+  add(
+    'lap-total',
+    'Add the two lap times. How many seconds in all?',
+    'Suma los dos tiempos de vuelta. ¿Cuántos segundos son en total?',
+  );
+  add(
+    'laps3-total',
+    'Add the three lap times. What is the total time?',
+    'Suma los tres tiempos de vuelta. ¿Cuál es el tiempo total?',
+  );
+  add(
+    'diff-secs',
+    'The stopwatch started and then stopped. How many seconds passed?',
+    'El cronómetro empezó y luego se paró. ¿Cuántos segundos pasaron?',
+  );
+  add(
+    'diff-time',
+    'The stopwatch started and then stopped. How much time passed?',
+    'El cronómetro empezó y luego se paró. ¿Cuánto tiempo pasó?',
+  );
+  add(
+    'timer-left',
+    'The timer was set for the full time. Some time has passed. How much time is left?',
+    'El temporizador se puso para todo el tiempo. Ya ha pasado una parte. ¿Cuánto tiempo queda?',
+  );
+  add(
+    'to-seconds-mix',
+    'Change this time into seconds. How many seconds is it?',
+    'Cambia este tiempo a segundos. ¿Cuántos segundos son?',
+  );
+  add('compare-longest', 'Which time is the longest?', '¿Qué tiempo es el más largo?');
+  add('compare-shortest', 'Which time is the shortest?', '¿Qué tiempo es el más corto?');
+  add(
+    'bake',
+    'The oven timer was set for the full baking time. Some time has passed. How many minutes are left?',
+    'El temporizador del horno se puso para todo el tiempo de horneado. Ya ha pasado una parte. ¿Cuántos minutos quedan?',
+  );
+  SW_ACTIVITIES.forEach((a, i) => add('est-' + p2(i), a.askEn, a.askEs));
+  return t;
+})();
+const STOPWATCH_RECORDING_IDS = Object.keys(STOPWATCH_NARRATION_TEXT);
+if (STOPWATCH_RECORDINGS_READY) INSTRUCTION_IDS.push(...STOPWATCH_RECORDING_IDS);

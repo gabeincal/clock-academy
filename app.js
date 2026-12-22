@@ -191,9 +191,16 @@ function question() {
     old = target,
     review = chooseReviewTarget(old);
   const allowed = questTargets(quest[0], step, mode === 'digital');
-  const usesTime = !['calendar', 'duration', 'map', 'world', 'food', 'elapsed', 'routine'].includes(
-      mode,
-    ),
+  const usesTime = ![
+      'calendar',
+      'duration',
+      'map',
+      'world',
+      'stopwatch',
+      'food',
+      'elapsed',
+      'routine',
+    ].includes(mode),
     seenTime = (t) => seenNow.includes('time:' + t),
     fresh = allowed.filter((t) => t !== old && !seenTime(t)),
     fallback = allowed.filter((t) => t !== old);
@@ -1038,6 +1045,7 @@ function eligibleModes(p, l = p.currentLevel ?? gradeStart(p)) {
     'duration',
     'calendar',
     'map',
+    'stopwatch',
     ...(l === 4 ? ['world'] : []),
     ...(l < 3 ? ['routine'] : []),
     ...(['adventurer', 'grownup'].includes(p.group) ? ['elapsed', 'speed', 'food'] : []),
@@ -1219,13 +1227,17 @@ function recordJourneyAnswer(ok) {
         ? ((p.calendarPractice = p.calendarPractice || {}),
           (p.calendarPractice[level] = (p.calendarPractice[level] || 0) + 1),
           true)
-        : mode === 'world'
-          ? ((p.worldPractice = (p.worldPractice || 0) + 1), true)
-          : mode === 'map'
-            ? ((p.mapPractice = p.mapPractice || {}),
-              (p.mapPractice[level] = (p.mapPractice[level] || 0) + 1),
-              true)
-            : true) &&
+        : mode === 'stopwatch'
+          ? ((p.stopwatchPractice = p.stopwatchPractice || {}),
+            (p.stopwatchPractice[level] = (p.stopwatchPractice[level] || 0) + 1),
+            true)
+          : mode === 'world'
+            ? ((p.worldPractice = (p.worldPractice || 0) + 1), true)
+            : mode === 'map'
+              ? ((p.mapPractice = p.mapPractice || {}),
+                (p.mapPractice[level] = (p.mapPractice[level] || 0) + 1),
+                true)
+              : true) &&
     missionComplete(m)
   ) {
     markMissionComplete(p, m);
@@ -1680,6 +1692,7 @@ const miniModes = [
   'calendar',
   'map',
   'world',
+  'stopwatch',
 ];
 function gameShuffle(a) {
   const b = a.slice();
@@ -1852,7 +1865,7 @@ function playQuestionInstructions() {
   const question = currentInstruction;
   const clips = instructionPlan(question);
   const play =
-    ['calendar', 'duration', 'map', 'world'].includes(question.mode) && !clips.length
+    ['calendar', 'duration', 'map', 'world', 'stopwatch'].includes(question.mode) && !clips.length
       ? (done) => playDurationNarration(question.text, done)
       : (done) => playInstructionClips(clips, done);
   play(() => {
@@ -3086,6 +3099,67 @@ function dayName(i) {
   return d.charAt(0).toUpperCase() + d.slice(1);
 }
 
+/* Stopwatch & Timer: reading stopwatches, counting down timers, converting units. Logic and drawing live in stopwatch.js. */
+function renderStopwatchChallenge(board) {
+  const p = learner(),
+    count = p?.stopwatchPractice?.[level] || 0,
+    q = freshForMission(
+      (v) => 'stopwatch:' + v.kind + ':' + v.prompt + ':' + (v.answerValue ?? v.answerText ?? ''),
+      () => swPuzzle(level, count, language),
+    );
+  miniBoardTitle('Stopwatch & timer', q.prompt);
+  setInstruction({ text: q.prompt, clip: q.clip });
+  const panel = document.createElement('div');
+  panel.className = 'swPanel';
+  if (q.scene) {
+    const scene = document.createElement('div');
+    scene.className = 'swScene';
+    scene.innerHTML = swSceneSvg(q.scene, language);
+    scene.setAttribute('role', 'img');
+    scene.setAttribute('aria-label', q.prompt);
+    panel.append(scene);
+  }
+  board.append(panel);
+  const grid = document.createElement('div');
+  grid.className = 'durationChoices mapChoices swChoices';
+  if (q.interactive) {
+    // "Feel the time": start, then stop when you think the time has passed. No clock is shown.
+    let started = null;
+    const b = miniButton(tr('Start'), null, (btn) => {
+      if (started === null) {
+        started = performance.now();
+        btn.textContent = tr('Stop');
+        btn.dataset.swTap = 'stop';
+        return;
+      }
+      const took = (performance.now() - started) / 1000,
+        ok = took >= q.range[0] && took <= q.range[1];
+      miniCorrection = tr('Aim for {n} seconds. You stopped at {x}.', {
+        n: q.target,
+        x: took.toFixed(1),
+      });
+      b.dataset.swCorrect = String(ok);
+      answer(ok, btn);
+      if (ok) $('feedback').textContent = tr('You stopped at {x} seconds!', { x: took.toFixed(1) });
+    });
+    b.dataset.swTap = 'start';
+    b.classList.add('swTapButton');
+    grid.append(b);
+    $('options').append(grid);
+    return;
+  }
+  const correctLabel = q.choices[q.correct].text;
+  q.choices.forEach((c, i) => {
+    const b = miniButton(c.icon ? c.icon + ' ' + c.text : c.text, null, (btn) => {
+      miniCorrection = correctLabel;
+      answer(i === q.correct, btn);
+    });
+    b.dataset.swCorrect = String(i === q.correct);
+    grid.append(b);
+  });
+  $('options').append(grid);
+}
+
 function renderMiniGame() {
   const board = $('miniBoard');
   board.replaceChildren();
@@ -3104,6 +3178,10 @@ function renderMiniGame() {
   }
   if (mode === 'map') {
     renderMapChallenge(board);
+    return;
+  }
+  if (mode === 'stopwatch') {
+    renderStopwatchChallenge(board);
     return;
   }
   if (mode === 'world') {
@@ -3318,6 +3396,7 @@ function finishMiniGame(ok) {
       (mode === 'duration' && b.dataset.durationCorrect === 'true') ||
       (mode === 'calendar' && b.dataset.calendarCorrect === 'true') ||
       (mode === 'map' && b.dataset.mapCorrect === 'true') ||
+      (mode === 'stopwatch' && b.dataset.swCorrect === 'true') ||
       (mode === 'world' && b.dataset.worldCorrect === 'true')
     )
       b.classList.add('correct');

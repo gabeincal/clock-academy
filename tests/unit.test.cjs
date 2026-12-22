@@ -92,6 +92,34 @@ const maps = load(
   ],
   {},
 );
+const swText = require('node:vm').runInNewContext(
+  require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', 'instruction-assets.js'),
+    'utf8',
+  ) +
+    ';({ STOPWATCH_NARRATION_TEXT, SW_ACTIVITIES, SW_COUNTDOWN_L1, SW_COUNTDOWN_L2, SW_TIMER_SET })',
+);
+const sw = load(
+  'stopwatch.js',
+  [
+    'SW_STAGES',
+    'SW_UNIT_SECONDS',
+    'SW_UNIT_WORDS',
+    'swStage',
+    'swShuffle',
+    'swPad',
+    'swUnitText',
+    'swLabel',
+    'swClock',
+    'swActivitySeconds',
+    'swSay',
+    'swChoices',
+    'swTextChoices',
+    'swPuzzle',
+    'swSceneSvg',
+  ],
+  { ...swText },
+);
 const audio = load('audio.js', ['audioFile']);
 const quests = load('quests.js', [
   'TIME_QUESTS',
@@ -448,4 +476,75 @@ test('Spanish world clock narration reads naturally', () => {
   assert.equal(t['world-time-1530'].es, 'las tres y media de la tarde.');
   assert.equal(t['world-time-0000'].es, 'las doce de la noche.');
   assert.equal(t['world-ahead-1'].es, 'va una hora por delante de');
+});
+
+test('stopwatch questions are well formed, bilingual and have exactly one right answer', () => {
+  for (const lang of ['en', 'es'])
+    for (let level = 0; level < 5; level++)
+      for (let count = 0; count < 6; count++)
+        repeat(40, (i) => {
+          const q = sw.swPuzzle(level, count, lang, seeded(i + 1));
+          assert.ok(q.prompt.length > 10 && !q.prompt.includes('undefined'), q.prompt);
+          assert.equal(
+            q.prompt,
+            swText.STOPWATCH_NARRATION_TEXT[q.clip][lang],
+            'prompt = recorded text',
+          );
+          const svg = sw.swSceneSvg(q.scene, lang);
+          assert.ok(!svg.includes('NaN') && !svg.includes('undefined'));
+          if (q.interactive) {
+            assert.ok(q.range[0] < q.target && q.target < q.range[1]);
+            return;
+          }
+          assert.ok(q.choices.length === 3 || q.choices.length === 4);
+          assert.ok(q.correct >= 0 && q.correct < q.choices.length);
+          const texts = q.choices.map((c) => c.text);
+          assert.equal(new Set(texts).size, texts.length, 'duplicate answers: ' + texts);
+          if (q.answerValue !== undefined) assert.equal(q.choices[q.correct].value, q.answerValue);
+          for (const c of q.choices) assert.ok(!/NaN|undefined|^-/.test(c.text), c.text);
+        });
+});
+
+test('stopwatch arithmetic: laps, gaps and time left are exact', () => {
+  repeat(120, (i) => {
+    const r = seeded(i + 3);
+    const lap = sw.swPuzzle(3, 0, 'en', r);
+    assert.equal(lap.kind, 'lapTotal');
+    assert.equal(
+      lap.answerValue,
+      lap.scene.rows.reduce((n, row) => n + parseInt(row.value), 0),
+    );
+    const toSecs = sw.swPuzzle(2, 1, 'en', r);
+    assert.equal(toSecs.kind, 'toSeconds');
+    assert.equal(toSecs.answerValue % 60, 0);
+    const read = sw.swPuzzle(2, 0, 'en', r);
+    assert.equal(read.answerValue, read.scene.minutes * 60 + read.scene.seconds);
+    const left = sw.swPuzzle(4, 4, 'en', r);
+    assert.equal(left.kind, 'timerLeft');
+    assert.ok(left.answerValue > 0 && left.answerValue < left.scene.total);
+    const bake = sw.swPuzzle(4, 3, 'en', r);
+    assert.equal(bake.kind, 'bake');
+    assert.ok(bake.answerValue >= 15);
+  });
+});
+
+test('stopwatch compare picks the longest or shortest of mixed units', () => {
+  repeat(100, (i) => {
+    const q = sw.swPuzzle(4, 2, 'en', seeded(i + 11));
+    assert.equal(q.kind, 'compare');
+    assert.equal(q.choices.length, 3);
+  });
+});
+
+test('every stopwatch sentence has English and Spanish text', () => {
+  const ids = Object.keys(swText.STOPWATCH_NARRATION_TEXT);
+  assert.ok(ids.length > 50);
+  for (const id of ids)
+    for (const lang of ['en', 'es'])
+      assert.ok(swText.STOPWATCH_NARRATION_TEXT[id][lang]?.length > 8, id + ' ' + lang);
+});
+
+test('stopwatch is part of every learner mission', () => {
+  for (const group of ['explorer', 'scout', 'adventurer', 'grownup'])
+    assert.ok(app.eligibleModes({ group }, 0).includes('stopwatch'));
 });

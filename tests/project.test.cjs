@@ -15,6 +15,7 @@ const SOURCES = [
   'quests.js',
   'maptrail.js',
   'worldclock.js',
+  'stopwatch.js',
   'instruction-assets.js',
   'native-storage.js',
   'grownup-gate.js',

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One command to record every voiceover the app is missing (the extra story quests, English +
-# Spanish), switch them on, test, and publish. Quests that still wait for artwork stay hidden.
+# One command to record every voiceover the app is missing (the extra story quests and the
+# Stopwatch & Timer questions, English + Spanish), switch them on, test, and publish. Quests that still wait for artwork stay hidden.
 # Uses the same Kokoro voices as before: English af_heart, Spanish ef_dora, speed 0.9.
 # Run on your Mac:  git pull && bash scripts/record-missing-voiceovers.sh
 set -euo pipefail
@@ -29,11 +29,12 @@ command -v ffmpeg >/dev/null || { echo "ffmpeg is missing (brew install ffmpeg).
 [ -d node_modules ] || npm install
 python3 scripts/record-quests.py   # skips clips that already exist; safe to re-run
 node scripts/enable-quests.cjs
+python3 scripts/record-stopwatch.py --enable   # Stopwatch & Timer questions (English + Spanish)
 npm run format
 npm test
 
 version=$(node -p "require('./version.json').version")
 git add -A
-git commit -m "v$version Add narration for new story quests (English and Spanish)"
+git commit -m "v$version Add narration for new story quests and Stopwatch & Timer (English and Spanish)"
 git push origin main
 echo "Done. Story quest voiceovers are recorded and published as v$version."
