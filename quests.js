@@ -771,16 +771,25 @@ function questSceneId(id) {
 }
 let questBag = [],
   lastQuest = null;
-function nextQuest() {
-  if (!questBag.length) {
-    questBag = activeQuests();
-    for (let i = questBag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [questBag[i], questBag[j]] = [questBag[j], questBag[i]];
-    }
-    if (questBag.at(-1)[0] === lastQuest)
-      [questBag[0], questBag[questBag.length - 1]] = [questBag.at(-1), questBag[0]];
+function refillQuestBag() {
+  questBag = activeQuests();
+  for (let i = questBag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questBag[i], questBag[j]] = [questBag[j], questBag[i]];
   }
+  if (questBag.at(-1)[0] === lastQuest)
+    [questBag[0], questBag[questBag.length - 1]] = [questBag.at(-1), questBag[0]];
+}
+// `avoid` lists story ids already used in the current mission, so none repeats.
+function nextQuest(avoid = []) {
+  if (!questBag.length) refillQuestBag();
+  let i = questBag.findLastIndex((x) => !avoid.includes(x[0]));
+  if (i < 0) {
+    refillQuestBag();
+    i = questBag.findLastIndex((x) => !avoid.includes(x[0]));
+  }
+  if (i < 0) i = questBag.length - 1;
+  [questBag[i], questBag[questBag.length - 1]] = [questBag.at(-1), questBag[i]];
   const q = questBag.pop();
   lastQuest = q[0];
   return q;

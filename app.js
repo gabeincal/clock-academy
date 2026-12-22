@@ -136,6 +136,23 @@ function advance() {
     question();
   }
 }
+/* No repeats within one mission: remember what this mission has already shown. */
+function missionSeenList() {
+  const m = activeRunMission(learner(), dailyRun);
+  if (!m) return null;
+  return m.seen || (m.seen = []);
+}
+function freshForMission(key, make, tries = 40) {
+  const seen = missionSeenList();
+  let value = make(),
+    k = key(value);
+  for (let i = 0; seen && seen.includes(k) && i < tries; i++) {
+    value = make();
+    k = key(value);
+  }
+  if (seen && !seen.includes(k)) seen.push(k);
+  return value;
+}
 function reset() {
   cancelAdvance();
   const m = activeRunMission(learner(), dailyRun);
@@ -167,16 +184,22 @@ function question() {
   drag = null;
   locked = false;
   finished = false;
-  const quest = nextQuest();
+  const seenNow = missionSeenList() || [],
+    quest = nextQuest(seenNow.filter((x) => x.startsWith('quest:')).map((x) => x.slice(6)));
+  if (!miniModes.includes(mode) && missionSeenList()) seenNow.push('quest:' + quest[0]);
   let step = steps[level],
     old = target,
     review = chooseReviewTarget(old);
   const allowed = questTargets(quest[0], step, mode === 'digital');
-  const fresh = allowed.filter((t) => t !== old);
+  const usesTime = !['calendar', 'duration', 'map', 'food', 'elapsed', 'routine'].includes(mode),
+    seenTime = (t) => seenNow.includes('time:' + t),
+    fresh = allowed.filter((t) => t !== old && !seenTime(t)),
+    fallback = allowed.filter((t) => t !== old);
   target =
-    review !== null && allowed.includes(review) && review !== old
+    review !== null && allowed.includes(review) && review !== old && !seenTime(review)
       ? review
-      : pick(fresh.length ? fresh : allowed);
+      : pick(fresh.length ? fresh : fallback.length ? fallback : allowed);
+  if (usesTime && missionSeenList()) seenNow.push('time:' + target);
   variant =
     mode === 'digital' && m?.plan
       ? m.plan.slice(0, round).filter((x) => x === 'digital').length % 2
@@ -2061,7 +2084,10 @@ function foodPuzzle(step) {
 }
 function renderFoodStand(board) {
   const step = steps[level],
-    p = foodPuzzle(step);
+    p = freshForMission(
+      (v) => 'food:' + v.start + ':' + v.wait,
+      () => foodPuzzle(step),
+    );
   target = p.finish;
   shown = p.start;
   setInstruction({ wait: p.wait });
@@ -2428,11 +2454,21 @@ function renderDurationChallenge(board) {
     stage = durationStage(count, level);
   if (stage === 1 || stage === 2) {
     const pool = stage === 1 ? DURATION_SORTS : DURATION_DAYS;
-    renderDurationOrder(board, pick(pool), stage === 2);
+    renderDurationOrder(
+      board,
+      freshForMission(
+        (v) => 'durorder:' + stage + ':' + pool.indexOf(v),
+        () => pick(pool),
+      ),
+      stage === 2,
+    );
     return;
   }
   if (stage === 0) {
-    const estimateIndex = Math.floor(Math.random() * DURATION_ESTIMATES.length),
+    const estimateIndex = freshForMission(
+        (v) => 'durest:' + v,
+        () => Math.floor(Math.random() * DURATION_ESTIMATES.length),
+      ),
       p = durationEstimate(estimateIndex);
     const label = tr(p.label),
       body = tr('About how long does this take?') + ' ' + label + '?';
@@ -2454,7 +2490,10 @@ function renderDurationChallenge(board) {
     $('options').append(grid);
     return;
   }
-  const p = durationStory(level),
+  const p = freshForMission(
+      (v) => 'durstory:' + v.art + ':' + v.start + ':' + v.duration,
+      () => durationStory(level),
+    ),
     label = tr(p.label),
     start = fmt(p.start, false, true),
     length = elapsedDurationLabel(p.duration, true),
@@ -2821,7 +2860,10 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
 function renderCalendarChallenge(board) {
   const p = learner(),
     count = p?.calendarPractice?.[level] || 0,
-    q = calendarPuzzle(level, count, language);
+    q = freshForMission(
+      (v) => 'calendar:' + v.prompt,
+      () => calendarPuzzle(level, count, language),
+    );
   miniBoardTitle('Calendar adventures', q.prompt);
   setInstruction({ text: q.prompt, calendarClips: q.clips });
   const panel = document.createElement('div');
@@ -2899,7 +2941,10 @@ function renderCalendarChallenge(board) {
 function renderMapChallenge(board) {
   const p = learner(),
     count = p?.mapPractice?.[level] || 0,
-    q = mapPuzzle(level, count, language);
+    q = freshForMission(
+      (v) => 'map:' + v.prompt,
+      () => mapPuzzle(level, count, language),
+    );
   miniBoardTitle('Map trail', q.prompt);
   setInstruction({ text: q.prompt });
   const panel = document.createElement('div');
@@ -3110,7 +3155,10 @@ function renderMiniGame() {
     return;
   }
   if (mode === 'routine') {
-    const items = pick(routines).filter((x) => x.label !== 'Wake up'),
+    const items = freshForMission(
+        (v) => 'routine:' + routines.indexOf(v),
+        () => pick(routines),
+      ).filter((x) => x.label !== 'Wake up'),
       ordered = items.map((x) => x.label);
     miniBoardTitle('A day in order', tr('Tap the activities from morning to bedtime.'));
     const grid = document.createElement('div');
@@ -3140,7 +3188,10 @@ function renderMiniGame() {
   }
   if (mode === 'elapsed') {
     const advanced = steps[level] === 1,
-      puzzle = elapsedPuzzle(steps[level]);
+      puzzle = freshForMission(
+        (v) => 'elapsed:' + v.start + ':' + v.finish,
+        () => elapsedPuzzle(steps[level]),
+      );
     setInstruction({ start: puzzle.start, finish: puzzle.finish });
     miniCorrectValue = puzzle.duration;
     miniBoardTitle(

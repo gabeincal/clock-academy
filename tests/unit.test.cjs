@@ -356,3 +356,21 @@ test('earliest known first-open date wins; bad values are ignored', () => {
   assert.equal(purchase.earliestOpen(500, 300, NaN, null), 300);
   assert.equal(purchase.earliestOpen(NaN, 0), null);
 });
+
+test('nextQuest never repeats a story within a mission', () => {
+  const q = load('quests.js', [
+    'TIME_QUESTS',
+    'MORE_QUESTS',
+    'NEW_SCENE_QUESTS',
+    'activeQuests',
+    'questBag',
+    'lastQuest',
+    'refillQuestBag',
+    'nextQuest',
+  ]);
+  for (let run = 0; run < 50; run++) {
+    const used = [];
+    for (let i = 0; i < 10; i++) used.push(q.nextQuest(used.slice())[0]);
+    assert.equal(new Set(used).size, 10);
+  }
+});
