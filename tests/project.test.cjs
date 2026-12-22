@@ -24,6 +24,15 @@ const SOURCES = [
 const version = JSON.parse(read('version.json')).version;
 const html = read('index.html');
 
+test('style.css is valid (braces balance and it parses)', async () => {
+  const css = read('style.css');
+  const opens = (css.match(/{/g) || []).length;
+  const closes = (css.match(/}/g) || []).length;
+  assert.equal(opens, closes, 'style.css has ' + opens + ' "{" but ' + closes + ' "}"');
+  // Prettier's CSS parser throws on an unclosed block, which merges have caused before.
+  await require('prettier').format(css, { parser: 'css' });
+});
+
 test('all scripts parse', () => {
   for (const file of SOURCES)
     acorn.parse(read(file), { ecmaVersion: 'latest', sourceType: 'script' });

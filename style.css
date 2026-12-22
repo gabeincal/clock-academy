@@ -6389,6 +6389,25 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   font-size: 1.4rem;
   text-align: center;
   letter-spacing: 0.3em;
+  padding: 12px;
+  border: 1px solid #bfa47e;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
+.grownupGateError:empty {
+  display: none;
+}
+.grownupsLink {
+  background: none;
+  border: 0;
+  color: inherit;
+  opacity: 0.75;
+  text-decoration: underline;
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 44px;
+}
 .accessNote {
   display: flex;
   align-items: center;
