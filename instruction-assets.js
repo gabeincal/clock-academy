@@ -2364,7 +2364,7 @@ Breakfast → Lunch → Dinner → Bedtime|Desayuno → Almuerzo → Cena → Ho
 // Spoken answers after a wrong answer. Each label the app can show as the correct answer has
 // a recording (ans-0001 …); clock times reuse the recorded time clips. Record with:
 //   git pull && bash scripts/record-answer-labels.sh
-const ANSWER_LABELS_READY = false;
+const ANSWER_LABELS_READY = true;
 const ANSWER_LABEL_KEY = (text) =>
   String(text)
     .replace(/\s*(→|,)\s*/g, (m, c) => (c === '→' ? ' → ' : ', '))
