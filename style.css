@@ -6659,3 +6659,22 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   text-align: center;
   opacity: 0.8;
 }
+
+.worldIcon {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  object-fit: contain;
+}
+
+.worldPanel {
+  justify-content: center;
+}
+.worldScene {
+  flex: 0 0 auto;
+}
+@media (prefers-color-scheme: dark) {
+  .worldArrow {
+    color: #ffd9a8;
+  }
+}

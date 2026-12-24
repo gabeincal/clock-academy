@@ -10,7 +10,7 @@
  * ARTWORK: until the painted world map and city icons arrive, WORLD_ART_READY stays false and the
  * map is drawn with flat colours and emoji. See WORLD-CLOCKS-ARTWORK.md for the art brief.
  */
-const WORLD_ART_READY = false;
+const WORLD_ART_READY = true;
 // The order questions cycle through as the learner practises.
 const WORLD_STAGES = [
   'ahead',
@@ -85,7 +85,16 @@ function worldPuzzle(count, lang = 'en', random = Math.random) {
     b,
     n,
     d,
-    scene: { a: a.id, b: b.id, d, n, rel, aName: nameOf(a), bName: nameOf(b) },
+    scene: {
+      flight: kind === 'flight',
+      a: a.id,
+      b: b.id,
+      d,
+      n,
+      rel,
+      aName: nameOf(a),
+      bName: nameOf(b),
+    },
   };
   const reply = (q) => ({ ...base, ...q });
 
@@ -204,7 +213,9 @@ function worldPuzzle(count, lang = 'en', random = Math.random) {
 }
 
 /* A flat world strip: both cities as pins, placed left to right by their time zone. */
-function worldSceneSvg(scene, lang = 'en') {
+function worldSceneSvg(scene, lang = 'en', dark = false) {
+  const ink = dark ? '#f6f1de' : '#344d40',
+    halo = dark ? '#16222b' : '#fffdf6';
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
@@ -217,33 +228,60 @@ function worldSceneSvg(scene, lang = 'en') {
     B = cities[scene.b],
     x = (c) => 22 + ((c.offset + 12) / 24) * (w - 44);
   let s = `<svg class="worldSvg" viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
-  s += `<rect width="${w}" height="${h}" rx="14" fill="#bcd8ec"/>`;
-  // Time-zone stripes, one per hour from -12 to +12 (west on the left).
-  for (let i = 0; i < 24; i++)
-    s += `<rect x="${22 + (i / 24) * (w - 44)}" y="0" width="${(w - 44) / 24}" height="${h}" fill="${i % 2 ? '#c8e0f1' : '#b4d2e8'}"/>`;
-  s += `<text x="${w / 2}" y="${h / 2 + 24}" font-size="70" text-anchor="middle" opacity=".35">🌍</text>`;
-  const ax = x(A),
-    bx = x(B),
-    y = 70;
+  s += `<defs><clipPath id="worldClip"><rect width="${w}" height="${h}" rx="14"/></clipPath></defs><g clip-path="url(#worldClip)">`;
+  if (WORLD_ART_READY)
+    s += `<image href="quest-art/world-map${dark ? '-dark' : ''}.webp" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
+  else {
+    s += `<rect width="${w}" height="${h}" fill="#bcd8ec"/>`;
+    // Time-zone stripes, one per hour from -12 to +12 (west on the left).
+    for (let i = 0; i < 24; i++)
+      s += `<rect x="${22 + (i / 24) * (w - 44)}" y="0" width="${(w - 44) / 24}" height="${h}" fill="${i % 2 ? '#c8e0f1' : '#b4d2e8'}"/>`;
+    s += `<text x="${w / 2}" y="${h / 2 + 24}" font-size="70" text-anchor="middle" opacity=".35">🌍</text>`;
+  }
+  s += '</g>';
+  // Pins one or two bands apart would overlap, so nudge them apart a little.
+  let ax = x(A),
+    bx = x(B);
+  const gap = 24;
+  if (Math.abs(bx - ax) < gap) {
+    const push = (gap - Math.abs(bx - ax)) / 2;
+    if (bx >= ax) ((ax -= push), (bx += push));
+    else ((ax += push), (bx -= push));
+  }
+  const y = 70;
   const mid = (ax + bx) / 2,
     lift = 38;
   s += `<path d="M${ax} ${y} Q${mid} ${y - lift} ${bx} ${y}" fill="none" stroke="#b5532f" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>`;
+  if (WORLD_ART_READY && scene.flight) {
+    const px = (ax + bx) / 2,
+      flip = bx < ax ? -1 : 1;
+    s += `<image href="quest-art/world-plane${dark ? '-dark' : ''}.webp" x="${px - 12}" y="6" width="24" height="24" transform="translate(${px} 0) scale(${flip} 1) translate(${-px} 0)"/>`;
+  }
   const sign = scene.d > 0 ? '+' : '−';
-  s += `<text x="${mid}" y="${y - lift / 2 - 6}" font-size="16" font-weight="800" text-anchor="middle" fill="#7a2f14">${sign}${scene.n} h</text>`;
+  s += `<text x="${mid}" y="${y - lift / 2 - 6}" font-size="16" font-weight="800" text-anchor="middle" fill="${dark ? '#ffd9a8' : '#7a2f14'}" stroke="${halo}" stroke-width="3.5" paint-order="stroke">${sign}${scene.n} h</text>`;
   for (const [c, cx] of [
     [A, ax],
     [B, bx],
   ]) {
-    s += `<circle cx="${cx}" cy="${y}" r="9" fill="#fffdf6" stroke="#344d40" stroke-width="2"/><text x="${cx}" y="${y + 5}" font-size="13" text-anchor="middle">${c.icon}</text>`;
-    // Cities close together put their names on either side so they never overlap.
+    s += `<circle cx="${cx}" cy="${y}" r="11" fill="#fffdf6" stroke="${dark ? '#f6f1de' : '#344d40'}" stroke-width="2"/>`;
+    s += WORLD_ART_READY
+      ? `<image href="quest-art/world-${c.id}.webp" x="${cx - 9}" y="${y - 9}" width="18" height="18"/>`
+      : `<text x="${cx}" y="${y + 5}" font-size="13" text-anchor="middle">${c.icon}</text>`;
+    // Cities close together share the line under them, left name first, so they never overlap.
     const near = Math.abs(ax - bx) < 80,
-      left = cx <= (ax + bx) / 2 && near,
-      right = cx > (ax + bx) / 2 && near;
+      textW = (n) => 7.4 * n.length,
+      nameOf = (k) => (lang === 'es' ? k.es : k.en),
+      left = ax <= bx ? A : B,
+      right = left === A ? B : A,
+      total = textW(nameOf(left)) + textW(nameOf(right)) + 8,
+      startL = Math.min(Math.max((ax + bx) / 2 - total / 2, 6), w - 6 - total);
     let anchor = cx < 60 ? 'start' : cx > w - 60 ? 'end' : 'middle',
       tx = cx;
-    if (left) ((anchor = 'end'), (tx = Math.max(cx + 8, 50)));
-    else if (right) ((anchor = 'start'), (tx = Math.min(cx - 8, w - 50)));
-    s += `<text x="${tx}" y="${y + 28}" font-size="13" font-weight="800" text-anchor="${anchor}" fill="#344d40">${esc(lang === 'es' ? c.es : c.en)}</text>`;
+    if (near) {
+      anchor = 'start';
+      tx = c === left ? startL : startL + textW(nameOf(left)) + 8;
+    }
+    s += `<text x="${tx}" y="${y + 28}" font-size="13" font-weight="800" text-anchor="${anchor}" fill="${ink}" stroke="${halo}" stroke-width="3.5" paint-order="stroke">${esc(lang === 'es' ? c.es : c.en)}</text>`;
   }
   s += '</svg>';
   return s;

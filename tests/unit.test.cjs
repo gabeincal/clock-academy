@@ -70,7 +70,15 @@ const worldData = load(
 );
 const world = load(
   'worldclock.js',
-  ['WORLD_STAGES', 'worldStage', 'worldShuffle', 'worldMod', 'worldPuzzle', 'worldSceneSvg'],
+  [
+    'WORLD_ART_READY',
+    'WORLD_STAGES',
+    'worldStage',
+    'worldShuffle',
+    'worldMod',
+    'worldPuzzle',
+    'worldSceneSvg',
+  ],
   { ...worldData, Math, Object },
 );
 const mapData = load(

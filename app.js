@@ -3118,7 +3118,11 @@ function renderWorldChallenge(board) {
   panel.className = 'mapPanel worldPanel';
   const scene = document.createElement('div');
   scene.className = 'mapScene worldScene';
-  scene.innerHTML = worldSceneSvg(q.scene, language);
+  scene.innerHTML = worldSceneSvg(
+    q.scene,
+    language,
+    !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+  );
   scene.setAttribute('role', 'img');
   scene.setAttribute('aria-label', q.prompt);
   panel.append(scene);
@@ -3127,7 +3131,15 @@ function renderWorldChallenge(board) {
   const card = (city, name, clockHtml, extra) => {
     const c = document.createElement('div');
     c.className = 'worldCity';
-    c.append(textNode('strong', city.icon + ' ' + name));
+    const head = textNode('strong', WORLD_ART_READY ? name : city.icon + ' ' + name);
+    if (WORLD_ART_READY) {
+      const img = document.createElement('img');
+      img.src = 'quest-art/world-' + city.id + '.webp';
+      img.alt = '';
+      img.className = 'worldIcon';
+      head.prepend(img, ' ');
+    }
+    c.append(head);
     if (extra) c.append(textNode('span', extra));
     if (clockHtml) {
       const w = document.createElement('div');
