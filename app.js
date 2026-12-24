@@ -572,6 +572,14 @@ function checkClockAnswer() {
     $('feedback').className = 'feedback bad';
     $('feedback').textContent = clockCorrectionText(shown, target);
     $('hint').textContent = tr('Adjust the hands and check again.');
+    if (typeof RETRY_RECORDINGS_READY !== 'undefined' && RETRY_RECORDINGS_READY)
+      playInstructionClips([
+        'clock-you-set',
+        mod(shown, 720),
+        'clock-correct',
+        mod(target, 720),
+        'clock-adjust',
+      ]);
     setActionLabel('Check again');
     visibility('clockRetrySkip', true);
     return;

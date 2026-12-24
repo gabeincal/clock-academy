@@ -30,6 +30,7 @@ command -v ffmpeg >/dev/null || { echo "ffmpeg is missing (brew install ffmpeg).
 python3 scripts/record-answer-labels.py --enable        # skips clips that already exist; safe to re-run
 python3 scripts/record-worldclock.py --enable --redo Tokyo
 python3 scripts/record-calendar.py --enable
+python3 scripts/record-answer-was.py --enable
 npm run format
 npm test
 
