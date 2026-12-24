@@ -20,7 +20,11 @@ const { MAP_PLACES, SW_ACTIVITIES } = vm.runInNewContext(
 const { locales } = vm.runInNewContext(
   fs.readFileSync(path.join(root, 'i18n.js'), 'utf8') + ';({locales})',
 );
-const { routines } = load('app.js', ['routines'], {});
+const { routines, DURATION_SORTS, DURATION_DAYS } = load(
+  'app.js',
+  ['routines', 'DURATION_SORTS', 'DURATION_DAYS'],
+  {},
+);
 
 const pairs = new Map();
 const add = (en, es = en) => pairs.set(en, es);
@@ -99,6 +103,15 @@ for (const routine of routines) {
     if (picked.length >= 3)
       add(picked.join(' → '), picked.map((n) => locales.es[n] || n).join(' → '));
   }
+}
+// Duration order questions: the correct order of 3-4 activities or events.
+// Keep these LAST so earlier recordings keep their numbers.
+for (const set of [...DURATION_SORTS, ...DURATION_DAYS]) {
+  const ordered = set
+    .slice()
+    .sort((a, b) => a[2] - b[2])
+    .map((x) => x[0]);
+  add(ordered.join(' → '), ordered.map((n) => locales.es[n] || n).join(' → '));
 }
 
 const lines = [...pairs].map(([en, es]) => en + '|' + es);

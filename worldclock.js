@@ -235,8 +235,15 @@ function worldSceneSvg(scene, lang = 'en') {
     [B, bx],
   ]) {
     s += `<circle cx="${cx}" cy="${y}" r="9" fill="#fffdf6" stroke="#344d40" stroke-width="2"/><text x="${cx}" y="${y + 5}" font-size="13" text-anchor="middle">${c.icon}</text>`;
-    const anchor = cx < 60 ? 'start' : cx > w - 60 ? 'end' : 'middle';
-    s += `<text x="${cx}" y="${y + 28}" font-size="13" font-weight="800" text-anchor="${anchor}" fill="#344d40">${esc(lang === 'es' ? c.es : c.en)}</text>`;
+    // Cities close together put their names on either side so they never overlap.
+    const near = Math.abs(ax - bx) < 80,
+      left = cx <= (ax + bx) / 2 && near,
+      right = cx > (ax + bx) / 2 && near;
+    let anchor = cx < 60 ? 'start' : cx > w - 60 ? 'end' : 'middle',
+      tx = cx;
+    if (left) ((anchor = 'end'), (tx = Math.max(cx + 8, 50)));
+    else if (right) ((anchor = 'start'), (tx = Math.min(cx - 8, w - 50)));
+    s += `<text x="${tx}" y="${y + 28}" font-size="13" font-weight="800" text-anchor="${anchor}" fill="#344d40">${esc(lang === 'es' ? c.es : c.en)}</text>`;
   }
   s += '</svg>';
   return s;

@@ -5724,6 +5724,38 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   object-fit: contain;
   max-height: 100%;
 }
+.storySign {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  container-type: inline-size;
+}
+.storySign .miniScene {
+  width: 100% !important;
+  height: 100% !important;
+}
+.storySignText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  text-align: center;
+  color: #4a2f14;
+  pointer-events: none;
+}
+.storySignText small {
+  display: block;
+  font-size: 4.4cqw;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.storySignText b {
+  display: block;
+  font-size: 6.4cqw;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
 .durationEquation {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6374,7 +6406,8 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
 .mapScene {
   position: relative;
   flex: 1 1 0;
-  min-height: 120px;
+  min-height: 80px;
+  overflow: hidden;
 }
 /* The map is drawn to fit the space left over, so nothing is cut off or overlapped. */
 .mapScene .mapSvg {
@@ -6409,6 +6442,7 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   max-height: 9dvh;
 }
 .mapPlanRow {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -6428,6 +6462,7 @@ main:has(> #welcome.storybookWelcome:not(.hidden)) {
   display: block;
 }
 .mapTable {
+  flex: 0 0 auto;
   background: #f3e4c4;
   border: 2px solid #8a7a5c;
   border-radius: 12px;

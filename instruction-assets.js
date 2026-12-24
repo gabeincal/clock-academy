@@ -2358,6 +2358,13 @@ Breakfast → Lunch → Dinner|Desayuno → Almuerzo → Cena
 Breakfast → Lunch → Bedtime|Desayuno → Almuerzo → Hora de dormir
 Lunch → Dinner → Bedtime|Almuerzo → Cena → Hora de dormir
 Breakfast → Lunch → Dinner → Bedtime|Desayuno → Almuerzo → Cena → Hora de dormir
+Clap once → Brush your teeth → Watch a movie|Dar una palmada → Cepillarte los dientes → Ver una película
+Wash your hands → Eat lunch → Sleep overnight|Lavarte las manos → Almorzar → Dormir toda la noche
+Tie your shoes → Read a short story → A long flight|Atarte los zapatos → Leer un cuento corto → Un vuelo largo
+Blink → Play a soccer match → Spend a morning at school|Parpadear → Jugar un partido de fútbol → Pasar una mañana en la escuela
+Breakfast → School → Lunch → Bedtime|Desayuno → Escuela → Almuerzo → Hora de dormir
+Wake up → Library visit → After-school soccer → Dinner|Despertarse → Visita a la biblioteca → Fútbol después de clase → Cena
+Breakfast → Picnic → Movie time → Bedtime|Desayuno → Pícnic → Hora de la película → Hora de dormir
 `;
 // answer-labels:end
 
@@ -2382,7 +2389,10 @@ for (const line of ANSWER_LABEL_LINES.split('\n').filter(Boolean)) {
 const ANSWER_RECORDING_IDS = ANSWER_LABELS.en.map(
   (_, i) => 'ans-' + String(i + 1).padStart(4, '0'),
 );
-if (ANSWER_LABELS_READY) INSTRUCTION_IDS.push(...ANSWER_RECORDING_IDS);
+// How many of the labels above have recordings yet (the recorder updates this number).
+const ANSWER_RECORDED_COUNT = 657;
+if (ANSWER_LABELS_READY)
+  INSTRUCTION_IDS.push(...ANSWER_RECORDING_IDS.slice(0, ANSWER_RECORDED_COUNT));
 // What Kokoro should say for a label: no emoji, abbreviations spelled out.
 function answerSpokenText(label, lang) {
   const es = lang === 'es',
@@ -2412,5 +2422,5 @@ function answerLabelClips(text, lang) {
     return time[3] ? [clock, /^p/i.test(time[3]) ? 'pm' : 'am'] : [clock];
   }
   const i = ANSWER_LABELS[lang === 'es' ? 'es' : 'en'].indexOf(key);
-  return i < 0 ? [] : [ANSWER_RECORDING_IDS[i]];
+  return i < 0 || i >= ANSWER_RECORDED_COUNT ? [] : [ANSWER_RECORDING_IDS[i]];
 }

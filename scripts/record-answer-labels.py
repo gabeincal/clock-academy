@@ -28,6 +28,15 @@ def valid(path):
         "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip() == "mp3"
 
+TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse"
+def trim(path):
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        out = Path(folder)/"trimmed.mp3"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(path), "-af", TRIM,
+            "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out)], check=True)
+        if valid(out):
+            os.replace(out, path)
+
 pipelines = {}
 for i, (lang, ident, sentence) in enumerate(jobs, 1):
     path = ROOT / "audio" / "instructions" / lang / (ident + ".mp3")
@@ -50,12 +59,22 @@ for i, (lang, ident, sentence) in enumerate(jobs, 1):
         if not valid(mp3):
             raise RuntimeError(f"Invalid audio for {lang}/{ident}")
         os.replace(mp3, path)
+        trim(path)
     print(f"[{i}/{len(jobs)}] {lang}/{ident}: {sentence}", flush=True)
 
 for lang, ident, _ in jobs:
     assert valid(ROOT/"audio"/"instructions"/lang/(ident+".mp3")), (lang,ident)
 print(f"SUCCESS: all {len(jobs)} bilingual MP3 recordings verified.", flush=True)
 
+count_pattern = re.compile(r"const ANSWER_RECORDED_COUNT = (\d+);")
+text = MANIFEST.read_text()
+found_count = count_pattern.search(text)
+if found_count and int(found_count.group(1)) != len(catalog["ids"]):
+    MANIFEST.write_text(count_pattern.sub(f"const ANSWER_RECORDED_COUNT = {len(catalog['ids'])};", text, count=1))
+    version = json.loads((ROOT/"version.json").read_text())["version"]
+    major, minor = version.split(".")
+    subprocess.run(["node", str(ROOT/"scripts"/"bump-version.cjs"), f"{major}.{int(minor)+1}"], check=True)
+    print("Newly recorded answers switched on.", flush=True)
 if args.enable:
     source = MANIFEST.read_text()
     pattern = re.compile(r"const ANSWER_LABELS_READY\s*=\s*(true|false);")

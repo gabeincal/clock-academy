@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "instruction-assets.js"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--enable", action="store_true", help="Enable complete recordings and bump release version.")
+parser.add_argument("--redo", default="", help="Regenerate clips whose text contains this word (e.g. Tokyo).")
 parser.add_argument("--force", action="store_true", help="Regenerate already valid MP3s.")
 args = parser.parse_args()
 catalog = json.loads(subprocess.check_output(["node", "-e",
@@ -27,10 +28,23 @@ def valid(path):
         "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip() == "mp3"
 
+TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse"
+def trim(path):
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        out = Path(folder)/"trimmed.mp3"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(path), "-af", TRIM,
+            "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out)], check=True)
+        if valid(out):
+            os.replace(out, path)
+
+# Kokoro reads English "Tokyo" as "Tokie"; spell it out with phonemes.
+def spoken(lang, text):
+    return text.replace("Tokyo", "[Tokyo](/tˈOkiO/)") if lang == "en" else text
+
 pipelines = {}
 for i, (lang, ident, sentence) in enumerate(jobs, 1):
     path = ROOT / "audio" / "instructions" / lang / (ident + ".mp3")
-    if not args.force and valid(path):
+    if not args.force and not (args.redo and args.redo in sentence) and valid(path):
         print(f"[{i}/{len(jobs)}] existing {lang}/{ident}", flush=True)
         continue
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -38,7 +52,7 @@ for i, (lang, ident, sentence) in enumerate(jobs, 1):
     if lang not in pipelines:
         pipelines[lang] = KPipeline(lang_code=code, repo_id="hexgrad/Kokoro-82M")
     chunks = [np.asarray(audio, dtype=np.float32).reshape(-1)
-        for _, _, audio in pipelines[lang](sentence, voice=voice, speed=0.9)]
+        for _, _, audio in pipelines[lang](spoken(lang, sentence), voice=voice, speed=0.9)]
     if not chunks or not any(chunk.size for chunk in chunks):
         raise RuntimeError(f"No audio for {lang}/{ident}")
     with tempfile.TemporaryDirectory(dir=path.parent) as folder:
@@ -49,6 +63,7 @@ for i, (lang, ident, sentence) in enumerate(jobs, 1):
         if not valid(mp3):
             raise RuntimeError(f"Invalid audio for {lang}/{ident}")
         os.replace(mp3, path)
+        trim(path)
     print(f"[{i}/{len(jobs)}] {lang}/{ident}: {sentence}", flush=True)
 
 for lang, ident, _ in jobs:

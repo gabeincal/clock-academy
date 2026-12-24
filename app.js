@@ -2013,6 +2013,39 @@ function miniScene(id) {
   img.draggable = false;
   return img;
 }
+/* Story pictures with a blank hanging sign: write the start time and length on it so the
+   characters have something to look at. [left, top, width, height, picture ratio] in fractions. */
+const STORY_SIGNS = {
+  movie: [0.49, 0.07, 0.43, 0.44, 1101 / 1428],
+  train: [0.4, 0.09, 0.51, 0.36, 1086 / 1448],
+  plane: [0.37, 0.08, 0.51, 0.4, 1086 / 1448],
+  cookies: [0.49, 0.06, 0.43, 0.4, 1101 / 1428],
+};
+function storyScene(id, start, length) {
+  const sign = STORY_SIGNS[id];
+  if (!sign) return miniScene(id);
+  const wrap = document.createElement('div');
+  wrap.className = 'storySign';
+  wrap.style.aspectRatio = String(sign[4]);
+  const text = document.createElement('div');
+  text.className = 'storySignText';
+  Object.assign(text.style, {
+    left: sign[0] * 100 + '%',
+    top: sign[1] * 100 + '%',
+    width: sign[2] * 100 + '%',
+    height: sign[3] * 100 + '%',
+  });
+  for (const [label, value] of [
+    [tr('Starts'), start],
+    [tr('Lasts'), length],
+  ]) {
+    const line = document.createElement('div');
+    line.append(textNode('small', label), textNode('b', value));
+    text.append(line);
+  }
+  wrap.append(miniScene(id), text);
+  return wrap;
+}
 function paintedTile(id) {
   return '<img class="routineArt" src="quest-art/' + id + '.webp" alt="" draggable="false">';
 }
@@ -2196,6 +2229,8 @@ function renderFoodStand(board) {
     held = { id: e.pointerId, hour: step === 60 || dist(a, shown / 2) < dist(a, (shown % 60) * 6) };
     last = a;
     acc = shown;
+    held.moved = false;
+    clockHaptic('prepare');
     face.setPointerCapture(e.pointerId);
     e.preventDefault();
   };
@@ -2205,10 +2240,16 @@ function renderFoodStand(board) {
     const a = deg(e);
     acc += (mod(a - last + 180, 360) - 180) * (held.hour ? 2 : 1 / 6);
     last = a;
+    const before = shown;
     shown = mod(Math.round(acc / step) * step, 720);
+    if (shown !== before) {
+      held.moved = true;
+      clockHaptic('tick');
+    }
     paint();
   };
   face.onpointerup = face.onpointercancel = () => {
+    if (held?.moved) clockHaptic('snap');
     held = null;
   };
   face.onlostpointercapture = () => {
@@ -2228,6 +2269,7 @@ function renderFoodStand(board) {
       e.preventDefault();
       interruptQuestionInstructions();
       shown = mod(shown + d, 720);
+      clockHaptic('tick');
       paint();
     }
   };
@@ -2534,7 +2576,7 @@ function renderDurationChallenge(board) {
   const panel = durationPanel(board),
     visual = document.createElement('div');
   visual.className = 'durationStory';
-  visual.append(miniScene(p.art));
+  visual.append(storyScene(p.art, start, length));
   const strip = document.createElement('div');
   strip.className = 'durationEquation';
   strip.append(
@@ -2594,6 +2636,7 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
     ...extra,
   });
   const offset = (n, m) => ((n % m) + m) % m;
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const date = (y, m, d) => new Date(Date.UTC(y, m, d));
   const full = (d) =>
     new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d);
@@ -2805,8 +2848,8 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
     return {
       kind,
       prompt: L(
-        'Tap the ' + target + ' on the calendar for ' + event.name + '.',
-        'Toca el día ' + target + ' en el calendario para ' + event.name + '.',
+        cap(event.name) + '. Tap day ' + target + ' on the calendar.',
+        cap(event.name) + '. Toca el día ' + target + ' en el calendario.',
       ),
       calendar: info,
       correct: target,
@@ -2821,18 +2864,18 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
       prompt: L(
         'Today is ' +
           full(date(year, month, today)) +
+          '. ' +
+          cap(event.name) +
           '. Tap the next ' +
           weekday +
-          ' for ' +
-          event.name +
-          '.',
+          ' on the calendar.',
         'Hoy es ' +
           full(date(year, month, today)) +
+          '. ' +
+          cap(event.name) +
           '. Toca el próximo ' +
           weekday +
-          ' para ' +
-          event.name +
-          '.',
+          ' en el calendario.',
       ),
       calendar: info,
       correct: target,
