@@ -57,6 +57,7 @@ function instructionClipFile(clip, lang, contextual = false) {
 let instructionContext = null,
   instructionSources = [];
 const instructionBuffers = new Map();
+const clipBoundsCache = new Map(); // url -> where the speech starts and how long it lasts
 function stopInstructionSources() {
   for (const source of instructionSources) {
     source.onended = null;
@@ -212,15 +213,21 @@ function playInstructionClips(clips, after) {
     clearTimeout(audioTimer);
     const url = urls[i++];
     let advanced = false;
+    // Recordings start and end with a little silence. The Web Audio path trims it; here we do the same
+    // by starting each clip where its speech starts and moving on where its speech ends.
+    const bounds = clipBoundsCache.get(url);
+    let endTimer = null;
     function ended() {
       if (advanced || done || token !== speechToken) return;
       advanced = true;
+      clearTimeout(endTimer);
       next();
     }
     voiceAudio.onplaying = () => {
       if (token === speechToken) {
         clearTimeout(audioTimer);
         audioTimer = setTimeout(() => finish(tr('playback not started')), 20000);
+        if (bounds && !endTimer) endTimer = setTimeout(ended, Math.max(50, bounds.duration * 1000));
       }
     };
     voiceAudio.onended = ended;
@@ -229,6 +236,16 @@ function playInstructionClips(clips, after) {
       voiceAudio.src = url;
       voiceAudio.muted = false;
       voiceAudio.volume = 1;
+      if (bounds && bounds.offset > 0.02)
+        voiceAudio.addEventListener(
+          'loadedmetadata',
+          () => {
+            try {
+              voiceAudio.currentTime = bounds.offset;
+            } catch (e) {}
+          },
+          { once: true },
+        );
       audioTimer = setTimeout(() => finish(tr('playback not started')), 8000);
       const p = voiceAudio.play();
       if (p?.catch) p.catch((e) => finish(e.name));
@@ -236,7 +253,32 @@ function playInstructionClips(clips, after) {
       finish(e.name);
     }
   }
-  if (urls.length > 1) scheduleInstructions(urls, token, finish, next);
+  // Without Web Audio the clips play one after another; measure their silence first (best effort).
+  function nextTrimmed() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context || urls.every((u) => clipBoundsCache.has(u))) {
+      next();
+      return;
+    }
+    if (!instructionContext || instructionContext.state === 'closed') {
+      instructionBuffers.clear();
+      instructionContext = new Context();
+    }
+    const timeout = setTimeout(next, 1500);
+    Promise.all(
+      urls.map((u) =>
+        loadInstructionBuffer(instructionContext, u).then((buf) =>
+          clipBoundsCache.set(u, instructionBounds(buf)),
+        ),
+      ),
+    )
+      .catch(() => {})
+      .then(() => {
+        clearTimeout(timeout);
+        if (!done && token === speechToken && i === 0) next();
+      });
+  }
+  if (urls.length > 1) scheduleInstructions(urls, token, finish, nextTrimmed);
   else next();
 }
 $('instructionReplay').onclick = playQuestionInstructions;

@@ -501,11 +501,11 @@ function mapPuzzle(level, count, lang = 'en', random = Math.random) {
     a = int(8, 19),
     b = int(9, 21),
     row = (x, y, z, closed = false) => ({
-      label: `${x.icon} ${x.label} → ${y.icon} ${y.label}${z}`,
+      label: `{{${x.id}}} ${x.label} → {{${y.id}}} ${y.label}${z}`,
       closed,
     });
   const rowMin = (x, y, n, note = '') => ({
-    label: `${x.icon} ${x.label} → ${y.icon} ${y.label}${note}`,
+    label: `{{${x.id}}} ${x.label} → {{${y.id}}} ${y.label}${note}`,
     value: mins(n),
   });
   if (kind === 'deadline') {
@@ -644,7 +644,7 @@ function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
   const { w, h } = scene;
-  let s = `<svg class="mapSvg" viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
+  let s = `<svg class="mapSvg" viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="mapClip"><rect width="${w}" height="${h}" rx="14"/></clipPath></defs><g clip-path="url(#mapClip)">`;
   if (MAP_ART_READY)
     s += `<image href="quest-art/${mapArtFile(scene.level, dark)}.webp" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
   else {
@@ -704,7 +704,7 @@ function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
     s += '</g>';
   });
   if (scene.compass) {
-    const x = 36,
+    const x = 46,
       y = 44,
       west = lang === 'es' ? 'O' : 'W';
     const lt = (tx, ty, t) =>
@@ -721,5 +721,8 @@ function mapSceneSvg(scene, lang = 'en', labels = true, dark = false) {
   }
   if (scene.scale)
     s += `<g><rect x="8" y="${h - 28}" width="${60 + scene.scale.length * 6.8}" height="20" rx="9" fill="#fffdf6" opacity=".95" stroke="#8a7a5c"/><rect x="15" y="${h - 15}" width="30" height="4" fill="#344d40"/><text x="52" y="${h - 14}" font-size="11" font-weight="800" fill="${ink}">${esc(scene.scale)}</text></g>`;
-  return s + '</svg>';
+  return (
+    s +
+    `</g><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="13" fill="none" stroke="#8a7a5c" stroke-width="3"/></svg>`
+  );
 }

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "instruction-assets.js"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--enable", action="store_true", help="Enable complete recordings and bump release version.")
+parser.add_argument("--trim-existing", action="store_true", help="Only trim the silence from clips that already exist.")
 parser.add_argument("--force", action="store_true", help="Regenerate already valid MP3s.")
 args = parser.parse_args()
 catalog = json.loads(subprocess.check_output(["node", "-e",
@@ -26,6 +27,28 @@ def valid(path):
     return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0",
         "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip() == "mp3"
+
+# Kokoro leaves about half a second of near-silence before and after every clip. Map Trail joins many
+# short clips into one sentence, so that silence is trimmed (keeping 40 ms) to sound like one voice.
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04:detection=peak,"
+        "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04:detection=peak,areverse")
+def trim(path):
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        out = Path(folder)/"trimmed.mp3"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(path), "-af", TRIM,
+            "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out)], check=True)
+        if not valid(out):
+            raise RuntimeError(f"Invalid trimmed audio for {path.name}")
+        os.replace(out, path)
+
+if args.trim_existing:
+    for lang in voices:
+        for ident in catalog:
+            path = ROOT / "audio" / "instructions" / lang / (ident + ".mp3")
+            if valid(path):
+                trim(path)
+    print("Trimmed the silence from every existing Map Trail clip.", flush=True)
+    raise SystemExit(0)
 
 pipelines = {}
 for i, (lang, ident, sentence) in enumerate(jobs, 1):
@@ -49,6 +72,7 @@ for i, (lang, ident, sentence) in enumerate(jobs, 1):
         if not valid(mp3):
             raise RuntimeError(f"Invalid audio for {lang}/{ident}")
         os.replace(mp3, path)
+    trim(path)
     print(f"[{i}/{len(jobs)}] {lang}/{ident}: {sentence}", flush=True)
 
 for lang, ident, _ in jobs:

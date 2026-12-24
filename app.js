@@ -2961,6 +2961,22 @@ function renderCalendarChallenge(board) {
 }
 
 /* Map Trail: map reading that also practises the clock. Logic and drawing live in maptrail.js. */
+// Timetable rows name places as {{id}}; show the painted icon (or its emoji while art is missing).
+function mapRowLabel(label) {
+  const span = document.createElement('span');
+  label.split(/\{\{(\w+)\}\}/).forEach((part, i) => {
+    if (i % 2 === 0) return part && span.append(part);
+    if (MAP_ART_READY) {
+      const img = document.createElement('img');
+      img.className = 'mapTableIcon';
+      img.src = 'quest-art/icon-' + part + '.webp';
+      img.alt = '';
+      img.draggable = false;
+      span.append(img);
+    } else span.append(MAP_PLACES.find((p) => p[0] === part)?.[1] || '');
+  });
+  return span;
+}
 function renderMapChallenge(board) {
   const p = learner(),
     count = p?.mapPractice?.[level] || 0,
@@ -3015,7 +3031,7 @@ function renderMapChallenge(board) {
     q.table.rows.forEach((r) => {
       const row = document.createElement('div');
       row.className = 'mapTableRow' + (r.closed ? ' closed' : '');
-      row.append(textNode('span', r.label), textNode('b', r.value));
+      row.append(mapRowLabel(r.label), textNode('b', r.value));
       table.append(row);
     });
     panel.append(table);
