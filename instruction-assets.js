@@ -1193,7 +1193,7 @@ const CALENDAR_NARRATION_TEXT = {
 };
 // Natural-sounding calendar tap questions ("Tap the next Tuesday" + "for the movie."). Switched on by
 // scripts/record-calendar.py --enable once recorded; until then the older wording is used.
-const CALENDAR_NATURAL_READY = false;
+const CALENDAR_NATURAL_READY = true;
 const CALENDAR_NATURAL_TEXT = {
   'calendar-for-flowers': { en: 'for Grandma’s visit.', es: 'para la visita de la abuela.' },
   'calendar-for-cake': { en: 'for the birthday party.', es: 'para la fiesta de cumpleaños.' },
@@ -2410,7 +2410,7 @@ const ANSWER_RECORDING_IDS = ANSWER_LABELS.en.map(
   (_, i) => 'ans-' + String(i + 1).padStart(4, '0'),
 );
 // How many of the labels above have recordings yet (the recorder updates this number).
-const ANSWER_RECORDED_COUNT = 657;
+const ANSWER_RECORDED_COUNT = 664;
 if (ANSWER_LABELS_READY)
   INSTRUCTION_IDS.push(...ANSWER_RECORDING_IDS.slice(0, ANSWER_RECORDED_COUNT));
 // What Kokoro should say for a label: no emoji, abbreviations spelled out.
