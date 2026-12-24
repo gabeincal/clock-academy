@@ -13,7 +13,7 @@ parser.add_argument("--enable", action="store_true", help="Enable complete recor
 parser.add_argument("--force", action="store_true", help="Regenerate already valid MP3s.")
 args = parser.parse_args()
 catalog = json.loads(subprocess.check_output(["node", "-e",
-    "const fs=require('node:fs'),vm=require('node:vm');console.log(JSON.stringify(vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8')+';CALENDAR_NARRATION_TEXT')))",
+    "const fs=require('node:fs'),vm=require('node:vm');console.log(JSON.stringify(vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8')+';Object.assign({},CALENDAR_NARRATION_TEXT,CALENDAR_NATURAL_TEXT)')))",
     str(MANIFEST)], text=True))
 from kokoro import KPipeline
 import numpy as np
@@ -26,6 +26,15 @@ def valid(path):
     return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0",
         "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip() == "mp3"
+
+TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse"
+def trim(path):
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        out = Path(folder)/"trimmed.mp3"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(path), "-af", TRIM,
+            "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out)], check=True)
+        if valid(out):
+            os.replace(out, path)
 
 pipelines = {}
 for i, (lang, ident, sentence) in enumerate(jobs, 1):
@@ -49,6 +58,7 @@ for i, (lang, ident, sentence) in enumerate(jobs, 1):
         if not valid(mp3):
             raise RuntimeError(f"Invalid audio for {lang}/{ident}")
         os.replace(mp3, path)
+        trim(path)
     print(f"[{i}/{len(jobs)}] {lang}/{ident}: {sentence}", flush=True)
 
 for lang, ident, _ in jobs:
@@ -56,6 +66,13 @@ for lang, ident, _ in jobs:
 print(f"SUCCESS: all {len(jobs)} bilingual MP3 recordings verified.", flush=True)
 
 if args.enable:
+    nat = re.compile(r"const CALENDAR_NATURAL_READY\s*=\s*false;")
+    if nat.search(MANIFEST.read_text()):
+        MANIFEST.write_text(nat.sub("const CALENDAR_NATURAL_READY = true;", MANIFEST.read_text(), count=1))
+        version = json.loads((ROOT/"version.json").read_text())["version"]
+        major, minor = version.split(".")
+        subprocess.run(["node", str(ROOT/"scripts"/"bump-version.cjs"), f"{major}.{int(minor)+1}"], check=True)
+        print("Natural calendar questions switched on.", flush=True)
     source = MANIFEST.read_text()
     pattern = re.compile(r"const CALENDAR_RECORDINGS_READY\s*=\s*(true|false);")
     found = pattern.search(source)

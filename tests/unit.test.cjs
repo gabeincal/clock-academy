@@ -654,6 +654,23 @@ test('every answer label has a spoken form, and clock times reuse the time clips
   assert.deepEqual(clips('Friday', 'en'), [a.ids[a.labels.en.indexOf('Friday')]]);
   assert.deepEqual(clips('viernes', 'es'), [a.ids[a.labels.es.indexOf('viernes')]]);
   assert.deepEqual(clips('11:45 p. m.', 'es'), [705, 'pm']);
+  assert.deepEqual(clips('July 3', 'en'), ['calendar-month-name-6', 'calendar-date-day-3']);
+  assert.deepEqual(clips('1 de agosto', 'es'), [
+    'calendar-date-day-1',
+    'calendar-of',
+    'calendar-month-name-7',
+  ]);
+  assert.deepEqual(clips('July 3 · 11:00', 'en'), [
+    'calendar-month-name-6',
+    'calendar-date-day-3',
+    660,
+  ]);
+  assert.deepEqual(clips('Este', 'es'), ['map-d-E']);
+  assert.deepEqual(clips('Thursday 12:15 AM', 'en'), [
+    a.ids[a.labels.en.indexOf('Thursday')],
+    15,
+    'am',
+  ]);
   assert.deepEqual(clips('3:43', 'en'), [223]);
   assert.deepEqual(clips('Aim for 10 seconds. You stopped at 7.3.', 'en'), [
     a.ids[a.labels.en.indexOf('Aim for 10 seconds.')],

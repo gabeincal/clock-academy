@@ -2637,6 +2637,8 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
   });
   const offset = (n, m) => ((n % m) + m) % m;
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const natural = typeof CALENDAR_NATURAL_READY !== 'undefined' && CALENDAR_NATURAL_READY;
+  const forEvent = (name) => 'for ' + name;
   const date = (y, m, d) => new Date(Date.UTC(y, m, d));
   const full = (d) =>
     new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d);
@@ -2733,10 +2735,25 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
     );
   }
   const events = [
-      { name: L('Grandma’s visit', 'la visita de la abuela'), art: 'flowers', icon: '🌷' },
-      { name: L('the birthday party', 'la fiesta de cumpleaños'), art: 'cake', icon: '🎂' },
-      { name: L('the movie', 'la película'), art: 'movie', icon: '🎬' },
-      { name: L('the train trip', 'el viaje en tren'), art: 'train', icon: '🚂' },
+      {
+        name: L('Grandma’s visit', 'la visita de la abuela'),
+        en: 'Grandma’s visit',
+        art: 'flowers',
+        icon: '🌷',
+      },
+      {
+        name: L('the birthday party', 'la fiesta de cumpleaños'),
+        en: 'the birthday party',
+        art: 'cake',
+        icon: '🎂',
+      },
+      { name: L('the movie', 'la película'), en: 'the movie', art: 'movie', icon: '🎬' },
+      {
+        name: L('the train trip', 'el viaje en tren'),
+        en: 'the train trip',
+        art: 'train',
+        icon: '🚂',
+      },
     ],
     event = choose(events);
   if (kind === 'rollover') {
@@ -2747,7 +2764,13 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
     const ids = [0, 1, 2, 3].map((k) => date(year, month, start.getUTCDate() + n + k - 1));
     return choice(
       L(
-        'Today is ' + full(start) + '. ' + event.name + ' is in ' + n + ' days. What is the date?',
+        'Today is ' +
+          full(start) +
+          '. ' +
+          cap(event.name) +
+          ' is in ' +
+          n +
+          ' days. What is the date?',
         'Hoy es ' +
           full(start) +
           '. Faltan ' +
@@ -2848,14 +2871,20 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
     return {
       kind,
       prompt: L(
-        cap(event.name) + '. Tap day ' + target + ' on the calendar.',
-        cap(event.name) + '. Toca el día ' + target + ' en el calendario.',
+        natural
+          ? 'Tap day ' + target + ' ' + forEvent(event.en) + '.'
+          : cap(event.name) + '. Tap day ' + target + ' on the calendar.',
+        natural
+          ? 'Toca el día ' + target + ' para ' + event.name + '.'
+          : cap(event.name) + '. Toca el día ' + target + ' en el calendario.',
       ),
       calendar: info,
       correct: target,
       art: event.art,
       event: event.icon,
-      clips: ['event-' + event.art, 'tap-day', 'number-' + target, 'on-calendar'],
+      clips: natural
+        ? ['tap-day', 'number-' + target, 'for-' + event.art]
+        : ['event-' + event.art, 'tap-day', 'number-' + target, 'on-calendar'],
     };
   if (kind === 'weekday-date') {
     const weekday = weekdays[date(year, month, target).getUTCDay()];
@@ -2864,18 +2893,14 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
       prompt: L(
         'Today is ' +
           full(date(year, month, today)) +
-          '. ' +
-          cap(event.name) +
-          '. Tap the next ' +
-          weekday +
-          ' on the calendar.',
+          (natural
+            ? '. Tap the next ' + weekday + ' ' + forEvent(event.en) + '.'
+            : '. ' + cap(event.name) + '. Tap the next ' + weekday + ' on the calendar.'),
         'Hoy es ' +
           full(date(year, month, today)) +
-          '. ' +
-          cap(event.name) +
-          '. Toca el próximo ' +
-          weekday +
-          ' en el calendario.',
+          (natural
+            ? '. Toca el próximo ' + weekday + ' para ' + event.name + '.'
+            : '. ' + cap(event.name) + '. Toca el próximo ' + weekday + ' en el calendario.'),
       ),
       calendar: info,
       correct: target,
@@ -2884,8 +2909,9 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
       clips: [
         'today',
         ...dateClips(date(year, month, today)),
-        'event-' + event.art,
-        'tap-next-' + date(year, month, target).getUTCDay(),
+        ...(natural
+          ? ['tap-next-only-' + date(year, month, target).getUTCDay(), 'for-' + event.art]
+          : ['event-' + event.art, 'tap-next-' + date(year, month, target).getUTCDay()]),
       ],
     };
   }
@@ -2894,14 +2920,14 @@ function calendarPuzzle(l, count, lang = 'en', random = Math.random) {
       'Today is ' +
         full(date(year, month, today)) +
         '. ' +
-        event.name +
-        ' is on the ' +
+        cap(event.name) +
+        ' is on day ' +
         target +
         '. How many sleeps until then?',
       'Hoy es ' +
         full(date(year, month, today)) +
         '. ' +
-        event.name +
+        cap(event.name) +
         ' es el día ' +
         target +
         '. ¿Cuántas noches faltan?',

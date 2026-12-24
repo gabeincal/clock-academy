@@ -1191,11 +1191,31 @@ const CALENDAR_NARRATION_TEXT = {
     es: 'Dura noventa minutos. ¿Cuándo termina?',
   },
 };
+// Natural-sounding calendar tap questions ("Tap the next Tuesday" + "for the movie."). Switched on by
+// scripts/record-calendar.py --enable once recorded; until then the older wording is used.
+const CALENDAR_NATURAL_READY = false;
+const CALENDAR_NATURAL_TEXT = {
+  'calendar-for-flowers': { en: 'for Grandma’s visit.', es: 'para la visita de la abuela.' },
+  'calendar-for-cake': { en: 'for the birthday party.', es: 'para la fiesta de cumpleaños.' },
+  'calendar-for-movie': { en: 'for the movie.', es: 'para la película.' },
+  'calendar-for-train': { en: 'for the train trip.', es: 'para el viaje en tren.' },
+  'calendar-tap-next-only-0': { en: 'Tap the next Sunday', es: 'Toca el próximo domingo' },
+  'calendar-tap-next-only-1': { en: 'Tap the next Monday', es: 'Toca el próximo lunes' },
+  'calendar-tap-next-only-2': { en: 'Tap the next Tuesday', es: 'Toca el próximo martes' },
+  'calendar-tap-next-only-3': { en: 'Tap the next Wednesday', es: 'Toca el próximo miércoles' },
+  'calendar-tap-next-only-4': { en: 'Tap the next Thursday', es: 'Toca el próximo jueves' },
+  'calendar-tap-next-only-5': { en: 'Tap the next Friday', es: 'Toca el próximo viernes' },
+  'calendar-tap-next-only-6': { en: 'Tap the next Saturday', es: 'Toca el próximo sábado' },
+};
 const CALENDAR_RECORDING_IDS = Object.keys(CALENDAR_NARRATION_TEXT);
 if (CALENDAR_RECORDINGS_READY) INSTRUCTION_IDS.push(...CALENDAR_RECORDING_IDS);
+if (CALENDAR_NATURAL_READY) INSTRUCTION_IDS.push(...Object.keys(CALENDAR_NATURAL_TEXT));
 function calendarNarrationPlan({ calendarClips }) {
-  const ids = (calendarClips || []).map((id) => 'calendar-' + id);
-  return ids.length && ids.every((id) => Object.hasOwn(CALENDAR_NARRATION_TEXT, id)) ? ids : [];
+  const ids = (calendarClips || []).map((id) => 'calendar-' + id),
+    known = (id) =>
+      Object.hasOwn(CALENDAR_NARRATION_TEXT, id) ||
+      (CALENDAR_NATURAL_READY && Object.hasOwn(CALENDAR_NATURAL_TEXT, id));
+  return ids.length && ids.every(known) ? ids : [];
 }
 
 /*
@@ -2422,5 +2442,44 @@ function answerLabelClips(text, lang) {
     return time[3] ? [clock, /^p/i.test(time[3]) ? 'pm' : 'am'] : [clock];
   }
   const i = ANSWER_LABELS[lang === 'es' ? 'es' : 'en'].indexOf(key);
-  return i < 0 || i >= ANSWER_RECORDED_COUNT ? [] : [ANSWER_RECORDING_IDS[i]];
+  if (i >= 0 && i < ANSWER_RECORDED_COUNT) return [ANSWER_RECORDING_IDS[i]];
+  return composedAnswerClips(key, lang === 'es' ? 'es' : 'en');
+}
+// Answers made of recorded parts: "July 3", "3 de julio", "Thursday 12:15 AM", compass directions.
+function composedAnswerClips(key, lang) {
+  const low = key.toLowerCase(),
+    timeOf = (t) => {
+      const m = String(t).match(/^(\d{1,2}):(\d{2})(?:\s?(AM|PM|a\. ?m\.|p\. ?m\.))?$/i);
+      if (!m) return null;
+      const clock = ((+m[1] % 12) * 60 + +m[2]) % 720;
+      return m[3] ? [clock, /^p/i.test(m[3]) ? 'pm' : 'am'] : [clock];
+    };
+  const dir = MAP_DIRS.find((d) => d[lang] === low);
+  if (dir) return ['map-d-' + dir.id];
+  const months = Array.from({ length: 12 }, (_, n) =>
+      CALENDAR_NARRATION_TEXT['calendar-month-name-' + n][lang].toLowerCase(),
+    ),
+    parts = key.split(/\s*·\s*/),
+    head = parts[0].toLowerCase(),
+    tail = parts[1] ? timeOf(parts[1]) : [];
+  if (parts[1] && !tail) return [];
+  let date = null;
+  const en = head.match(/^([a-z]+) (\d{1,2})$/),
+    es = head.match(/^(\d{1,2}) de ([a-zñé]+)$/);
+  if (lang === 'en' && en && months.includes(en[1]))
+    date = ['calendar-month-name-' + months.indexOf(en[1]), 'calendar-date-day-' + +en[2]];
+  if (lang === 'es' && es && months.includes(es[2]))
+    date = [
+      'calendar-date-day-' + +es[1],
+      'calendar-of',
+      'calendar-month-name-' + months.indexOf(es[2]),
+    ];
+  if (date) return [...date, ...tail];
+  const wd = key.match(/^(\S+) (\d{1,2}:\d{2}.*)$/);
+  if (wd && parts.length === 1) {
+    const idx = ANSWER_LABELS[lang].findIndex((l) => l.toLowerCase() === wd[1].toLowerCase()),
+      t = timeOf(wd[2]);
+    if (idx >= 0 && idx < ANSWER_RECORDED_COUNT && t) return [ANSWER_RECORDING_IDS[idx], ...t];
+  }
+  return [];
 }
